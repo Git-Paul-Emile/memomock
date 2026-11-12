@@ -6,6 +6,7 @@
  * Les titres détectés sont préfixés par « ## » pour que l'IA repère la structure du document.
  */
 
+import { suivreOperation } from "@/lib/activite";
 import {
   WORD_NS,
   chargerPdfjs,
@@ -66,7 +67,11 @@ async function extrairePdf(fichier: File): Promise<string> {
  * Renvoie le texte du fichier (tronqué à {@link TEXTE_MAX_CARACTERES}). Lève
  * {@link ExtractionTexteError} si le format n'est pas lisible (ex. ancien .doc).
  */
-export async function extraireTexte(fichier: File): Promise<string> {
+export function extraireTexte(fichier: File): Promise<string> {
+  return suivreOperation(lireTexte(fichier), "Lecture du fichier…");
+}
+
+async function lireTexte(fichier: File): Promise<string> {
   const nom = fichier.name.toLowerCase();
   let texte: string;
   if (nom.endsWith(".docx")) texte = await extraireDocx(fichier);

@@ -22,9 +22,26 @@ import type {
   ResultatAnalyseIA,
 } from "./contrats";
 
+import { suivreOperation } from "@/lib/activite";
+
 const DELAI_CLIENT_MS = 150_000;
 
-async function appeler<T>(chemin: string, corps: unknown, repli: () => T): Promise<ReponseIA<T>> {
+// Libellés affichés pendant le traitement (pastille de suivi, voir lib/activite.ts).
+const LIBELLES_TRAITEMENT: Record<string, string> = {
+  analyse: "Analyse du document par l'IA…",
+  tuteur: "Le tuteur IA prépare sa réponse…",
+  "extraire-regles": "Extraction des règles par l'IA…",
+  "proposer-regles": "L'IA compare vos corrections…",
+};
+
+function appeler<T>(chemin: string, corps: unknown, repli: () => T): Promise<ReponseIA<T>> {
+  return suivreOperation(
+    executer(chemin, corps, repli),
+    LIBELLES_TRAITEMENT[chemin] ?? "Traitement par l'IA…"
+  );
+}
+
+async function executer<T>(chemin: string, corps: unknown, repli: () => T): Promise<ReponseIA<T>> {
   const controleur = new AbortController();
   const minuterie = setTimeout(() => controleur.abort(), DELAI_CLIENT_MS);
   try {

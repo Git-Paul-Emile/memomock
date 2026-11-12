@@ -16,6 +16,7 @@
  *  - json-server gère automatiquement la pagination et le filtrage via _page, _limit, _sort, _order.
  */
 
+import { suivreOperation } from "./activite";
 import { installerMockNavigateur } from "./mock-navigateur";
 import { obtenirSessionId } from "./session-id";
 
@@ -88,7 +89,13 @@ export async function getToken(): Promise<string | null> {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+// Chaque requête est déclarée au suivi global des opérations (barre de progression, voir
+// lib/activite.ts) : l'utilisateur voit qu'un chargement ou un enregistrement est en cours.
+function request<T>(path: string, init?: RequestInit): Promise<T> {
+  return suivreOperation(executer<T>(path, init));
+}
+
+async function executer<T>(path: string, init?: RequestInit): Promise<T> {
   const token = await getToken();
   const sessionId = obtenirSessionId();
   const res = await fetch(`${API_BASE_URL}${path}`, {

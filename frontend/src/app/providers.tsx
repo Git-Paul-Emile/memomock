@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { AuthProvider } from "@/context/auth-context";
 import { Toaster } from "@/components/ui/sonner";
+import { BarreActivite } from "@/components/layout/barre-activite";
 import { OfflineBanner } from "@/components/layout/offline-banner";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -28,6 +29,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <BarreActivite />
         <OfflineBanner />
         {children}
         <Toaster richColors closeButton />

@@ -2,11 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Bell, BellRing, CheckCheck } from "lucide-react";
+import { Bell, CheckCheck } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/context/auth-context";
 import { notificationsListeKey } from "@/hooks/use-notifications";
+import {
+  IconeNotification,
+  lienNotification,
+} from "@/components/notifications/icone-notification";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
@@ -40,15 +44,6 @@ export default function NotificationsPage() {
   const notifications = data?.data ?? [];
   const total = data?.total ?? 0;
   const totalPages = data?.totalPages ?? 1;
-
-  const lienPour = (notification: Notification) => {
-    if (!notification.lienDocumentId || !user) return undefined;
-    if (user.role === "etudiant")
-      return `/etudiant/documents/${notification.lienDocumentId}/analyse`;
-    if (user.role === "encadrant")
-      return `/encadrant/documents/${notification.lienDocumentId}/relecture`;
-    return undefined;
-  };
 
   // Invalide toutes les requêtes sous la racine ["notifications"] : ceci rafraîchit à la fois
   // la liste ci-dessous et le compteur de non-lues affiché dans le badge de l'AppShell (voir
@@ -100,7 +95,7 @@ export default function NotificationsPage() {
         <Card>
           <CardContent className="divide-y p-0">
             {notifications.map((notification) => {
-              const lien = lienPour(notification);
+              const lien = lienNotification(notification, user);
               const contenu = (
                 <div
                   className={cn(
@@ -110,9 +105,7 @@ export default function NotificationsPage() {
                   )}
                   onClick={() => marquerLu(notification)}
                 >
-                  <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
-                    <BellRing className="size-4 text-muted-foreground" />
-                  </div>
+                  <IconeNotification type={notification.type} />
                   <div className="flex-1 space-y-0.5">
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-medium">{notification.titre}</p>

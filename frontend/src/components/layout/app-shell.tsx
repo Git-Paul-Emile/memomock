@@ -3,10 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, GraduationCap, LogOut, Menu, UserRound } from "lucide-react";
+import { GraduationCap, LogOut, Menu, UserRound } from "lucide-react";
 
 import { useAuth } from "@/context/auth-context";
 import { useNotificationsNonLuesCount } from "@/hooks/use-notifications";
+import { MenuNotifications } from "@/components/layout/menu-notifications";
 import { NavIcon } from "@/components/layout/nav-icon";
 import { genererAlertesAutomatiques } from "@/lib/alertes-auto";
 import { APP_NAME, ROLE_LABELS } from "@/lib/constants";
@@ -152,22 +153,7 @@ export function AppShell({
 
           <div className="flex-1" />
 
-          <Link href="/notifications" className="relative">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={
-                notificationsNonLues > 0
-                  ? `Notifications (${notificationsNonLues} non lue${notificationsNonLues > 1 ? "s" : ""})`
-                  : "Notifications"
-              }
-            >
-              <Bell className="size-5" />
-            </Button>
-            {notificationsNonLues > 0 && (
-              <span className="absolute right-1 top-1 flex size-2 rounded-full bg-destructive" />
-            )}
-          </Link>
+          <MenuNotifications />
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
