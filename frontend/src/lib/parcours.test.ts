@@ -70,7 +70,7 @@ beforeEach(() => {
   Object.assign(db, {
     documents: [{ id: "d1", etudiantId: "e1", encadrantId: "p1", titre: "Mémoire", statut: "analyse_en_cours", typeDocument: "master", discipline: "Informatique", version: 1, scoreConformite: 0, scoreForme: 0, scoreFond: 0 }],
     "contenus-documents": [{ id: "d1", documentId: "d1", texte: "## Introduction\nTexte", origine: "import" }],
-    "profils-encadrant": [{ id: "pf1", encadrantId: "p1", typeDocument: "master", discipline: "Informatique", actif: true, seuilSoumission: 80, seuilCategorieMinimum: 50, guidesRedaction: [], memoiresModeles: [], normes: [], exigences: [], livrablesAttendus: [], contraintes: null }],
+    "profils-encadrant": [{ id: "pf1", encadrantId: "p1", typeDocument: "master", discipline: "Informatique", actif: true, seuilSoumission: 80, seuilCategorieMinimum: 50, guidesRedaction: [], memoiresModeles: [], livrablesAttendus: [], contraintes: null }],
     "grilles-evaluation": [],
     users: [
       { id: "p1", role: "encadrant", nom: "K", prenom: "J", email: "p@x.sn", etablissementId: null },

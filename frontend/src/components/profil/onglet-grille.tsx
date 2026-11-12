@@ -4,18 +4,14 @@ import * as React from "react";
 import { Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { useAuth } from "@/context/auth-context";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useSyncedState } from "@/hooks/use-synced-state";
-import { PageHeader } from "@/components/shared/page-header";
-import { EmptyState } from "@/components/shared/empty-state";
-import { SelecteurProfil } from "@/components/profil/selecteur-profil";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { apiGet, apiList, apiPatch, apiPost, apiPut } from "@/lib/api";
+import { apiGet, apiPatch, apiPost, apiPut } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { LIBELLES_CATEGORIE_SCORE } from "@/types";
 import type { CategorieScore, CritereGrille, GrilleEvaluation, ProfilEncadrant } from "@/types";
@@ -37,33 +33,26 @@ type CritereEdite = { id: string; libelle: string; poids: number; axe: Categorie
 function versCritereEdite(criteres: CritereGrille[]): CritereEdite[] {
   return criteres.length > 0
     ? criteres.map((c) => ({ id: c.id, libelle: c.libelle, poids: c.poids, axe: c.axe ?? "" }))
-    : GRILLE_PAR_DEFAUT.map((c, i) => ({ id: `nouveau-${i}`, libelle: c.libelle, poids: c.poids, axe: "" }));
+    : GRILLE_PAR_DEFAUT.map((c, i) => ({
+        id: `nouveau-${i}`,
+        libelle: c.libelle,
+        poids: c.poids,
+        axe: "",
+      }));
 }
 
 /**
- * Écran « Grille d'évaluation » (spec section 8.5, écrans E62-E65) : critères pondérés du profil
- * sélectionné, dont la somme des poids doit valoir 100. Sert à orienter l'analyse de l'IA - ne
- * remplace jamais la note finale de l'encadreur.
+ * Onglet « Grille d'évaluation » de la page profil pédagogique (spec section 8.5, écrans
+ * E62-E65) : critères pondérés du profil sélectionné, dont la somme des poids doit valoir 100.
+ * Sert à orienter l'analyse de l'IA - ne remplace jamais la note finale de l'encadreur.
  */
-export default function GrilleEvaluationPage() {
-  const { user } = useAuth();
-
-  const { data: profils, isLoading: chargementProfils } = useApiResource<ProfilEncadrant[]>(
-    ["profils-encadrant", user?.id],
-    async () =>
-      (
-        await apiList<ProfilEncadrant>("profils-encadrant", {
-          filtres: { encadrantId: user!.id },
-          limite: 50,
-        })
-      ).data,
-    { enabled: !!user }
-  );
-  const [profilsState, setProfilsState] = useSyncedState<ProfilEncadrant[]>(profils, []);
-  const [profilSelectionneId, setProfilSelectionneId] = React.useState<string | null>(null);
-  const profilSelectionne =
-    profilsState.find((p) => p.id === profilSelectionneId) ?? profilsState[0] ?? null;
-
+export function OngletGrille({
+  profil: profilSelectionne,
+  onProfilMisAJour,
+}: {
+  profil: ProfilEncadrant;
+  onProfilMisAJour: (profil: ProfilEncadrant) => void;
+}) {
   const {
     data: grilleChargee,
     isLoading: chargementGrille,
@@ -160,11 +149,13 @@ export default function GrilleEvaluationPage() {
       } else {
         await apiPost<GrilleEvaluation>("grilles-evaluation", corps);
       }
-      await apiPatch<ProfilEncadrant>("profils-encadrant", profilSelectionne.id, {
-        seuilSoumission: seuils.soumission,
-        seuilCategorieMinimum: seuils.categorie,
-        updatedAt: new Date().toISOString(),
-      });
+      onProfilMisAJour(
+        await apiPatch<ProfilEncadrant>("profils-encadrant", profilSelectionne.id, {
+          seuilSoumission: seuils.soumission,
+          seuilCategorieMinimum: seuils.categorie,
+          updatedAt: new Date().toISOString(),
+        })
+      );
       toast.success("Grille et seuils enregistrés.");
       refetchGrille();
     } catch {
@@ -174,44 +165,20 @@ export default function GrilleEvaluationPage() {
     }
   };
 
-  if (chargementProfils) {
-    return (
-      <div className="mx-auto max-w-2xl space-y-4">
-        <Skeleton className="h-10 w-1/2" />
-        <Skeleton className="h-64 w-full" />
-      </div>
-    );
-  }
-
   return (
-    <div className="mx-auto max-w-2xl">
-      <PageHeader
-        title="Grille d'évaluation"
-        description="Ces critères pondérés orientent l'analyse de l'IA. Ils ne remplacent jamais votre note finale."
-        actions={
-          profilSelectionne ? (
-            <Button size="sm" onClick={enregistrer} disabled={enCours}>
-              {enCours ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-              Enregistrer
-            </Button>
-          ) : undefined
-        }
-      />
+    <div>
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted-foreground">
+          Ces critères pondérés orientent l&apos;analyse de l&apos;IA. Ils ne remplacent jamais
+          votre note finale.
+        </p>
+        <Button size="sm" className="shrink-0" onClick={enregistrer} disabled={enCours}>
+          {enCours ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+          Enregistrer
+        </Button>
+      </div>
 
-      <SelecteurProfil
-        profils={profilsState}
-        profilSelectionneId={profilSelectionne?.id ?? null}
-        onSelectionner={setProfilSelectionneId}
-        onCree={(p) => setProfilsState((prev) => [...prev, p])}
-      />
-
-      {!profilSelectionne ? (
-        <EmptyState
-          icon={Save}
-          title="Aucun profil pour l'instant"
-          description="Créez d'abord un profil méthodologique pour lui associer une grille d'évaluation."
-        />
-      ) : chargementGrille ? (
+      {chargementGrille ? (
         <Skeleton className="h-64 w-full" />
       ) : (
         <Card>
@@ -291,8 +258,9 @@ export default function GrilleEvaluationPage() {
           <CardHeader>
             <CardTitle className="text-base">Seuils de soumission</CardTitle>
             <CardDescription>
-              L&apos;étudiant ne peut soumettre que si le score global atteint le seuil, qu&apos;aucune
-              catégorie n&apos;est sous le minimum et qu&apos;il ne reste aucun point bloquant.
+              L&apos;étudiant ne peut soumettre que si le score global atteint le seuil,
+              qu&apos;aucune catégorie n&apos;est sous le minimum et qu&apos;il ne reste aucun point
+              bloquant.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
@@ -304,7 +272,9 @@ export default function GrilleEvaluationPage() {
                 min={0}
                 max={100}
                 value={seuils.soumission}
-                onChange={(e) => setSeuils((s) => ({ ...s, soumission: Number(e.target.value) || 0 }))}
+                onChange={(e) =>
+                  setSeuils((s) => ({ ...s, soumission: Number(e.target.value) || 0 }))
+                }
               />
             </div>
             <div className="space-y-1.5">
@@ -315,7 +285,9 @@ export default function GrilleEvaluationPage() {
                 min={0}
                 max={100}
                 value={seuils.categorie}
-                onChange={(e) => setSeuils((s) => ({ ...s, categorie: Number(e.target.value) || 0 }))}
+                onChange={(e) =>
+                  setSeuils((s) => ({ ...s, categorie: Number(e.target.value) || 0 }))
+                }
               />
             </div>
           </CardContent>

@@ -2,7 +2,16 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import { BarChart3, Clock, Info, RefreshCw, Target } from "lucide-react";
+import {
+  BarChart3,
+  ClipboardCheck,
+  Clock,
+  FileStack,
+  Info,
+  RefreshCw,
+  Target,
+  Users,
+} from "lucide-react";
 
 import { useAuth } from "@/context/auth-context";
 import { useApiList } from "@/hooks/use-api-list";
@@ -195,6 +204,31 @@ export default function EncadrantStatistiquesPage() {
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        {[
+          { icone: Users, label: "Étudiants suivis", valeur: etudiants.length },
+          {
+            icone: FileStack,
+            label: "Documents en relecture",
+            valeur: documents.filter((d) => d.statut === "en_relecture").length,
+          },
+          {
+            icone: ClipboardCheck,
+            label: "Documents validés",
+            valeur: documents.filter((d) => d.statut === "valide").length,
+          },
+        ].map(({ icone: Icone, label, valeur }) => (
+          <Card key={label}>
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <Icone className="size-4" />
+                {label}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-2xl font-semibold">
+              {isLoading ? <Skeleton className="h-8 w-16" /> : valeur}
+            </CardContent>
+          </Card>
+        ))}
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">

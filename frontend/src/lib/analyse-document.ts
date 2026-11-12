@@ -180,8 +180,6 @@ export function construireContexte(document: DocumentSubmission, ref: Referentie
     regles: [
       ...normes.defaut.map((r) => `${r} (norme par défaut de l'établissement)`),
       ...phrasesContraintes(profil?.contraintes ?? null),
-      ...(profil?.exigences ?? []).map((e) => `${e.titre}${e.description ? ` : ${e.description}` : ""}`),
-      ...(profil?.normes ?? []).map((n) => `Norme : ${n.titre}`),
       ...(profil?.reglesProfil ?? [])
         .filter((r) => r.statut === "confirmee")
         .map((r) => `[${r.categorie}] ${r.libelle}`),

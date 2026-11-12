@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useParams } from "next/navigation";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, CornerDownRight } from "lucide-react";
 import { toast } from "sonner";
 
 import { useApiList } from "@/hooks/use-api-list";
@@ -200,7 +200,10 @@ function ChapitreCard({
         </p>
         {sousSections.map((s) => (
           <div key={s.id} className="flex items-center justify-between rounded-md border border-dashed px-3 py-1.5">
-            <span className="text-sm">↳ {s.titre}</span>
+            <span className="flex items-center gap-1.5 text-sm">
+              <CornerDownRight className="size-3.5 text-muted-foreground" />
+              {s.titre}
+            </span>
             <Button variant="ghost" size="icon" onClick={() => supprimerSousSection(s.id)} aria-label={`Supprimer ${s.titre}`}>
               <Trash2 className="size-3.5 text-destructive" />
             </Button>
@@ -251,7 +254,7 @@ function ChapitreCard({
             }}
             placeholder="Ajouter un critère (ex : Problématique clairement énoncée)"
           />
-          <Button variant="outline" onClick={ajouterCritere} disabled={ajoutEnCours}>
+          <Button variant="outline" onClick={ajouterCritere} disabled={ajoutEnCours} loading={ajoutEnCours}>
             <Plus className="size-4" />
           </Button>
         </div>
@@ -343,7 +346,7 @@ function NouveauChapitre({
           <Button variant="outline" onClick={() => setOuvert(false)}>
             Annuler
           </Button>
-          <Button onClick={creer} disabled={!titre.trim() || enCours}>
+          <Button onClick={creer} disabled={!titre.trim() || enCours} loading={enCours}>
             Ajouter
           </Button>
         </DialogFooter>

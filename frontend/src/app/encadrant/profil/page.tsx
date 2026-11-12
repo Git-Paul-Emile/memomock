@@ -2,17 +2,30 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { BookOpen, Library } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  BookOpen,
+  ClipboardList,
+  FolderOpen,
+  ListTree,
+  PackageCheck,
+  Ruler,
+  ScrollText,
+} from "lucide-react";
 
 import { useAuth } from "@/context/auth-context";
 import { useApiList } from "@/hooks/use-api-list";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useSyncedState } from "@/hooks/use-synced-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { Chargement } from "@/components/shared/chargement";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ListeLivrablesAttendus } from "@/components/profil/liste-livrables-attendus";
 import { ListeReferences } from "@/components/profil/liste-references";
+import { OngletContraintes } from "@/components/profil/onglet-contraintes";
+import { OngletGrille } from "@/components/profil/onglet-grille";
 import { PanneauReglesProfil } from "@/components/profil/panneau-regles-profil";
+import { ReglesApprises } from "@/components/profil/regles-apprises";
 import { SelecteurProfil } from "@/components/profil/selecteur-profil";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -38,7 +51,9 @@ import type {
   TypeLivrable,
 } from "@/types";
 
-type Categorie = "guidesRedaction" | "memoiresModeles" | "normes" | "exigences";
+// Les anciennes listes « Normes » et « Exigences spécifiques » ont été supprimées : elles
+// doublaient l'onglet « Mise en forme » (réglages) et ses consignes libres.
+type Categorie = "guidesRedaction" | "memoiresModeles";
 
 const CATEGORIES: { cle: Categorie; titre: string; description: string }[] = [
   {
@@ -51,20 +66,40 @@ const CATEGORIES: { cle: Categorie; titre: string; description: string }[] = [
     titre: "Mémoires modèles",
     description: "Exemples de mémoires de référence pour vos étudiants.",
   },
-  {
-    cle: "normes",
-    titre: "Normes",
-    description: "Règles de mise en forme, de citation et de pagination.",
-  },
-  {
-    cle: "exigences",
-    titre: "Exigences spécifiques",
-    description: "Vos attentes particulières (méthodologie, livrables annexes...).",
-  },
 ];
 
+const ONGLETS = [
+  { cle: "ressources", titre: "Ressources", icone: FolderOpen },
+  { cle: "regles", titre: "Règles", icone: ScrollText },
+  { cle: "contraintes", titre: "Mise en forme", icone: Ruler },
+  { cle: "grille", titre: "Grille d'évaluation", icone: ClipboardList },
+  { cle: "livrables", titre: "Livrables attendus", icone: PackageCheck },
+] as const;
+
+type Onglet = (typeof ONGLETS)[number]["cle"];
+
+// `useSearchParams` exige une frontière Suspense (même principe que /etudiant/soumission).
 export default function ProfilEncadrantPage() {
+  return (
+    <React.Suspense fallback={<Chargement />}>
+      <ProfilEncadrantContenu />
+    </React.Suspense>
+  );
+}
+
+function ProfilEncadrantContenu() {
   const { user } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Onglet porté par l'URL (`?onglet=grille`) : les anciennes pages Contraintes, Grille et
+  // « Ce que l'IA a appris » redirigent ici, directement sur le bon onglet.
+  const ongletDemande = searchParams.get("onglet");
+  const onglet: Onglet = ONGLETS.some((o) => o.cle === ongletDemande)
+    ? (ongletDemande as Onglet)
+    : "ressources";
+  const changerOnglet = (valeur: string) =>
+    router.replace(`/encadrant/profil?onglet=${valeur}`, { scroll: false });
 
   const { data, isLoading } = useApiResource<ProfilEncadrant[]>(
     ["profils-encadrant", user?.id],
@@ -89,6 +124,9 @@ export default function ProfilEncadrantPage() {
     filtres: { encadrantId: user?.id },
     limite: 100,
   });
+
+  const remplacerProfil = (misAJour: ProfilEncadrant) =>
+    setProfils((prev) => prev.map((p) => (p.id === misAJour.id ? misAJour : p)));
 
   const associerCanevas = async (canevasId: string) => {
     if (!profilSelectionne) return;
@@ -124,7 +162,7 @@ export default function ProfilEncadrantPage() {
         discipline: profilSelectionne.discipline,
       });
       toast.success(
-        `${resultat.length} règle(s) extraite(s)${source === "simulation" ? " (extraction simplifiée, IA indisponible)" : ""} : vérifiez-les dans « Règles du profil ».`
+        `${resultat.length} règle(s) extraite(s)${source === "simulation" ? " (extraction simplifiée, IA indisponible)" : ""} : vérifiez-les dans l'onglet « Règles ».`
       );
       return resultat.map((r) => ({
         id: crypto.randomUUID(),
@@ -136,7 +174,9 @@ export default function ProfilEncadrantPage() {
         statut: "a_verifier",
       }));
     } catch (err) {
-      toast.error(err instanceof ExtractionTexteError ? err.message : "La ressource n'a pas pu être analysée.");
+      toast.error(
+        err instanceof ExtractionTexteError ? err.message : "La ressource n'a pas pu être analysée."
+      );
       return [];
     }
   };
@@ -214,7 +254,7 @@ export default function ProfilEncadrantPage() {
     <div className="mx-auto max-w-3xl">
       <PageHeader
         title="Mes profils pédagogiques"
-        description="Ces éléments servent de référence à l'IA pour analyser et corriger les documents de vos étudiants. Un profil regroupe les exigences d'un type de mémoire et d'une discipline."
+        description="Un profil regroupe tout ce que l'IA applique à un type de mémoire et une discipline : ressources, règles, mise en forme, grille d'évaluation et livrables."
       />
 
       <SelecteurProfil
@@ -228,80 +268,93 @@ export default function ProfilEncadrantPage() {
         <EmptyState
           icon={BookOpen}
           title="Aucun profil pour l'instant"
-          description="Créez votre premier profil méthodologique (type de document + discipline) pour commencer à importer vos ressources."
+          description="Créez votre premier profil pédagogique (type de document + discipline) pour commencer à importer vos ressources."
         />
       ) : (
-        <>
-          <Card className="mb-4">
-            <CardHeader className="flex-row items-start justify-between">
-              <div>
-                <CardTitle className="text-base">Canevas associé</CardTitle>
-                <CardDescription>
-                  Structure en chapitres utilisée pour ce profil (spec section 17).
-                </CardDescription>
-              </div>
-              <Link
-                href="/encadrant/canevas"
-                className="flex items-center gap-1 text-xs text-primary hover:underline"
-              >
-                <Library className="size-3.5" />
-                Gérer mes canevas
-              </Link>
-            </CardHeader>
-            <CardContent>
-              <Select
-                value={profilSelectionne.canevasId ?? "aucun"}
-                onValueChange={associerCanevas}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Aucun canevas" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="aucun">Aucun canevas</SelectItem>
-                  {mesCanevas.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.nom}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </CardContent>
-          </Card>
+        <Tabs value={onglet} onValueChange={changerOnglet}>
+          <TabsList className="mb-4 h-auto flex-wrap justify-start">
+            {ONGLETS.map((o) => (
+              <TabsTrigger key={o.cle} value={o.cle} className="flex-none">
+                <o.icone />
+                {o.titre}
+              </TabsTrigger>
+            ))}
+          </TabsList>
 
-          <PanneauReglesProfil
-            regles={profilSelectionne.reglesProfil ?? []}
-            onChange={mettreAJourRegles}
-          />
+          <TabsContent value="ressources">
+            <Card className="mb-4">
+              <CardHeader className="flex-row items-start justify-between">
+                <div>
+                  <CardTitle className="text-base">Canevas associé</CardTitle>
+                  <CardDescription>Structure en chapitres utilisée pour ce profil.</CardDescription>
+                </div>
+                <Link
+                  href="/encadrant/canevas"
+                  className="flex items-center gap-1 text-xs text-primary hover:underline"
+                >
+                  <ListTree className="size-3.5" />
+                  Gérer mes canevas
+                </Link>
+              </CardHeader>
+              <CardContent>
+                <Select
+                  value={profilSelectionne.canevasId ?? "aucun"}
+                  onValueChange={associerCanevas}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Aucun canevas" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="aucun">Aucun canevas</SelectItem>
+                    {mesCanevas.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.nom}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </CardContent>
+            </Card>
 
-          <Tabs defaultValue="guidesRedaction">
-            <TabsList className="mb-4 flex-wrap">
+            <div className="space-y-4">
               {CATEGORIES.map((c) => (
-                <TabsTrigger key={c.cle} value={c.cle}>
-                  {c.titre}
-                </TabsTrigger>
-              ))}
-              <TabsTrigger value="livrablesAttendus">Livrables attendus</TabsTrigger>
-            </TabsList>
-            {CATEGORIES.map((c) => (
-              <TabsContent key={c.cle} value={c.cle}>
                 <ListeReferences
+                  key={c.cle}
                   titre={c.titre}
                   description={c.description}
                   elements={profilSelectionne[c.cle]}
                   onAjouter={(item) => ajouterElement(c.cle, item)}
                   onSupprimer={(id) => supprimerElement(c.cle, id)}
                 />
-              </TabsContent>
-            ))}
-            <TabsContent value="livrablesAttendus">
-              <ListeLivrablesAttendus
-                elements={profilSelectionne.livrablesAttendus}
-                onAjouter={ajouterLivrable}
-                onSupprimer={supprimerLivrable}
-              />
-            </TabsContent>
-          </Tabs>
-        </>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="regles" className="space-y-8">
+            <PanneauReglesProfil
+              regles={profilSelectionne.reglesProfil ?? []}
+              onChange={mettreAJourRegles}
+            />
+            <ReglesApprises />
+          </TabsContent>
+
+          {/* `forceMount` : une saisie non enregistrée survit au changement d'onglet. */}
+          <TabsContent value="contraintes" forceMount className="data-[state=inactive]:hidden">
+            <OngletContraintes profil={profilSelectionne} onProfilMisAJour={remplacerProfil} />
+          </TabsContent>
+
+          <TabsContent value="grille" forceMount className="data-[state=inactive]:hidden">
+            <OngletGrille profil={profilSelectionne} onProfilMisAJour={remplacerProfil} />
+          </TabsContent>
+
+          <TabsContent value="livrables">
+            <ListeLivrablesAttendus
+              elements={profilSelectionne.livrablesAttendus}
+              onAjouter={ajouterLivrable}
+              onSupprimer={supprimerLivrable}
+            />
+          </TabsContent>
+        </Tabs>
       )}
     </div>
   );

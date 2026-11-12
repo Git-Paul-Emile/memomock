@@ -6,7 +6,6 @@ import { toast } from "sonner";
 
 import { useAuth } from "@/context/auth-context";
 import { useApiList } from "@/hooks/use-api-list";
-import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,13 +30,13 @@ function genererCodeInvitation() {
 }
 
 /**
- * Écran « Invitation d'étudiants » côté encadrant.
+ * Onglet « Invitations » de la page « Mes classes » (`/encadrant/classes?onglet=invitations`).
  *
  * Permet de rattacher ses étudiants une fois le profil méthodologique configuré : saisie
  * d'adresses e-mail à inviter, ou partage d'un code / lien d'invitation. La liste des
  * invitations (en attente ou acceptées) provient de la base (GET /api/invitations).
  */
-export default function InvitationsPage() {
+export function PanneauInvitations() {
   const { user } = useAuth();
   const [emails, setEmails] = React.useState<string[]>([]);
   const [saisie, setSaisie] = React.useState("");
@@ -131,12 +130,7 @@ export default function InvitationsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <PageHeader
-        title="Inviter des étudiants"
-        description="Rattachez vos étudiants pour qu'ils bénéficient automatiquement de votre profil méthodologique."
-      />
-
+    <div>
       <div className="space-y-6">
         <CarteDemandes />
 
@@ -228,11 +222,11 @@ export default function InvitationsPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Link2 className="size-4 text-primary" />
-              Partager un code d&apos;invitation
+              Partager votre code personnel
             </CardTitle>
             <CardDescription>
-              Communiquez ce code à vos étudiants : ils l&apos;utiliseront lors de leur
-              rattachement.
+              Ce code rattache l&apos;étudiant à vous, sans classe. Pour l&apos;inscrire directement
+              dans une classe, partagez plutôt le code affiché dans l&apos;onglet « Classes ».
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -395,7 +389,7 @@ function CarteDemandes() {
           Demandes reçues
         </CardTitle>
         <CardDescription>
-          Étudiants ayant demandé à être encadrés par vous (spec section 63).
+          Étudiants ayant demandé à être encadrés par vous.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">

@@ -3,13 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  AlertTriangle,
   CalendarClock,
-  ClipboardCheck,
+  ClockAlert,
+  FileSearch,
   FileStack,
-  Hourglass,
   PackageCheck,
-  Users,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -90,8 +88,6 @@ export default function EncadrantDashboardPage() {
   });
 
   const aTraiter = tousLesDocuments.filter((d) => d.statut === "pret_pour_encadrant").length;
-  const enRelecture = tousLesDocuments.filter((d) => d.statut === "en_relecture").length;
-  const valides = tousLesDocuments.filter((d) => d.statut === "valide").length;
 
   const { data: retardsParEtudiant, refetch: refetchRetards } = useApiResource<RetardEtudiant[]>(
     ["retards-encadrant", user?.id, tousLesDocuments.map((d) => d.id).join(",")],
@@ -260,23 +256,16 @@ export default function EncadrantDashboardPage() {
     <div>
       <PageHeader
         title={`Bonjour ${user?.prenom}`}
-        description="Vue d'ensemble des documents soumis par vos étudiants."
+        description="Ce qui attend une action de votre part, et les documents soumis par vos étudiants."
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Uniquement ce qui appelle une action ; les volumes (étudiants suivis, documents en
+            relecture ou validés) sont dans /encadrant/statistiques. */}
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Users className="size-4" />
-              Étudiants suivis
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-semibold">{etudiants.length}</CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Hourglass className="size-4" />À relire
+              <FileSearch className="size-4" />À relire
             </CardTitle>
           </CardHeader>
           <CardContent className="text-2xl font-semibold">{aTraiter}</CardContent>
@@ -284,25 +273,7 @@ export default function EncadrantDashboardPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <FileStack className="size-4" />
-              En relecture
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-semibold">{enRelecture}</CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <ClipboardCheck className="size-4" />
-              Validés
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-semibold">{valides}</CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <AlertTriangle className="size-4" />
+              <ClockAlert className="size-4" />
               En retard
             </CardTitle>
           </CardHeader>

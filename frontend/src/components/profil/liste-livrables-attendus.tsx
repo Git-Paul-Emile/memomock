@@ -162,7 +162,7 @@ export function ListeLivrablesAttendus({
               <Button variant="outline" onClick={() => setOuvert(false)}>
                 Annuler
               </Button>
-              <Button onClick={soumettre} disabled={enCours || !nom.trim()}>
+              <Button onClick={soumettre} disabled={enCours || !nom.trim()} loading={enCours}>
                 Ajouter
               </Button>
             </DialogFooter>
@@ -239,7 +239,7 @@ export function ListeLivrablesAttendus({
               variant="destructive"
               onClick={confirmerSuppression}
               disabled={suppressionEnCours}
-            >
+             loading={suppressionEnCours}>
               Oui, supprimer
             </Button>
           </DialogFooter>

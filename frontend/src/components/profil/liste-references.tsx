@@ -127,7 +127,7 @@ export function ListeReferences({
               <Button variant="outline" onClick={() => setOuvert(false)}>
                 Annuler
               </Button>
-              <Button onClick={soumettre} disabled={enCours || !titreChamp.trim()}>
+              <Button onClick={soumettre} disabled={enCours || !titreChamp.trim()} loading={enCours}>
                 {enCours && fichier ? "Analyse du document…" : "Ajouter"}
               </Button>
             </DialogFooter>
@@ -194,7 +194,7 @@ export function ListeReferences({
               variant="destructive"
               onClick={confirmerSuppression}
               disabled={suppressionEnCours}
-            >
+             loading={suppressionEnCours}>
               Oui, supprimer
             </Button>
           </DialogFooter>

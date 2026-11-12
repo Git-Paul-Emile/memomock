@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { useAuth } from "@/context/auth-context";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useSyncedState } from "@/hooks/use-synced-state";
-import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,7 +46,12 @@ const VARIANT_STATUT: Record<StatutRegle, "default" | "success" | "outline"> = {
   desactivee: "default",
 };
 
-export default function JumeauNumeriquePage() {
+/**
+ * Règles apprises des corrections de l'encadreur (« jumeau numérique »). Affiché dans l'onglet
+ * « Règles » de la page profil pédagogique, sous les règles du profil : ces règles ne dépendent
+ * pas du profil sélectionné mais de la portée choisie à leur adoption.
+ */
+export function ReglesApprises() {
   const { user } = useAuth();
 
   const { data, isLoading } = useApiResource<RegleApprise[]>(
@@ -152,20 +156,19 @@ export default function JumeauNumeriquePage() {
   const proposees = regles.filter((r) => r.statut === "proposee");
 
   if (isLoading) {
-    return (
-      <div className="space-y-4">
-        <Skeleton className="h-10 w-1/2" />
-        <Skeleton className="h-64 w-full" />
-      </div>
-    );
+    return <Skeleton className="h-64 w-full" />;
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <PageHeader
-        title="Ce que MemoAssistant a appris"
-        description="Après chacune de vos corrections, l'IA compare la version qu'elle avait analysée à la vôtre (Diff Engine) et propose des préférences. Rien n'est appliqué sans votre accord : vous choisissez la portée, et vous pouvez modifier, désactiver ou supprimer chaque règle."
-      />
+    <div>
+      <div className="mb-4">
+        <h2 className="text-base font-semibold">Règles apprises de vos corrections</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Après chaque correction, l&apos;IA compare sa version à la vôtre et propose des
+          préférences. Rien n&apos;est appliqué sans votre accord, et ces règles s&apos;appliquent
+          selon la portée que vous choisissez, quel que soit le profil affiché.
+        </p>
+      </div>
 
       {regles.length === 0 ? (
         <EmptyState
@@ -177,9 +180,9 @@ export default function JumeauNumeriquePage() {
         <div className="space-y-6">
           {proposees.length > 0 && (
             <div>
-              <h2 className="mb-3 text-sm font-medium text-muted-foreground">
+              <h3 className="mb-3 text-sm font-medium text-muted-foreground">
                 Propositions en attente ({proposees.length})
-              </h2>
+              </h3>
               <div className="space-y-3">
                 {proposees.map((regle) => (
                   <Card key={regle.id}>
@@ -222,9 +225,9 @@ export default function JumeauNumeriquePage() {
           )}
 
           <div>
-            <h2 className="mb-3 text-sm font-medium text-muted-foreground">
+            <h3 className="mb-3 text-sm font-medium text-muted-foreground">
               Règles adoptées ({adoptees.length})
-            </h2>
+            </h3>
             <div className="space-y-3">
               {adoptees.map((regle) => (
                 <Card key={regle.id} className={regle.statut === "desactivee" ? "opacity-60" : undefined}>
@@ -367,7 +370,7 @@ export default function JumeauNumeriquePage() {
             <Button variant="outline" onClick={() => setRegleAAdopter(null)}>
               Annuler
             </Button>
-            <Button onClick={confirmerAdoption} disabled={enCoursAdoption}>
+            <Button onClick={confirmerAdoption} disabled={enCoursAdoption} loading={enCoursAdoption}>
               Confirmer l&apos;adoption
             </Button>
           </DialogFooter>

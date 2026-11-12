@@ -200,8 +200,8 @@ export type TypeLivrable = "fichier" | "lien";
 
 /**
  * Livrable attendu, défini par l'encadreur au niveau du profil pédagogique (spec section 20) :
- * s'applique à tous les documents rattachés à ce profil (même convention que guidesRedaction /
- * normes / exigences, plutôt qu'une définition répétée par étudiant).
+ * s'applique à tous les documents rattachés à ce profil (même convention que les ressources
+ * du profil, plutôt qu'une définition répétée par étudiant).
  */
 export interface LivrableDefinition {
   id: string;
@@ -225,8 +225,6 @@ export interface ProfilEncadrant {
   actif: boolean;
   guidesRedaction: ElementReference[];
   memoiresModeles: ElementReference[];
-  normes: ElementReference[];
-  exigences: ElementReference[];
   livrablesAttendus: LivrableDefinition[];
   // Règles extraites des ressources ou saisies (spec v2, § 19) - absent sur les anciens profils.
   reglesProfil?: RegleProfil[];

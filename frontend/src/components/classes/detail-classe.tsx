@@ -148,7 +148,7 @@ function SectionDiffusion({ classeId }: { classeId: string }) {
               <Button variant="outline" onClick={() => setOuvert(false)}>
                 Annuler
               </Button>
-              <Button onClick={envoyer} disabled={!texte.trim() || enCours}>
+              <Button onClick={envoyer} disabled={!texte.trim() || enCours} loading={enCours}>
                 Envoyer à la classe
               </Button>
             </DialogFooter>
@@ -196,7 +196,7 @@ function SectionGroupes({ classe }: { classe: Classe }) {
       <CardHeader className="flex-row items-start justify-between">
         <div>
           <CardTitle className="text-base">Groupes</CardTitle>
-          <CardDescription>Sous-divisions de la classe (spec section 10).</CardDescription>
+          <CardDescription>Sous-divisions de la classe.</CardDescription>
         </div>
         <Dialog open={ouvert} onOpenChange={setOuvert}>
           <DialogTrigger asChild>
@@ -218,7 +218,7 @@ function SectionGroupes({ classe }: { classe: Classe }) {
               <Button variant="outline" onClick={() => setOuvert(false)}>
                 Annuler
               </Button>
-              <Button onClick={creer} disabled={!nom.trim() || enCours}>
+              <Button onClick={creer} disabled={!nom.trim() || enCours} loading={enCours}>
                 Créer
               </Button>
             </DialogFooter>
@@ -315,7 +315,7 @@ function SectionEncadrants({
         <div>
           <CardTitle className="text-base">Encadreurs</CardTitle>
           <CardDescription>
-            Une classe peut être suivie par plusieurs encadreurs (spec section 71).
+            Une classe peut être suivie par plusieurs encadreurs.
           </CardDescription>
         </div>
         <Dialog
@@ -475,7 +475,7 @@ function SectionEtudiants({ classe }: { classe: Classe }) {
             <DialogHeader>
               <DialogTitle>Rattacher des étudiants</DialogTitle>
               <DialogDescription>
-                Ils doivent déjà posséder un compte MemoAI (sinon, partagez plutôt le code de classe
+                Ils doivent déjà posséder un compte MemoAssistant AI (sinon, partagez plutôt le code de classe
                 ci-dessus).
               </DialogDescription>
             </DialogHeader>
@@ -516,7 +516,7 @@ function SectionEtudiants({ classe }: { classe: Classe }) {
               <Button variant="outline" onClick={() => setOuvert(false)}>
                 Annuler
               </Button>
-              <Button onClick={rattacherEtudiants} disabled={emails.length === 0 || enCours}>
+              <Button onClick={rattacherEtudiants} disabled={emails.length === 0 || enCours} loading={enCours}>
                 Rattacher
               </Button>
             </DialogFooter>

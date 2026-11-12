@@ -21,8 +21,6 @@ export function creerProfil(
     actif: true,
     guidesRedaction: [],
     memoiresModeles: [],
-    normes: [],
-    exigences: [],
     livrablesAttendus: [],
     reglesProfil: [],
     canevasId: null,

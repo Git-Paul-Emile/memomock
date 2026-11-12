@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Copy, FileUp, Library, Loader2, Trash2, UploadCloud } from "lucide-react";
+import { Copy, FileUp, ListTree, Loader2, Trash2, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/context/auth-context";
@@ -129,7 +129,7 @@ export default function CanevasListePage() {
 
       {canevasListe.length === 0 ? (
         <EmptyState
-          icon={Library}
+          icon={ListTree}
           title="Aucun canevas"
           description="Importez un guide ou un modèle de mémoire (.docx ou .pdf) : ses chapitres sont repris pour créer le canevas, que vous associez ensuite à un profil pédagogique."
         />

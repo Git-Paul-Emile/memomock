@@ -33,8 +33,8 @@ const TYPES_DOCUMENT: TypeDocument[] = ["licence", "master", "doctorat"];
 /**
  * Sélecteur de profil méthodologique (spec section 8 : un encadreur en possède plusieurs - un
  * par type de document × discipline, ex. "Master Informatique", "Doctorat Informatique").
- * Réutilisé par `/encadrant/profil` et `/encadrant/contraintes` (Phase 3) : chaque écran affiche
- * ensuite le contenu du profil sélectionné.
+ * Affiché une seule fois, en tête de `/encadrant/profil` : tous les onglets de la page
+ * (ressources, règles, mise en forme, grille, livrables) portent sur le profil sélectionné.
  */
 export function SelecteurProfil({
   profils,
@@ -104,7 +104,7 @@ export function SelecteurProfil({
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nouveau profil méthodologique</DialogTitle>
+            <DialogTitle>Nouveau profil pédagogique</DialogTitle>
             <DialogDescription>
               Un profil regroupe les exigences applicables à un type de mémoire et à une discipline
               (ex. « Master - Informatique »).

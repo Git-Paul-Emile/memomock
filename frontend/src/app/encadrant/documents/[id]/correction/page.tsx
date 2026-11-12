@@ -257,7 +257,7 @@ export default function CorrectionEncadrantPage() {
               <Undo2 className="size-4" />
               Annuler
             </Button>
-            <Button size="sm" onClick={enregistrerModifications} disabled={enregistrementEnCours}>
+            <Button size="sm" onClick={enregistrerModifications} disabled={enregistrementEnCours} loading={enregistrementEnCours}>
               {enregistrementEnCours ? "Enregistrement…" : "Enregistrer les modifications"}
             </Button>
             <Button size="sm" variant="outline" asChild>
@@ -317,7 +317,7 @@ export default function CorrectionEncadrantPage() {
                   size="sm"
                   onClick={ajouterCommentaire}
                   disabled={envoiCommentaire || !nouveauCommentaire.trim()}
-                >
+                 loading={envoiCommentaire}>
                   Ajouter
                 </Button>
               </div>
@@ -443,9 +443,9 @@ export default function CorrectionEncadrantPage() {
                 ))
               )}
               <Button variant="outline" size="sm" className="w-full" asChild>
-                <Link href="/encadrant/jumeau-numerique">
+                <Link href="/encadrant/profil?onglet=regles">
                   <CheckCircle2 className="size-4" />
-                  Ce que l&apos;IA a appris
+                  Gérer les règles apprises
                 </Link>
               </Button>
             </CardContent>

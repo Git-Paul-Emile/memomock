@@ -617,6 +617,16 @@
       "lu": false,
       "date": "2026-10-27T13:38:16.611Z",
       "id": 24
+    },
+    {
+      "userId": "u5",
+      "titre": "Échéance proche",
+      "message": "Soutenance (« Impact de l'IA générative sur la pédagogie universitaire ») : échéance dans 3 jour(s).",
+      "type": "retard",
+      "lu": false,
+      "date": "2026-11-12T09:24:03.405Z",
+      "lienDocumentId": "doc1",
+      "id": 25
     }
   ],
   "logsErreurs": [],
@@ -1151,7 +1161,7 @@
       "id": "classe1",
       "etablissementId": "etab1",
       "filiereId": "fil1",
-      "nom": "Master Informatique — Promotion 2026",
+      "nom": "Master Informatique - Promotion 2026",
       "niveau": "master",
       "code": "CLASSE-INFO26",
       "encadrantIds": [
@@ -1165,7 +1175,7 @@
       "id": "classe2",
       "etablissementId": "etab1",
       "filiereId": "fil2",
-      "nom": "Master Sciences de gestion — Promotion 2026",
+      "nom": "Master Sciences de gestion - Promotion 2026",
       "niveau": "master",
       "code": "CLASSE-GEST26",
       "encadrantIds": [
@@ -1179,7 +1189,7 @@
       "id": "classe3",
       "etablissementId": null,
       "filiereId": null,
-      "nom": "Master Droit du numérique — Cohorte 2026",
+      "nom": "Master Droit du numérique - Cohorte 2026",
       "niveau": "master",
       "code": "CLASSE-DROIT26",
       "encadrantIds": [
@@ -1193,7 +1203,7 @@
       "etablissementId": "etab1",
       "promotionId": "promo1",
       "filiereId": "fil1",
-      "nom": "Licence 3 Informatique — Promotion 2027",
+      "nom": "Licence 3 Informatique - Promotion 2027",
       "niveau": "licence",
       "code": "CLASSE-INFOL3",
       "encadrantIds": [
@@ -2179,28 +2189,6 @@
           "ajouteLe": "2026-01-10T08:10:00.000Z"
         }
       ],
-      "normes": [
-        {
-          "id": "n1",
-          "titre": "Pagination et mise en page",
-          "description": "Marges 2,5 cm, interligne 1,5, police Times New Roman 12pt, pagination en pied de page.",
-          "ajouteLe": "2026-01-10T08:20:00.000Z"
-        },
-        {
-          "id": "n2",
-          "titre": "Longueur attendue",
-          "description": "Entre 60 et 90 pages hors annexes.",
-          "ajouteLe": "2026-01-10T08:25:00.000Z"
-        }
-      ],
-      "exigences": [
-        {
-          "id": "ex1",
-          "titre": "Reproductibilité",
-          "description": "Le code source et les jeux de données utilisés doivent être déposés en annexe ou via un dépôt Git.",
-          "ajouteLe": "2026-01-11T09:00:00.000Z"
-        }
-      ],
       "livrablesAttendus": [
         {
           "id": "ld1",
@@ -2321,22 +2309,6 @@
           "ajouteLe": "2026-01-13T08:15:00.000Z"
         }
       ],
-      "normes": [
-        {
-          "id": "n3",
-          "titre": "Norme APA 7",
-          "description": "Toutes les citations et la bibliographie doivent suivre la norme APA 7e édition.",
-          "ajouteLe": "2026-01-13T08:20:00.000Z"
-        }
-      ],
-      "exigences": [
-        {
-          "id": "ex2",
-          "titre": "Étude de terrain obligatoire",
-          "description": "Minimum 10 entretiens semi-directifs ou 100 réponses à questionnaire.",
-          "ajouteLe": "2026-01-14T09:00:00.000Z"
-        }
-      ],
       "livrablesAttendus": [
         {
           "id": "ld5",
@@ -2377,22 +2349,6 @@
         }
       ],
       "memoiresModeles": [],
-      "normes": [
-        {
-          "id": "n4",
-          "titre": "Citation des textes de loi",
-          "description": "Toute référence législative doit inclure le numéro d'article et la date de version consolidée.",
-          "ajouteLe": "2026-01-15T08:30:00.000Z"
-        }
-      ],
-      "exigences": [
-        {
-          "id": "ex3",
-          "titre": "Actualité juridique OHADA et CEMAC",
-          "description": "Au moins 5 sources de moins de 2 ans doivent être citées.",
-          "ajouteLe": "2026-01-16T09:00:00.000Z"
-        }
-      ],
       "livrablesAttendus": [
         {
           "id": "ld7",

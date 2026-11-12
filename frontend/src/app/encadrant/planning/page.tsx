@@ -262,7 +262,7 @@ function CarteDisponibilites({
         <div>
           <CardTitle className="text-base">Mes disponibilités</CardTitle>
           <CardDescription>
-            Créneaux hebdomadaires utilisés pour proposer un planning (spec section 74).
+            Créneaux hebdomadaires utilisés pour proposer un planning.
           </CardDescription>
         </div>
         <Dialog open={ouvert} onOpenChange={setOuvert}>
@@ -439,7 +439,7 @@ function NouvelleSeance({ etudiants, onCree }: { etudiants: PublicUser[]; onCree
           <Button variant="outline" onClick={() => setOuvert(false)}>
             Annuler
           </Button>
-          <Button onClick={creer} disabled={!etudiantId || !titre.trim() || !dateHeure || enCours}>
+          <Button onClick={creer} disabled={!etudiantId || !titre.trim() || !dateHeure || enCours} loading={enCours}>
             Créer
           </Button>
         </DialogFooter>
@@ -512,7 +512,7 @@ function CarteGenererPlanning({
         </CardTitle>
         <CardDescription>
           Répartit automatiquement les séances jusqu&apos;à la soutenance, sur vos disponibilités
-          déclarées (spec section 75).
+          déclarées.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -593,7 +593,7 @@ function CarteGenererPlanning({
               <Button variant="outline" onClick={() => setOuvert(false)}>
                 Annuler
               </Button>
-              <Button onClick={generer} disabled={!etudiantId || !dateSoutenance || enCours}>
+              <Button onClick={generer} disabled={!etudiantId || !dateSoutenance || enCours} loading={enCours}>
                 Générer le planning
               </Button>
             </DialogFooter>
