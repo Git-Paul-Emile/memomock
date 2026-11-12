@@ -67,7 +67,7 @@ export default function TarificationPage() {
             Pensée pour les universités et écoles d&apos;Afrique de l&apos;Ouest et centrale.
           </p>
           <Badge variant="outline" className="mt-3">
-            Offres indicatives - projet académique, aucun paiement réel
+            Offres indicatives : projet académique, aucun paiement réel
           </Badge>
         </div>
 

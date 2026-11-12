@@ -28,7 +28,7 @@ import { LIBELLES_TYPE_DOCUMENT, type FaqEntry, type Temoignage, type TypeDocume
 // CTA final, footer. Chaque section renvoie vers l'écran public dédié pour le détail complet.
 
 const ETAPES = [
-  "L'encadreur configure ses exigences (guides, modèles, normes, grille d'évaluation)",
+  "L'encadreur configure ses exigences (guides, modèles, mise en forme, grille d'évaluation)",
   "L'étudiant rédige ou importe son document",
   "L'IA analyse la forme, le fond et la cohérence, puis propose des corrections",
   "L'étudiant révise jusqu'à atteindre le seuil de conformité requis",
@@ -102,18 +102,18 @@ export default function Home() {
             </h1>
             <p className="text-lg text-muted-foreground">
               Pour les universités et écoles d&apos;Afrique de l&apos;Ouest et centrale (Licence,
-              Master, Doctorat) : MemoAssistant AI analyse le mémoire selon les exigences de VOTRE
-              encadreur - forme, structure, fond et cohérence - avant qu&apos;il ne le reçoive, et
+              Master, Doctorat) : MemoAssistant AI analyse le mémoire selon les exigences de votre
+              encadreur (forme, structure, fond et cohérence) avant qu&apos;il ne le reçoive, et
               donne aux encadreurs une vue centralisée de la progression de leurs étudiants.
               Principe directeur : l&apos;IA prépare, l&apos;étudiant améliore, l&apos;encadreur
               décide.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Button size="lg" asChild>
-                <Link href="/register">Je suis étudiant(e)</Link>
+                <Link href="/register?role=etudiant">Je suis étudiant·e</Link>
               </Button>
               <Button size="lg" variant="outline" asChild>
-                <Link href="/register">Je suis encadreur(e)</Link>
+                <Link href="/register?role=encadrant">Je suis encadreur·e</Link>
               </Button>
             </div>
           </div>
@@ -139,8 +139,10 @@ export default function Home() {
             </div>
             <div className="mt-6 text-center">
               <Button variant="ghost" asChild>
-                <Link href="/comment-ca-marche">Voir le détail du cycle complet
-<ArrowRight className="size-4" /></Link>
+                <Link href="/comment-ca-marche">
+                  Voir le détail du cycle complet
+                  <ArrowRight className="size-4" />
+                </Link>
               </Button>
             </div>
           </div>
@@ -197,8 +199,10 @@ export default function Home() {
                 ))}
               </ul>
               <Button variant="link" className="px-0" asChild>
-                <Link href="/pour-etudiants">En savoir plus
-<ArrowRight className="size-4" /></Link>
+                <Link href="/pour-etudiants">
+                  En savoir plus
+                  <ArrowRight className="size-4" />
+                </Link>
               </Button>
             </div>
 
@@ -214,8 +218,10 @@ export default function Home() {
                 ))}
               </ul>
               <Button variant="link" className="px-0" asChild>
-                <Link href="/pour-encadreurs">En savoir plus
-<ArrowRight className="size-4" /></Link>
+                <Link href="/pour-encadreurs">
+                  En savoir plus
+                  <ArrowRight className="size-4" />
+                </Link>
               </Button>
             </div>
           </div>
@@ -226,8 +232,11 @@ export default function Home() {
           <section className="border-t bg-muted/30 px-6 py-16">
             <div className="mx-auto w-full max-w-5xl">
               <h2 className="mb-8 text-center text-2xl font-bold tracking-tight">
-                Ce qu&apos;en disent nos utilisateurs
+                Ce que la plateforme change au quotidien
               </h2>
+              <p className="-mt-5 mb-8 text-center text-xs text-muted-foreground">
+                Témoignages d&apos;illustration, rédigés pour la démonstration.
+              </p>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {temoignages.map((temoignage) => (
                   <Card key={temoignage.id}>
@@ -268,8 +277,10 @@ export default function Home() {
               </Card>
               <div className="mt-6 text-center">
                 <Button variant="ghost" asChild>
-                  <Link href="/faq">Voir toute la FAQ
-<ArrowRight className="size-4" /></Link>
+                  <Link href="/faq">
+                    Voir toute la FAQ
+                    <ArrowRight className="size-4" />
+                  </Link>
                 </Button>
               </div>
             </div>
@@ -280,9 +291,9 @@ export default function Home() {
         <section className="border-t bg-muted/30 px-6 py-16">
           <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-4 text-center">
             <GraduationCap className="size-10 text-primary" />
-            <h2 className="text-2xl font-bold tracking-tight">Prêt(e) à commencer ?</h2>
+            <h2 className="text-2xl font-bold tracking-tight">Prêt·e à commencer ?</h2>
             <p className="text-muted-foreground">
-              Créez votre compte gratuitement, en tant qu&apos;étudiant ou encadreur.
+              Créez votre compte en quelques minutes : étudiant, encadreur ou établissement.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Button size="lg" asChild>

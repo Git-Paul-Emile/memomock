@@ -393,8 +393,10 @@ export default function MonProjetPage() {
 
       <div className="flex justify-end">
         <Button variant="ghost" size="sm" asChild>
-          <Link href={lienDocumentEtudiant(document)}>Ouvrir ce document
-<ArrowRight className="size-4" /></Link>
+          <Link href={lienDocumentEtudiant(document)}>
+            Ouvrir ce document
+            <ArrowRight className="size-4" />
+          </Link>
         </Button>
       </div>
     </div>

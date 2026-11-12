@@ -72,7 +72,7 @@ export default function ContactPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="vous@exemple.fr"
+                placeholder="vous@exemple.com"
               />
             </div>
             <div className="space-y-1.5">

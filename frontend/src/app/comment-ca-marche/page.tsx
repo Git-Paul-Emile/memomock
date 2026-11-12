@@ -6,7 +6,7 @@ import { PublicFooter } from "@/components/marketing/public-footer";
 import { Card, CardContent } from "@/components/ui/card";
 
 const ETAPES = [
-  "L'encadreur configure ses exigences (guides, modèles, normes, grille d'évaluation)",
+  "L'encadreur configure ses exigences (guides, modèles, mise en forme, grille d'évaluation)",
   "L'étudiant rédige ou importe son document",
   "L'IA analyse la forme, le fond et la cohérence",
   "L'étudiant corrige, avec l'aide du tuteur IA",

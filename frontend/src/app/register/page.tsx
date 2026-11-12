@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
@@ -10,6 +10,7 @@ import { GraduationCap, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/context/auth-context";
+import { Chargement } from "@/components/shared/chargement";
 import { espaceParDefaut, lienOnboarding } from "@/components/layout/route-guard";
 import { useApiList } from "@/hooks/use-api-list";
 import { apiPatch, apiPost, ApiError } from "@/lib/api";
@@ -57,10 +58,25 @@ const schemaBase = z.object({
 
 type FormValues = z.infer<typeof schemaBase>;
 
+// `useSearchParams` exige une frontière Suspense (même principe que /etudiant/soumission).
 export default function RegisterPage() {
+  return (
+    <React.Suspense fallback={<Chargement className="flex-1" />}>
+      <RegisterContenu />
+    </React.Suspense>
+  );
+}
+
+const ROLES_INSCRIPTION: RoleInscription[] = ["etudiant", "encadrant", "admin_etablissement"];
+
+function RegisterContenu() {
   const { register: creerCompte, definirUtilisateur } = useAuth();
   const router = useRouter();
-  const [role, setRole] = React.useState<RoleInscription>("etudiant");
+  // Profil présélectionné par les pages publiques (`/register?role=encadrant`).
+  const roleDemande = useSearchParams().get("role") as RoleInscription | null;
+  const roleInitial: RoleInscription =
+    roleDemande && ROLES_INSCRIPTION.includes(roleDemande) ? roleDemande : "etudiant";
+  const [role, setRole] = React.useState<RoleInscription>(roleInitial);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   // Liste des encadreurs exposée par le mock json-server sur la ressource top-level `/encadrants`,
@@ -77,7 +93,7 @@ export default function RegisterPage() {
   } = useForm<FormValues>({
     resolver: zodResolver(schemaBase),
     defaultValues: {
-      role: "etudiant",
+      role: roleInitial,
       pays: PAYS_PAR_DEFAUT,
       telephone: trouverPays(PAYS_PAR_DEFAUT)!.indicatif,
     },
@@ -106,13 +122,19 @@ export default function RegisterPage() {
       return;
     }
     if (!values.telephone.replace(/\s/g, "").startsWith(paysChoisi.indicatif)) {
-      toast.error(`Le numéro doit commencer par l'indicatif ${paysChoisi.indicatif} (${paysChoisi.nom}).`);
+      toast.error(
+        `Le numéro doit commencer par l'indicatif ${paysChoisi.indicatif} (${paysChoisi.nom}).`
+      );
       return;
     }
     setIsSubmitting(true);
     try {
       const { etablissementVille, codeInvitation: _code, ...donnees } = values;
-      let user = await creerCompte({ ...donnees, telephone: values.telephone.replace(/\s/g, ""), role });
+      let user = await creerCompte({
+        ...donnees,
+        telephone: values.telephone.replace(/\s/g, ""),
+        role,
+      });
       if (code) {
         // Le compte est créé même si le code est refusé : l'utilisateur pourra le ressaisir
         // depuis « Rejoindre un encadreur » ou ses paramètres.
@@ -122,7 +144,9 @@ export default function RegisterPage() {
           definirUtilisateur(user);
           toast.success(resultat.message);
         } catch (err) {
-          toast.error(err instanceof CodeInvalideError ? err.message : "Le code n'a pas pu être utilisé.");
+          toast.error(
+            err instanceof CodeInvalideError ? err.message : "Le code n'a pas pu être utilisé."
+          );
         }
       }
       if (role === "admin_etablissement" && !user.etablissementId) {

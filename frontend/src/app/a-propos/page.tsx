@@ -16,7 +16,7 @@ export default function AProposPage() {
         </p>
         <p>
           Son principe directeur : « L&apos;IA prépare, l&apos;étudiant améliore, l&apos;encadreur
-          décide. » L&apos;IA n&apos;a pas pour objectif de remplacer l&apos;encadreur - elle
+          décide. » L&apos;IA n&apos;a pas pour objectif de remplacer l&apos;encadreur : elle
           intervient en amont pour réduire les corrections répétitives et les problèmes de forme, et
           permet à l&apos;encadreur de concentrer son temps et son expertise sur les aspects
           scientifiques, méthodologiques et critiques qui nécessitent réellement son intervention.

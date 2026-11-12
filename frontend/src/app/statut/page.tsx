@@ -23,7 +23,7 @@ interface SanteApi {
 const PRECISION_MODE_IA: Record<SanteApi["ia"]["mode"], string> = {
   reel: "Modèle réel configuré",
   simule: "Mode simulé (aucune clé de modèle configurée)",
-  degrade: "Service dégradé - les analyses proviennent actuellement du contenu de repli",
+  degrade: "Service dégradé : les analyses proviennent actuellement du contenu de repli",
 };
 
 async function verifierSante(): Promise<SanteApi> {

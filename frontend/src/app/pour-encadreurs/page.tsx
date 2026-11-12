@@ -10,7 +10,7 @@ const AVANTAGES = [
   "Recevez des documents pré-analysés, prêts pour votre relecture scientifique",
   "Personnalisez l'IA selon vos exigences précises, par type de mémoire et discipline",
   "Conservez la main sur la relecture du fond et la validation finale",
-  "Suivez ce que votre jumeau numérique apprend de vos corrections, et contrôlez-le",
+  "Suivez les règles que l'IA apprend de vos corrections, et gardez-en le contrôle",
   "Consultez vos statistiques d'encadrement (temps moyen, cycles de révision, score moyen)",
 ];
 
@@ -22,7 +22,7 @@ export default function PourEncadreursPage() {
         <h1 className="mb-3 text-3xl font-bold tracking-tight">Pour les encadreurs</h1>
         <p className="mb-8 text-muted-foreground">
           MemoAssistant AI n&apos;a pas pour objectif de vous remplacer : il prépare le document en
-          amont pour que vous puissiez concentrer votre temps sur ce qui compte réellement -
+          amont pour que vous puissiez concentrer votre temps sur ce qui compte réellement :
           l&apos;analyse scientifique et méthodologique.
         </p>
         <ul className="mb-10 space-y-3">
@@ -34,7 +34,7 @@ export default function PourEncadreursPage() {
           ))}
         </ul>
         <Button size="lg" asChild>
-          <Link href="/register">Créer mon compte encadrant</Link>
+          <Link href="/register?role=encadrant">Créer mon compte encadreur</Link>
         </Button>
       </main>
       <PublicFooter />

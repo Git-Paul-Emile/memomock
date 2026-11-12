@@ -22,7 +22,7 @@ export default function PourEtudiantsPage() {
         <h1 className="mb-3 text-3xl font-bold tracking-tight">Pour les étudiants</h1>
         <p className="mb-8 text-muted-foreground">
           Rédigez, importez, corrigez avec l&apos;aide d&apos;un tuteur IA qui connaît les exigences
-          précises de votre encadreur - avant même de le solliciter.
+          précises de votre encadreur, avant même de le solliciter.
         </p>
         <ul className="mb-10 space-y-3">
           {AVANTAGES.map((avantage) => (
@@ -33,7 +33,7 @@ export default function PourEtudiantsPage() {
           ))}
         </ul>
         <Button size="lg" asChild>
-          <Link href="/register">Créer mon compte étudiant</Link>
+          <Link href="/register?role=etudiant">Créer mon compte étudiant</Link>
         </Button>
       </main>
       <PublicFooter />

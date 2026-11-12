@@ -489,7 +489,7 @@ function SectionEtudiants({ classe }: { classe: Classe }) {
                     ajouterEmail();
                   }
                 }}
-                placeholder="prenom.nom@etu.exemple.fr"
+                placeholder="prenom.nom@etu.exemple.com"
                 type="email"
               />
               <Button variant="outline" onClick={ajouterEmail}>

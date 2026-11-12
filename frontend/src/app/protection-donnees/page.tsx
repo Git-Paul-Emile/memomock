@@ -73,11 +73,11 @@ export default function ProtectionDonneesPage() {
               <p>
                 À la suppression d&apos;un compte, les données identifiantes sont anonymisées ; les
                 documents eux-mêmes peuvent être conservés à des fins de traçabilité académique par
-                votre établissement, sans plus être rattachés à votre identité - voir notre{" "}
+                votre établissement, sans plus être rattachés à votre identité (voir notre{" "}
                 <Link href="/confidentialite" className="text-primary hover:underline">
                   politique de confidentialité
                 </Link>{" "}
-                pour le détail de vos droits.
+                pour le détail de vos droits).
               </p>
             </section>
           </CardContent>

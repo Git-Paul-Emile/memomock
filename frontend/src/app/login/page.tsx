@@ -158,7 +158,7 @@ export default function LoginPage() {
                   id="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="prenom.nom@exemple.fr"
+                  placeholder="prenom.nom@exemple.com"
                   aria-invalid={!!errors.email}
                   {...register("email")}
                 />
@@ -237,7 +237,7 @@ export default function LoginPage() {
                   type="email"
                   value={oubliEmail}
                   onChange={(e) => setOubliEmail(e.target.value)}
-                  placeholder="prenom.nom@exemple.fr"
+                  placeholder="prenom.nom@exemple.com"
                 />
               </div>
               <DialogFooter>
