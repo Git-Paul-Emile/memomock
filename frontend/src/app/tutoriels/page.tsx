@@ -41,19 +41,19 @@ const TUTORIELS_ETUDIANT: Tutoriel[] = [
 
 const TUTORIELS_ENCADRANT: Tutoriel[] = [
   {
-    titre: "Créer un profil méthodologique",
+    titre: "Créer un profil pédagogique",
     description: "Un profil = un type de mémoire × une discipline, avec ses propres exigences.",
     lien: "/encadrant/profil",
   },
   {
     titre: "Configurer la grille d'évaluation",
     description: "Pondérer les critères et fixer le seuil de soumission minimal.",
-    lien: "/encadrant/grille",
+    lien: "/encadrant/profil?onglet=grille",
   },
   {
-    titre: "Comprendre le jumeau numérique",
+    titre: "Comprendre les règles apprises par l'IA",
     description: "Comment l'IA apprend de vos corrections et à quel niveau adopter une règle.",
-    lien: "/encadrant/jumeau-numerique",
+    lien: "/encadrant/profil?onglet=regles",
   },
   {
     titre: "Consulter mes statistiques d'encadrement",
@@ -70,7 +70,7 @@ const TUTORIELS_ADMIN: Tutoriel[] = [
   },
   {
     titre: "Repérer les exigences divergentes",
-    description: "Comparer les profils méthodologiques des encadreurs sur un même type de mémoire.",
+    description: "Comparer les profils pédagogiques des encadreurs sur un même type de mémoire.",
     lien: "/admin/hierarchie-regles",
   },
   {

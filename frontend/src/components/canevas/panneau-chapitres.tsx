@@ -202,7 +202,7 @@ function DialogueRefus({
             variant="destructive"
             onClick={confirmer}
             disabled={!commentaire.trim() || enCours}
-          >
+           loading={enCours}>
             Confirmer le refus
           </Button>
         </DialogFooter>

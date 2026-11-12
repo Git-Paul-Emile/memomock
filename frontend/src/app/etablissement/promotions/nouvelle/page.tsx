@@ -257,7 +257,7 @@ export default function NouvellePromotionPage() {
               <Button type="button" variant="outline" asChild>
                 <Link href="/etablissement/promotions">Annuler</Link>
               </Button>
-              <Button type="submit" disabled={enCours}>
+              <Button type="submit" disabled={enCours} loading={enCours}>
                 Créer la promotion
               </Button>
             </div>

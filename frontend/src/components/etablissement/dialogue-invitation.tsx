@@ -101,7 +101,7 @@ export function DialogueInvitation({
       <DialogTrigger asChild>
         <Button size="sm">
           <Mail className="size-4" />
-          {role === "encadrant" ? "Inviter un professeur" : "Inviter des apprenants"}
+          {role === "encadrant" ? "Inviter un encadreur" : "Inviter des étudiants"}
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -147,7 +147,7 @@ export function DialogueInvitation({
           <Button variant="outline" onClick={() => setOuvert(false)}>
             Annuler
           </Button>
-          <Button onClick={envoyer} disabled={!email.trim() || enCours}>
+          <Button onClick={envoyer} disabled={!email.trim() || enCours} loading={enCours}>
             Envoyer l&apos;invitation
           </Button>
         </DialogFooter>

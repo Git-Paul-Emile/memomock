@@ -6,7 +6,7 @@ import type { Departement } from "@/types";
 
 import * as React from "react";
 import Link from "next/link";
-import { ChevronDown, Folder, GitBranch, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Folder, Network, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -235,7 +235,7 @@ export default function StructurePage() {
                 <Button variant="outline" onClick={() => setDialogueOuvert(false)}>
                   Annuler
                 </Button>
-                <Button onClick={creer} disabled={!nom.trim() || enCours}>
+                <Button onClick={creer} disabled={!nom.trim() || enCours} loading={enCours}>
                   Ajouter
                 </Button>
               </DialogFooter>
@@ -275,7 +275,7 @@ export default function StructurePage() {
 
       {structure.length === 0 ? (
         <EmptyState
-          icon={GitBranch}
+          icon={Network}
           title="Aucune filière"
           description="Créez votre première filière pour pouvoir y rattacher des classes."
         />
@@ -357,7 +357,7 @@ export default function StructurePage() {
                                   {classe.nom}
                                 </Link>
                                 <span className="text-xs text-muted-foreground">
-                                  {inscrits} apprenant{inscrits > 1 ? "s" : ""}
+                                  {inscrits} étudiant{inscrits > 1 ? "s" : ""}
                                 </span>
                               </li>
                             ))}

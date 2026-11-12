@@ -205,7 +205,7 @@ export default function RattachementEncadrantPage() {
                     />
                     <p className="text-xs text-muted-foreground">
                       Ce code vous rattache automatiquement à votre établissement, votre classe et
-                      un encadreur (spec section 12).
+                      un encadreur.
                     </p>
                   </div>
                 ) : (

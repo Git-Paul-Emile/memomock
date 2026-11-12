@@ -113,7 +113,7 @@ export default function AdminStatistiquesPage() {
   return (
     <div>
       <PageHeader
-        title="Statistiques"
+        title="Tableau de bord"
         description="Vue d'ensemble de l'activité de la plateforme."
       />
 

@@ -120,7 +120,7 @@ export function FilMessagerie({ document }: { document: DocumentSubmission }) {
           placeholder="Votre message…"
           className="min-h-10 flex-1 resize-none"
         />
-        <Button size="icon" onClick={envoyer} disabled={envoi || !saisie.trim()} aria-label="Envoyer">
+        <Button size="icon" onClick={envoyer} disabled={envoi || !saisie.trim()} aria-label="Envoyer" loading={envoi}>
           <Send className="size-4" />
         </Button>
       </div>

@@ -25,7 +25,7 @@ import { apiDelete, apiPost } from "@/lib/api";
 import { formaterMontant } from "@/lib/afrique";
 import type { Forfait } from "@/types";
 
-/** Catalogue des forfaits de la plateforme (spec section 96), géré par le super-admin. */
+/** Catalogue des forfaits de la plateforme, géré par le super-admin. */
 export default function ForfaitsAdminPage() {
   const {
     data: forfaits,
@@ -103,7 +103,7 @@ export default function ForfaitsAdminPage() {
     <div className="mx-auto max-w-3xl">
       <PageHeader
         title="Forfaits"
-        description="Catalogue des offres proposées aux établissements (spec section 96)."
+        description="Catalogue des offres proposées aux établissements."
         actions={
           <Dialog
             open={ouvert}
@@ -214,7 +214,7 @@ export default function ForfaitsAdminPage() {
                 <Button variant="outline" onClick={() => setOuvert(false)}>
                   Annuler
                 </Button>
-                <Button onClick={creer} disabled={!nom.trim() || enCours}>
+                <Button onClick={creer} disabled={!nom.trim() || enCours} loading={enCours}>
                   Créer
                 </Button>
               </DialogFooter>

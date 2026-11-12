@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { Chargement } from "@/components/shared/chargement";
 
 import { useAuth } from "@/context/auth-context";
 import type { Role } from "@/types";
@@ -37,11 +38,7 @@ export function RouteGuard({ allow, children }: { allow: Role[]; children: React
   }, [user, isLoading, allow, router]);
 
   if (isLoading || !user || !allow.includes(user.role)) {
-    return (
-      <div className="flex h-screen items-center justify-center text-sm text-muted-foreground">
-        Chargement de votre espace…
-      </div>
-    );
+    return <Chargement libelle="Chargement de votre espace…" className="h-screen py-0" />;
   }
 
   return <>{children}</>;
@@ -54,7 +51,7 @@ export function espaceParDefaut(role: Role): string {
     case "encadrant":
       return "/encadrant/dashboard";
     case "admin":
-      return "/admin/supervision";
+      return "/admin/statistiques";
     case "admin_etablissement":
       return "/etablissement/dashboard";
   }

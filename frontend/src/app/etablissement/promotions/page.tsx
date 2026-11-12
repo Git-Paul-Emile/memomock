@@ -184,7 +184,7 @@ export default function PromotionsPage() {
                   <div className="flex items-center gap-4 border-t pt-3 text-sm text-muted-foreground">
                     <span className="flex items-center gap-1.5">
                       <Users className="size-4" />
-                      {effectif.apprenants} apprenant
+                      {effectif.apprenants} étudiant
                       {effectif.apprenants > 1 ? "s" : ""}
                     </span>
                     <span>

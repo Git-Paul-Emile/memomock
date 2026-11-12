@@ -26,7 +26,7 @@ const OFFRES = [
     prix: 5000,
     description: "Pour suivre vos étudiants hors établissement.",
     fonctionnalites: [
-      "Profils méthodologiques illimités",
+      "Profils pédagogiques illimités",
       "Extraction des règles de vos guides par l'IA",
       "Règles apprises de vos corrections",
       "Jusqu'à 30 étudiants",
@@ -39,7 +39,7 @@ const OFFRES = [
     fonctionnalites: [
       "Filières, promotions, classes et groupes",
       "Normes de l'établissement imposables",
-      "Suivi des apprenants et alertes d'inactivité",
+      "Suivi des étudiants et alertes d'inactivité",
       "Jusqu'à 300 étudiants et 30 encadreurs",
     ],
   },

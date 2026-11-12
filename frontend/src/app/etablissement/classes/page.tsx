@@ -131,8 +131,8 @@ export default function ClassesEtablissementPage() {
         title="Classes"
         description={
           promotionActive
-            ? `Promotion ${promotionActive.libelle} · ex. « Master Informatique »`
-            : "Ex : « Master Informatique — Promotion 2026 »."
+            ? `Classes de la promotion ${promotionActive.libelle}. Chaque classe a un code de rattachement à partager.`
+            : "Chaque classe a un code de rattachement à partager avec ses étudiants."
         }
         actions={
           <Dialog open={ouvert} onOpenChange={setOuvert}>
@@ -153,7 +153,7 @@ export default function ClassesEtablissementPage() {
                     id="classe-nom"
                     value={nom}
                     onChange={(event) => setNom(event.target.value)}
-                    placeholder="Ex : Master Informatique — Promotion 2026"
+                    placeholder="Ex : Master Informatique - Promotion 2026"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -194,7 +194,7 @@ export default function ClassesEtablissementPage() {
                 <Button variant="outline" onClick={() => setOuvert(false)}>
                   Annuler
                 </Button>
-                <Button onClick={creer} disabled={!nom.trim() || enCours}>
+                <Button onClick={creer} disabled={!nom.trim() || enCours} loading={enCours}>
                   Créer
                 </Button>
               </DialogFooter>
@@ -263,7 +263,7 @@ export default function ClassesEtablissementPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Badge variant="outline">{apprenants} apprenant(s)</Badge>
+                      <Badge variant="outline">{apprenants} étudiant(s)</Badge>
                       <Badge variant="outline">{classe.encadrantIds.length} encadreur(s)</Badge>
                       <code className="text-xs text-muted-foreground">{classe.code}</code>
                     </div>

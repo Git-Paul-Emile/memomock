@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, CheckCircle2, GitBranch } from "lucide-react";
+import { AlertTriangle, BookMarked, CheckCircle2 } from "lucide-react";
 
 import { useApiList } from "@/hooks/use-api-list";
 import { PageHeader } from "@/components/shared/page-header";
@@ -29,7 +29,7 @@ interface GroupeRegles {
 }
 
 /**
- * Écran « Profils méthodologiques et conflits de règles » (spec écrans F24-F26).
+ * Écran « Profils pédagogiques et conflits de règles » (spec écrans F24-F26).
  *
  * Depuis le retrait de la notion d'établissement, il n'y a plus de niveau institutionnel
  * au-dessus des encadreurs : les profils méthodologiques sont désormais l'unique source des
@@ -78,14 +78,14 @@ export default function HierarchieReglesPage() {
   return (
     <div>
       <PageHeader
-        title="Profils méthodologiques et conflits de règles"
+        title="Profils pédagogiques et conflits de règles"
         description="Vue transversale des exigences définies par chaque encadreur, et détection des attentes divergentes."
       />
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <GitBranch className="size-4 text-primary" />
+            <BookMarked className="size-4 text-primary" />
             Profils actifs par type de mémoire × discipline
           </CardTitle>
           <CardDescription>
@@ -97,7 +97,7 @@ export default function HierarchieReglesPage() {
           {isLoading ? (
             <Skeleton className="h-48 w-full" />
           ) : groupes.length === 0 ? (
-            <EmptyState icon={GitBranch} title="Aucun profil méthodologique actif" />
+            <EmptyState icon={BookMarked} title="Aucun profil pédagogique actif" />
           ) : (
             <Table>
               <TableHeader>

@@ -3,31 +3,24 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  AlertTriangle,
+  ArrowRight,
+  BadgeCheck,
   CalendarClock,
+  ClockAlert,
+  FileClock,
+  FilePlus2,
   FileText,
-  MessageSquareText,
-  TrendingUp,
-  UploadCloud,
+  Gauge,
 } from "lucide-react";
 
 import { useAuth } from "@/context/auth-context";
 import { useApiList } from "@/hooks/use-api-list";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { PageHeader } from "@/components/shared/page-header";
-import { Toolbar } from "@/components/shared/toolbar";
-import { Pagination } from "@/components/shared/pagination";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -38,7 +31,6 @@ import {
 } from "@/components/ui/table";
 import { apiGet, apiList } from "@/lib/api";
 import { resoudreChapitres } from "@/lib/canevas";
-import { STATUT_DOCUMENT_LABELS, STATUTS_FILTRABLES } from "@/lib/constants";
 import { lienDocumentEtudiant } from "@/lib/document-routing";
 import { resoudreLivrables } from "@/lib/livrables";
 import { partitionnerSeances, retardsDocument, retardsSeances } from "@/lib/retards";
@@ -55,22 +47,18 @@ import type {
 
 export default function EtudiantDashboardPage() {
   const { user } = useAuth();
-  const [recherche, setRecherche] = React.useState("");
-  const [statut, setStatut] = React.useState<string>("tous");
-  const [page, setPage] = React.useState(1);
 
   const { data: tousLesDocuments } = useApiList<DocumentSubmission>("documents", {
     filtres: { etudiantId: user?.id },
     limite: 100,
   });
 
-  const { data, total, totalPages, isLoading } = useApiList<DocumentSubmission>("documents", {
-    page,
-    limite: 6,
+  // Aperçu seulement : la liste complète (recherche, filtres) est dans /etudiant/documents.
+  const { data, isLoading } = useApiList<DocumentSubmission>("documents", {
+    limite: 5,
     tri: "dateMaj",
     ordre: "desc",
-    recherche,
-    filtres: { etudiantId: user?.id, statut: statut === "tous" ? undefined : statut },
+    filtres: { etudiantId: user?.id },
   });
 
   const enCours = tousLesDocuments.filter(
@@ -145,12 +133,12 @@ export default function EtudiantDashboardPage() {
     <div>
       <PageHeader
         title={`Bonjour ${user?.prenom}`}
-        description="Suivez ici l'état de vos soumissions et l'avancement de vos corrections."
+        description="Où en sont vos documents, vos échéances et votre prochaine séance."
         actions={
           <Button asChild>
-            <Link href="/etudiant/soumission">
-              <UploadCloud className="size-4" />
-              Soumettre un document
+            <Link href="/etudiant/documents/nouveau">
+              <FilePlus2 className="size-4" />
+              Nouveau document
             </Link>
           </Button>
         }
@@ -160,7 +148,7 @@ export default function EtudiantDashboardPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <FileText className="size-4" />
+              <FileClock className="size-4" />
               Documents en cours
             </CardTitle>
           </CardHeader>
@@ -169,8 +157,8 @@ export default function EtudiantDashboardPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <MessageSquareText className="size-4" />
-              Mémoires validés
+              <BadgeCheck className="size-4" />
+              Documents validés
             </CardTitle>
           </CardHeader>
           <CardContent className="text-2xl font-semibold">{valides}</CardContent>
@@ -178,7 +166,7 @@ export default function EtudiantDashboardPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <TrendingUp className="size-4" />
+              <Gauge className="size-4" />
               Score de conformité moyen
             </CardTitle>
           </CardHeader>
@@ -188,7 +176,7 @@ export default function EtudiantDashboardPage() {
           <Card className="transition-colors hover:bg-accent/50">
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <AlertTriangle className="size-4" />
+                <ClockAlert className="size-4" />
                 En retard
               </CardTitle>
             </CardHeader>
@@ -204,7 +192,7 @@ export default function EtudiantDashboardPage() {
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                 <CalendarClock className="size-4" />
-                Prochaine étape
+                Prochaine séance
               </CardTitle>
             </CardHeader>
             <CardContent className="text-sm font-medium">
@@ -226,46 +214,24 @@ export default function EtudiantDashboardPage() {
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Historique de mes soumissions</CardTitle>
+        <CardHeader className="flex-row items-center justify-between">
+          <CardTitle>Documents récents</CardTitle>
+          <Button variant="ghost" size="sm" asChild>
+            <Link href="/etudiant/documents">
+              Voir tous mes documents
+              <ArrowRight className="size-4" />
+            </Link>
+          </Button>
         </CardHeader>
         <CardContent>
-          <Toolbar
-            recherche={recherche}
-            onRechercheChange={(v) => {
-              setRecherche(v);
-              setPage(1);
-            }}
-            placeholderRecherche="Rechercher un document…"
-          >
-            <Select
-              value={statut}
-              onValueChange={(v) => {
-                setStatut(v);
-                setPage(1);
-              }}
-            >
-              <SelectTrigger size="sm" className="w-52">
-                <SelectValue placeholder="Statut" />
-              </SelectTrigger>
-              <SelectContent>
-                {STATUTS_FILTRABLES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s === "tous" ? "Tous les statuts" : STATUT_DOCUMENT_LABELS[s]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Toolbar>
-
           {!isLoading && data.length === 0 ? (
             <EmptyState
               icon={FileText}
               title="Aucun document trouvé"
-              description="Ajustez votre recherche ou soumettez votre premier document."
+              description="Créez votre premier document pour lancer l'analyse."
               action={
                 <Button asChild size="sm">
-                  <Link href="/etudiant/soumission">Soumettre un document</Link>
+                  <Link href="/etudiant/documents/nouveau">Nouveau document</Link>
                 </Button>
               }
             />
@@ -303,13 +269,6 @@ export default function EtudiantDashboardPage() {
                   ))}
                 </TableBody>
               </Table>
-              <Pagination
-                page={page}
-                totalPages={totalPages}
-                total={total}
-                limite={6}
-                onPageChange={setPage}
-              />
             </>
           )}
         </CardContent>

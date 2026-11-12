@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, History, Loader2, RotateCcw, SplitSquareHorizontal } from "lucide-react";
+import { ArrowLeft, History, Loader2, RotateCcw, SplitSquareHorizontal, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
 import { useApiList } from "@/hooks/use-api-list";
@@ -229,8 +229,9 @@ export function HistoriqueVersions({
       <Dialog open={comparateurOuvert} onOpenChange={setComparateurOuvert}>
         <DialogContent className="max-h-[80vh] max-w-3xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>
-              Comparaison V{versionAncienne?.numero} → V{versionNouvelle?.numero}
+            <DialogTitle className="flex items-center gap-2">
+              Comparaison V{versionAncienne?.numero}
+              <ArrowRight className="size-4" aria-label="vers" />V{versionNouvelle?.numero}
             </DialogTitle>
             <DialogDescription>
               Lignes supprimées en rouge, ajoutées en vert. Le texte comparé est celui extrait au
@@ -253,7 +254,7 @@ export function HistoriqueVersions({
                   <div key={libelle} className="flex justify-between text-xs text-muted-foreground">
                     <span>{libelle}</span>
                     <span className="font-medium text-foreground">
-                      {avant} → {apres} %{" "}
+                      {avant} <ArrowRight className="inline size-3" aria-label="vers" /> {apres} %{" "}
                       <span className={apres >= avant ? "text-success" : "text-destructive"}>
                         ({apres >= avant ? "+" : ""}
                         {apres - avant})
@@ -273,7 +274,7 @@ export function HistoriqueVersions({
                     .slice(0, 5)
                     .map((c) => (
                       <li key={c.id} className="truncate">
-                        • {c.texte}
+                        {c.texte}
                       </li>
                     ))}
                 </ul>

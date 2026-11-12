@@ -212,7 +212,7 @@ export default function CorrectionDocumentPage() {
               className="min-h-10 flex-1 resize-none"
               rows={2}
             />
-            <Button onClick={envoyerMessage} disabled={envoiEnCours || !saisie.trim()} size="icon">
+            <Button onClick={envoyerMessage} disabled={envoiEnCours || !saisie.trim()} size="icon" loading={envoiEnCours}>
               <Send className="size-4" />
             </Button>
           </div>
@@ -265,9 +265,9 @@ export default function CorrectionDocumentPage() {
             <Card className="border-warning/40 bg-warning/5">
               <CardContent className="space-y-2 pt-6">
                 <p className="text-sm font-medium">Points à corriger avant la soumission</p>
-                <ul className="space-y-1 text-xs text-muted-foreground">
+                <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
                   {document.pointsBloquants.map((point, i) => (
-                    <li key={i}>• {point}</li>
+                    <li key={i}>{point}</li>
                   ))}
                 </ul>
               </CardContent>

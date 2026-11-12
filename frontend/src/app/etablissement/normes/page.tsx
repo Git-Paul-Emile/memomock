@@ -232,7 +232,7 @@ export default function NormesPage() {
       <p className="mb-5 flex gap-3 rounded-lg border bg-muted p-4 text-sm text-muted-foreground">
         <Info className="size-5 shrink-0" />
         Ces normes s&apos;appliquent à tous les encadreurs. Une norme « par défaut » peut être
-        redéfinie par chaque professeur pour ses classes ; une norme « imposée » ne peut pas
+        redéfinie par chaque encadreur pour ses classes ; une norme « imposée » ne peut pas
         l&apos;être et prime sur toutes les autres règles (section 4).
       </p>
 
@@ -469,7 +469,7 @@ export default function NormesPage() {
           {modifie && (
             <span className="text-xs text-muted-foreground">Modifications non enregistrées</span>
           )}
-          <Button onClick={enregistrer} disabled={!modifie || enCours} className="relative">
+          <Button onClick={enregistrer} disabled={!modifie || enCours} className="relative" loading={enCours}>
             {modifie && (
               <span className="absolute -right-1 -top-1 size-3 rounded-full border-2 border-background bg-warning" />
             )}

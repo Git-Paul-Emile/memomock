@@ -80,7 +80,7 @@ export function FilCommentaire({
           className="h-7"
           onClick={envoyer}
           disabled={!texte.trim() || enCours}
-        >
+         loading={enCours}>
           Envoyer
         </Button>
       </div>

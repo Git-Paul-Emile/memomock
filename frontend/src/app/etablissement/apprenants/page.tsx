@@ -183,7 +183,7 @@ export default function ApprenantsPage() {
   return (
     <div>
       <PageHeader
-        title="Apprenants"
+        title="Étudiants"
         description="Suivez les mémoires et leur conformité académique."
         actions={
           etablissement && (
@@ -199,7 +199,7 @@ export default function ApprenantsPage() {
       <Toolbar
         recherche={recherche}
         onRechercheChange={reinitialiserPage(setRecherche)}
-        placeholderRecherche="Rechercher un apprenant…"
+        placeholderRecherche="Rechercher un étudiant…"
       >
         <Select
           value={filiereId}
@@ -273,8 +273,8 @@ export default function ApprenantsPage() {
       {apprenantsPage.length === 0 ? (
         <EmptyState
           icon={GraduationCap}
-          title="Aucun apprenant"
-          description="Aucun apprenant ne correspond à ces critères."
+          title="Aucun étudiant"
+          description="Aucun étudiant ne correspond à ces critères."
         />
       ) : (
         <Card>
@@ -282,7 +282,7 @@ export default function ApprenantsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Apprenant</TableHead>
+                  <TableHead>Étudiant</TableHead>
                   <TableHead>Filière</TableHead>
                   <TableHead>Niveau</TableHead>
                   <TableHead>Classe</TableHead>
@@ -321,13 +321,13 @@ export default function ApprenantsPage() {
                         )}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {filiere?.nom ?? apprenant.filiere ?? "—"}
+                        {filiere?.nom ?? apprenant.filiere ?? "-"}
                       </TableCell>
-                      <TableCell>{classe ? LIBELLES_TYPE_DOCUMENT[classe.niveau] : "—"}</TableCell>
-                      <TableCell>{classe?.nom ?? "—"}</TableCell>
-                      <TableCell>{groupe?.nom ?? "—"}</TableCell>
+                      <TableCell>{classe ? LIBELLES_TYPE_DOCUMENT[classe.niveau] : "-"}</TableCell>
+                      <TableCell>{classe?.nom ?? "-"}</TableCell>
+                      <TableCell>{groupe?.nom ?? "-"}</TableCell>
                       <TableCell className="text-muted-foreground">
-                        {encadrant ? `${encadrant.prenom} ${encadrant.nom}` : "—"}
+                        {encadrant ? `${encadrant.prenom} ${encadrant.nom}` : "-"}
                       </TableCell>
                       <TableCell>
                         {document ? (
@@ -336,7 +336,7 @@ export default function ApprenantsPage() {
                             <span className="text-xs font-medium">{document.scoreConformite}%</span>
                           </div>
                         ) : (
-                          <span className="text-xs text-muted-foreground">—</span>
+                          <span className="text-xs text-muted-foreground">-</span>
                         )}
                       </TableCell>
                       <TableCell>
@@ -460,7 +460,7 @@ function FicheApprenant({
 
           <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
             L&apos;administration de l&apos;établissement a une vue de pilotage : le contenu des
-            mémoires reste accessible au seul encadreur de l&apos;apprenant et à celui-ci
+            mémoires reste accessible au seul encadreur de l&apos;étudiant et à celui-ci
             (cloisonnement RBAC, voir <code>components/layout/route-guard.tsx</code>).
           </p>
         </div>

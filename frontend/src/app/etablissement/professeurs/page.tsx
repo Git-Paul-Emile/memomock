@@ -120,7 +120,7 @@ export default function ProfesseursPage() {
   return (
     <div>
       <PageHeader
-        title="Professeurs"
+        title="Encadreurs"
         description="Affectez les encadreurs aux filières, classes et groupes."
         actions={
           etablissement && (
@@ -136,13 +136,13 @@ export default function ProfesseursPage() {
       <Toolbar
         recherche={recherche}
         onRechercheChange={changerRecherche}
-        placeholderRecherche="Rechercher un professeur…"
+        placeholderRecherche="Rechercher un encadreur…"
       />
 
       {professeurs.length === 0 ? (
         <EmptyState
           icon={UserCog}
-          title="Aucun professeur"
+          title="Aucun encadreur"
           description="Invitez un encadreur par e-mail pour qu'il rejoigne votre établissement."
         />
       ) : (
@@ -187,7 +187,7 @@ export default function ProfesseursPage() {
                   <p className="text-xs text-muted-foreground">
                     {classes.size} classe{classes.size > 1 ? "s" : ""}
                     <br />
-                    {referentiel.apprenantsParEncadrant.get(professeur.id) ?? 0} apprenant(s)
+                    {referentiel.apprenantsParEncadrant.get(professeur.id) ?? 0} étudiant(s)
                   </p>
                   <Badge variant={actif ? "success" : "outline"}>
                     {actif ? "Actif" : "Désactivé"}
@@ -405,7 +405,7 @@ function PanneauAffectation({
               className="w-full"
               onClick={ajouter}
               disabled={!classeId || enCours}
-            >
+             loading={enCours}>
               Ajouter l&apos;affectation
             </Button>
           </div>

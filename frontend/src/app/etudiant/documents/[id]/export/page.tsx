@@ -212,7 +212,7 @@ export default function ExportPage() {
             <div className="flex flex-col items-center gap-3 rounded-lg border border-success/40 bg-success/5 py-6 text-center">
               <Check className="size-7 text-success" />
               <p className="text-sm font-medium">Votre fichier a été téléchargé</p>
-              <Button onClick={telecharger} disabled={enCours}>
+              <Button onClick={telecharger} disabled={enCours} loading={enCours}>
                 <Download className="size-4" />
                 Télécharger à nouveau
               </Button>

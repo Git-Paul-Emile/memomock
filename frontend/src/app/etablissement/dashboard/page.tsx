@@ -5,13 +5,15 @@ import Link from "next/link";
 import {
   AlertTriangle,
   BadgeCheck,
-  BarChart3,
   Building2,
-  FileText,
-  GitBranch,
   UserCheck,
   UserCog,
   Users,
+  ArrowRight,
+  FileClock,
+  Gauge,
+  GraduationCap,
+  Network,
 } from "lucide-react";
 
 import {
@@ -137,27 +139,27 @@ export default function EtablissementDashboardPage() {
 
   const indicateursCles = [
     {
-      titre: "Apprenants actifs",
+      titre: "Étudiants actifs",
       valeur: indicateurs.apprenantsActifs,
       detail: `sur ${referentiel.nbEtudiants} inscrits`,
       icone: UserCheck,
     },
     {
-      titre: "Mémoires en cours",
+      titre: "Documents en cours",
       valeur: indicateurs.memoiresEnCours,
-      detail: "hors mémoires validés",
-      icone: FileText,
+      detail: "hors documents validés",
+      icone: FileClock,
     },
     {
-      titre: "Score moyen IA",
-      valeur: indicateurs.scoreMoyen === null ? "—" : `${indicateurs.scoreMoyen}%`,
-      detail: "conformité des derniers dépôts",
-      icone: BarChart3,
+      titre: "Score de conformité moyen",
+      valeur: indicateurs.scoreMoyen === null ? "-" : `${indicateurs.scoreMoyen}%`,
+      detail: "sur les derniers dépôts",
+      icone: Gauge,
     },
     {
       titre: "Validés ce mois",
       valeur: indicateurs.validesCeMois,
-      detail: "mémoires acceptés par un encadreur",
+      detail: "documents acceptés par un encadreur",
       icone: BadgeCheck,
     },
   ];
@@ -166,7 +168,7 @@ export default function EtablissementDashboardPage() {
     {
       titre: "Filières",
       valeur: referentiel.filieres.length,
-      icone: GitBranch,
+      icone: Network,
       href: "/etablissement/filieres",
     },
     {
@@ -176,15 +178,15 @@ export default function EtablissementDashboardPage() {
       href: "/etablissement/classes",
     },
     {
-      titre: "Professeurs",
+      titre: "Encadreurs",
       valeur: referentiel.encadrants.length,
       icone: UserCog,
       href: "/etablissement/professeurs",
     },
     {
-      titre: "Apprenants",
+      titre: "Étudiants",
       valeur: referentiel.nbEtudiants,
-      icone: Users,
+      icone: GraduationCap,
       href: "/etablissement/apprenants",
     },
   ];
@@ -221,12 +223,15 @@ export default function EtablissementDashboardPage() {
         <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
           <AlertTriangle className="size-5 shrink-0 text-warning" />
           <span className="font-medium">
-            {indicateurs.inactifs} apprenant
+            {indicateurs.inactifs} étudiant
             {indicateurs.inactifs > 1 ? "s" : ""} sans dépôt depuis plus de {DELAI_INACTIVITE_JOURS}{" "}
             jours
           </span>
           <Button variant="link" size="sm" className="ml-auto h-auto p-0" asChild>
-            <Link href="/etablissement/apprenants">Voir la liste →</Link>
+            <Link href="/etablissement/apprenants">
+              Voir la liste
+              <ArrowRight className="size-4" />
+            </Link>
           </Button>
         </div>
       )}
@@ -253,11 +258,11 @@ export default function EtablissementDashboardPage() {
         documents={indicateurs.evenementsRecents}
         etudiantsParId={new Map(referentiel.etudiants.map((etudiant) => [etudiant.id, etudiant]))}
         nomClasse={(classeId) =>
-          referentiel.classes.find((classe) => classe.id === classeId)?.nom ?? "—"
+          referentiel.classes.find((classe) => classe.id === classeId)?.nom ?? "-"
         }
         niveauClasse={(classeId) => {
           const classe = referentiel.classes.find((item) => item.id === classeId);
-          return classe ? LIBELLES_TYPE_DOCUMENT[classe.niveau] : "—";
+          return classe ? LIBELLES_TYPE_DOCUMENT[classe.niveau] : "-";
         }}
       />
 
@@ -303,7 +308,7 @@ function ActiviteRecente({
     <Card className="mt-6">
       <CardHeader>
         <CardTitle className="text-base">Activité récente</CardTitle>
-        <CardDescription>Dernières soumissions analysées par MemoAI.</CardDescription>
+        <CardDescription>Dernières soumissions analysées par MemoAssistant AI.</CardDescription>
       </CardHeader>
       <CardContent className="p-0">
         {documents.length === 0 ? (
@@ -312,7 +317,7 @@ function ActiviteRecente({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Apprenant</TableHead>
+                <TableHead>Étudiant</TableHead>
                 <TableHead>Mémoire</TableHead>
                 <TableHead>Niveau</TableHead>
                 <TableHead>Classe</TableHead>
@@ -327,7 +332,7 @@ function ActiviteRecente({
                 return (
                   <TableRow key={document.id}>
                     <TableCell className="font-medium">
-                      {etudiant ? `${etudiant.prenom} ${etudiant.nom}` : "—"}
+                      {etudiant ? `${etudiant.prenom} ${etudiant.nom}` : "-"}
                     </TableCell>
                     <TableCell className="max-w-64 truncate">{document.titre}</TableCell>
                     <TableCell>{niveauClasse(etudiant?.classeId)}</TableCell>

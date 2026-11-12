@@ -94,6 +94,6 @@ describe("espaceParDefaut", () => {
   it("associe chaque rôle à son espace d'accueil", () => {
     expect(espaceParDefaut("etudiant")).toBe("/etudiant/dashboard");
     expect(espaceParDefaut("encadrant")).toBe("/encadrant/dashboard");
-    expect(espaceParDefaut("admin")).toBe("/admin/supervision");
+    expect(espaceParDefaut("admin")).toBe("/admin/statistiques");
   });
 });

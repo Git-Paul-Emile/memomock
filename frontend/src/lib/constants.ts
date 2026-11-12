@@ -132,7 +132,6 @@ export const NAV_ETUDIANT = [
   { href: "/etudiant/projet", label: "Mon projet", icon: "FolderKanban" },
   { href: "/etudiant/planning", label: "Planning", icon: "CalendarClock" },
   { href: "/etudiant/documents", label: "Mes documents", icon: "Files" },
-  { href: "/etudiant/soumission", label: "Soumettre un document", icon: "UploadCloud" },
   { href: "/messagerie", label: "Messagerie", icon: "MessagesSquare" },
   { href: "/notifications", label: "Notifications", icon: "Bell" },
   { href: "/parametres", label: "Paramètres", icon: "Settings" },
@@ -141,15 +140,11 @@ export const NAV_ETUDIANT = [
 
 export const NAV_ENCADRANT = [
   { href: "/encadrant/dashboard", label: "Tableau de bord", icon: "LayoutDashboard" },
-  { href: "/encadrant/profil", label: "Mon profil pédagogique", icon: "BookMarked" },
-  { href: "/encadrant/canevas", label: "Canevas", icon: "Library" },
+  { href: "/encadrant/profil", label: "Mes profils pédagogiques", icon: "BookMarked" },
+  { href: "/encadrant/canevas", label: "Canevas", icon: "ListTree" },
   { href: "/encadrant/planning", label: "Planning", icon: "CalendarClock" },
-  { href: "/encadrant/contraintes", label: "Contraintes", icon: "SlidersHorizontal" },
-  { href: "/encadrant/grille", label: "Grille d'évaluation", icon: "ClipboardList" },
-  { href: "/encadrant/classes", label: "Mes classes", icon: "Users" },
-  { href: "/encadrant/invitations", label: "Inviter des étudiants", icon: "UserPlus" },
+  { href: "/encadrant/classes", label: "Classes et étudiants", icon: "Users" },
   { href: "/messagerie", label: "Messagerie", icon: "MessagesSquare" },
-  { href: "/encadrant/jumeau-numerique", label: "Ce que l'IA a appris", icon: "Wand2" },
   { href: "/encadrant/statistiques", label: "Statistiques", icon: "BarChart3" },
   { href: "/notifications", label: "Notifications", icon: "Bell" },
   { href: "/parametres", label: "Paramètres", icon: "Settings" },
@@ -158,11 +153,11 @@ export const NAV_ENCADRANT = [
 
 export const NAV_ETABLISSEMENT = [
   { href: "/etablissement/dashboard", label: "Tableau de bord", icon: "LayoutDashboard" },
-  { href: "/etablissement/filieres", label: "Structure", icon: "GitBranch" },
+  { href: "/etablissement/filieres", label: "Structure", icon: "Network" },
   { href: "/etablissement/promotions", label: "Promotions", icon: "CalendarRange" },
   { href: "/etablissement/classes", label: "Classes", icon: "Users" },
-  { href: "/etablissement/professeurs", label: "Professeurs", icon: "UserCog" },
-  { href: "/etablissement/apprenants", label: "Apprenants", icon: "GraduationCap" },
+  { href: "/etablissement/professeurs", label: "Encadreurs", icon: "UserCog" },
+  { href: "/etablissement/apprenants", label: "Étudiants", icon: "GraduationCap" },
   { href: "/etablissement/normes", label: "Normes par défaut", icon: "ScrollText" },
   { href: "/etablissement/abonnement", label: "Abonnement", icon: "CreditCard" },
   { href: "/notifications", label: "Notifications", icon: "Bell" },
@@ -171,13 +166,14 @@ export const NAV_ETABLISSEMENT = [
 ] as const;
 
 export const NAV_ADMIN = [
+  { href: "/admin/statistiques", label: "Tableau de bord", icon: "LayoutDashboard" },
   { href: "/admin/utilisateurs", label: "Utilisateurs", icon: "Users" },
   { href: "/admin/etablissements", label: "Établissements", icon: "Building2" },
   { href: "/admin/referentiels", label: "Disciplines", icon: "BookOpen" },
   { href: "/admin/forfaits", label: "Forfaits", icon: "CreditCard" },
-  { href: "/admin/hierarchie-regles", label: "Profils méthodologiques", icon: "GitBranch" },
-  { href: "/admin/statistiques", label: "Statistiques", icon: "BarChart3" },
+  { href: "/admin/hierarchie-regles", label: "Profils pédagogiques", icon: "BookMarked" },
   { href: "/admin/journal-audit", label: "Journal d'audit", icon: "History" },
   { href: "/admin/supervision", label: "Supervision technique", icon: "ServerCog" },
+  { href: "/notifications", label: "Notifications", icon: "Bell" },
   { href: "/parametres", label: "Paramètres", icon: "Settings" },
 ] as const;

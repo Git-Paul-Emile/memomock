@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { FolderKanban, History, Loader2, Save } from "lucide-react";
+import { FolderKanban, History, Loader2, Save, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/context/auth-context";
@@ -393,7 +393,8 @@ export default function MonProjetPage() {
 
       <div className="flex justify-end">
         <Button variant="ghost" size="sm" asChild>
-          <Link href={lienDocumentEtudiant(document)}>Ouvrir ce document →</Link>
+          <Link href={lienDocumentEtudiant(document)}>Ouvrir ce document
+<ArrowRight className="size-4" /></Link>
         </Button>
       </div>
     </div>

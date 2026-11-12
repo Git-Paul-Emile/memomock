@@ -2,18 +2,16 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { FileUp, Loader2, UploadCloud } from "lucide-react";
+import { FileUp, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/context/auth-context";
 import { PageHeader } from "@/components/shared/page-header";
+import { Chargement } from "@/components/shared/chargement";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiGet, apiPatch, apiPost } from "@/lib/api";
 import { chargerContenu, enregistrerContenu, lancerAnalyseDocument } from "@/lib/analyse-document";
@@ -22,13 +20,14 @@ import { ExtractionTexteError, extraireTexte } from "@/lib/extraction-texte";
 import { formatFileSize } from "@/lib/utils";
 import type { DocumentSubmission, PublicUser } from "@/types";
 
-const schema = z.object({
-  titre: z.string().min(5, "Le titre doit contenir au moins 5 caractères"),
-});
-
-type FormValues = z.infer<typeof schema>;
-
 const EXTENSIONS_ACCEPTEES = [".pdf", ".doc", ".docx"];
+
+// Étapes de l'import, affichées à l'étudiant pendant le traitement.
+const ETAPES = [
+  "Lecture du fichier…",
+  "Enregistrement du document…",
+  "Lancement de l'analyse…",
+] as const;
 
 /**
  * Lit le texte du fichier et l'enregistre pour l'analyse IA. Un fichier illisible (ancien .doc,
@@ -48,7 +47,8 @@ async function preparerContenu(documentId: string, fichier: File): Promise<boole
       return false;
     }
     await enregistrerContenu(documentId, { texte, origine: "import" });
-    if (!texte) toast.info("Aucun texte lisible dans ce fichier (PDF scanné ?) : l'analyse sera simulée.");
+    if (!texte)
+      toast.info("Aucun texte lisible dans ce fichier (PDF scanné ?) : l'analyse sera simulée.");
   } catch (err) {
     toast.info(
       err instanceof ExtractionTexteError
@@ -61,7 +61,7 @@ async function preparerContenu(documentId: string, fichier: File): Promise<boole
 
 export default function SoumissionPage() {
   return (
-    <React.Suspense fallback={null}>
+    <React.Suspense fallback={<Chargement />}>
       <SoumissionContenu />
     </React.Suspense>
   );
@@ -73,9 +73,9 @@ function SoumissionContenu() {
   const { user } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  // Présent quand on arrive depuis /etudiant/documents/nouveau (document créé en `brouillon`,
-  // métadonnées déjà saisies) : cet écran ne fait alors plus qu'importer le fichier, sans
-  // redemander le titre. Absent : comportement historique, création + import en une étape.
+  // Identifiant du brouillon créé sur /etudiant/documents/nouveau (titre et métadonnées déjà
+  // saisis) : cet écran ne fait qu'importer le fichier. Sans lui, on renvoie vers la création,
+  // seul point d'entrée pour un nouveau document.
   const documentId = searchParams.get("documentId");
 
   const [fichier, setFichier] = React.useState<File | null>(null);
@@ -85,11 +85,12 @@ function SoumissionContenu() {
   const [brouillon, setBrouillon] = React.useState<DocumentSubmission | null>(null);
   const [chargementBrouillon, setChargementBrouillon] = React.useState(!!documentId);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(schema) });
+  // Étape en cours de l'import (index dans ETAPES), nul hors traitement.
+  const [etape, setEtape] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    if (!documentId) router.replace("/etudiant/documents/nouveau");
+  }, [documentId, router]);
 
   React.useEffect(() => {
     if (user?.encadrantId) {
@@ -124,14 +125,17 @@ function SoumissionContenu() {
   const importerSurBrouillon = async () => {
     if (!fichier || !documentId) return;
     setIsSubmitting(true);
+    setEtape(0);
     try {
       if (!(await preparerContenu(documentId, fichier))) return;
+      setEtape(1);
       const document = await apiPatch<DocumentSubmission>("documents", documentId, {
         nomFichier: fichier.name,
         tailleOctets: fichier.size,
         statut: "analyse_en_cours",
         dateMaj: new Date().toISOString(),
       });
+      setEtape(2);
       void lancerAnalyseDocument(document.id).catch(() => {});
 
       if (document.encadrantId) {
@@ -152,57 +156,11 @@ function SoumissionContenu() {
       toast.error("Une erreur est survenue lors de l'import.");
     } finally {
       setIsSubmitting(false);
+      setEtape(null);
     }
   };
 
-  const onSubmit = async (values: FormValues) => {
-    if (!fichier) {
-      setErreurFichier("Merci de sélectionner un fichier.");
-      return;
-    }
-    if (!user?.encadrantId) {
-      toast.error("Aucun encadreur n'est associé à votre compte.");
-      return;
-    }
-    setIsSubmitting(true);
-    try {
-      const maintenant = new Date().toISOString();
-      const document = await apiPost<DocumentSubmission>("documents", {
-        etudiantId: user.id,
-        encadrantId: user.encadrantId,
-        titre: values.titre,
-        nomFichier: fichier.name,
-        tailleOctets: fichier.size,
-        statut: "analyse_en_cours",
-        scoreConformite: 0,
-        scoreForme: 0,
-        scoreFond: 0,
-        scoreCoherence: 0,
-        dateSoumission: maintenant,
-        dateMaj: maintenant,
-        version: 1,
-      });
-      await preparerContenu(document.id, fichier);
-      void lancerAnalyseDocument(document.id).catch(() => {});
-
-      await apiPost("notifications", {
-        userId: user.encadrantId,
-        titre: "Nouveau document à analyser",
-        message: `${user.prenom} ${user.nom} a soumis « ${values.titre} ».`,
-        type: "soumission",
-        lu: false,
-        date: maintenant,
-        lienDocumentId: document.id,
-      });
-
-      toast.success("Document soumis avec succès. L'analyse automatique va démarrer.");
-      router.push(`/etudiant/documents/${document.id}/analyse`);
-    } catch {
-      toast.error("Une erreur est survenue lors de la soumission.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  if (!documentId) return <Chargement />;
 
   if (chargementBrouillon) {
     return (
@@ -245,83 +203,53 @@ function SoumissionContenu() {
     </div>
   );
 
-  // Mode « compléter un brouillon » : le titre et les métadonnées sont déjà connus, il ne reste
-  // qu'à importer le fichier.
-  if (documentId) {
-    return (
-      <div className="mx-auto max-w-2xl">
-        <PageHeader
-          title="Importer votre fichier"
-          description="Votre document sera analysé par l'IA selon les exigences de votre encadreur (forme, structure, fond, cohérence) puis soumis à votre encadreur une fois le score de conformité atteint."
-        />
-        <Card>
-          <CardHeader>
-            <CardTitle>{brouillon?.titre ?? "Document"}</CardTitle>
-            <CardDescription>
-              {encadrant
-                ? `Encadreur assigné : ${encadrant.prenom} ${encadrant.nom}`
-                : "Chargement de votre encadreur…"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            {zoneFichier}
-            <Button
-              className="w-full"
-              disabled={isSubmitting || !fichier}
-              onClick={importerSurBrouillon}
-            >
-              {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-              Importer et lancer l&apos;analyse
-            </Button>
-            <p className="text-center text-sm text-muted-foreground">
-              Pas encore de fichier ?{" "}
-              <a href={`/etudiant/documents/${documentId}/redaction`} className="text-primary hover:underline">
-                Rédigez directement dans la plateforme
-              </a>
-              , le plan de votre encadreur vous sera proposé.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader
-        title="Soumettre un document"
+        title="Importer votre fichier"
         description="Votre document sera analysé par l'IA selon les exigences de votre encadreur (forme, structure, fond, cohérence) puis soumis à votre encadreur une fois le score de conformité atteint."
       />
-
       <Card>
         <CardHeader>
-          <CardTitle>Nouveau mémoire</CardTitle>
+          <CardTitle>{brouillon?.titre ?? "Document"}</CardTitle>
           <CardDescription>
             {encadrant
               ? `Encadreur assigné : ${encadrant.prenom} ${encadrant.nom}`
               : "Chargement de votre encadreur…"}
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-            <div className="space-y-1.5">
-              <Label htmlFor="titre">Titre du mémoire</Label>
-              <Input
-                id="titre"
-                placeholder="Ex : Impact de l'IA générative sur la pédagogie universitaire"
-                aria-invalid={!!errors.titre}
-                {...register("titre")}
-              />
-              {errors.titre && <p className="text-xs text-destructive">{errors.titre.message}</p>}
+        <CardContent className="space-y-5">
+          {zoneFichier}
+          {etape !== null && (
+            <div role="status" className="space-y-2 rounded-lg border bg-muted/40 p-3">
+              <div className="flex items-center justify-between text-sm">
+                <span className="font-medium">{ETAPES[etape]}</span>
+                <span className="text-xs text-muted-foreground">
+                  Étape {etape + 1} sur {ETAPES.length}
+                </span>
+              </div>
+              <Progress value={((etape + 1) / ETAPES.length) * 100} className="h-1.5" />
             </div>
-
-            {zoneFichier}
-
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-              Soumettre pour analyse
-            </Button>
-          </form>
+          )}
+          <Button
+            className="w-full"
+            loading={isSubmitting}
+            disabled={!fichier}
+            onClick={importerSurBrouillon}
+          >
+            {!isSubmitting && <UploadCloud />}
+            Importer et lancer l&apos;analyse
+          </Button>
+          <p className="text-center text-sm text-muted-foreground">
+            Pas encore de fichier ?{" "}
+            <a
+              href={`/etudiant/documents/${documentId}/redaction`}
+              className="text-primary hover:underline"
+            >
+              Rédigez directement dans la plateforme
+            </a>
+            , le plan de votre encadreur vous sera proposé.
+          </p>
         </CardContent>
       </Card>
     </div>

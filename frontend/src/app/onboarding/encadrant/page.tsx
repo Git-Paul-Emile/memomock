@@ -180,7 +180,7 @@ export default function OnboardingEncadrantPage() {
           {etape === 2 && (
             <>
               <CardHeader>
-                <CardTitle>Votre premier profil méthodologique</CardTitle>
+                <CardTitle>Votre premier profil pédagogique</CardTitle>
                 <CardDescription>
                   Un profil = un type de document et une discipline. Vous pourrez en créer
                   d&apos;autres (ex. « Doctorat - Informatique »).

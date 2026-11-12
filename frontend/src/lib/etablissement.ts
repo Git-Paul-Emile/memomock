@@ -114,7 +114,7 @@ export function periodePromotion(promotion: Pick<Promotion, "dateDebut" | "dateF
     month: "short",
     year: "numeric",
   });
-  return `${format.format(new Date(promotion.dateDebut))} → ${format.format(new Date(promotion.dateFin))}`;
+  return `${format.format(new Date(promotion.dateDebut))} au ${format.format(new Date(promotion.dateFin))}`;
 }
 
 /**

@@ -10,6 +10,7 @@ import {
   GraduationCap,
   MessageCircleQuestion,
   Quote,
+  ArrowRight,
 } from "lucide-react";
 
 import { useAuth } from "@/context/auth-context";
@@ -138,7 +139,8 @@ export default function Home() {
             </div>
             <div className="mt-6 text-center">
               <Button variant="ghost" asChild>
-                <Link href="/comment-ca-marche">Voir le détail du cycle complet →</Link>
+                <Link href="/comment-ca-marche">Voir le détail du cycle complet
+<ArrowRight className="size-4" /></Link>
               </Button>
             </div>
           </div>
@@ -195,7 +197,8 @@ export default function Home() {
                 ))}
               </ul>
               <Button variant="link" className="px-0" asChild>
-                <Link href="/pour-etudiants">En savoir plus →</Link>
+                <Link href="/pour-etudiants">En savoir plus
+<ArrowRight className="size-4" /></Link>
               </Button>
             </div>
 
@@ -211,7 +214,8 @@ export default function Home() {
                 ))}
               </ul>
               <Button variant="link" className="px-0" asChild>
-                <Link href="/pour-encadreurs">En savoir plus →</Link>
+                <Link href="/pour-encadreurs">En savoir plus
+<ArrowRight className="size-4" /></Link>
               </Button>
             </div>
           </div>
@@ -264,7 +268,8 @@ export default function Home() {
               </Card>
               <div className="mt-6 text-center">
                 <Button variant="ghost" asChild>
-                  <Link href="/faq">Voir toute la FAQ →</Link>
+                  <Link href="/faq">Voir toute la FAQ
+<ArrowRight className="size-4" /></Link>
                 </Button>
               </div>
             </div>

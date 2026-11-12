@@ -178,7 +178,7 @@ export default function AdminEtablissementsPage() {
             <Label htmlFor="etab-ville">Ville</Label>
             <Input id="etab-ville" value={ville} onChange={(e) => setVille(e.target.value)} />
           </div>
-          <Button onClick={creer} disabled={enCours || !nom.trim()}>
+          <Button onClick={creer} disabled={enCours || !nom.trim()} loading={enCours}>
             <Plus className="size-4" />
             Créer
           </Button>

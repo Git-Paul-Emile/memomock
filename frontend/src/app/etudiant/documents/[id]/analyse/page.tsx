@@ -195,9 +195,9 @@ export default function AnalyseDocumentPage() {
                     ? "Points à corriger avant de pouvoir soumettre votre document"
                     : "Votre document atteint le score global requis, mais certains points critiques doivent être corrigés avant la soumission."}
                 </p>
-                <ul className="space-y-1 text-sm text-muted-foreground">
+                <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
                   {document.pointsBloquants?.map((point, i) => (
-                    <li key={i}>• {point}</li>
+                    <li key={i}>{point}</li>
                   ))}
                 </ul>
               </CardContent>

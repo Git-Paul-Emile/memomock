@@ -99,7 +99,7 @@ export default function AdminUtilisateursPage() {
   return (
     <div>
       <PageHeader
-        title="Gestion des utilisateurs"
+        title="Utilisateurs"
         description="Recherchez un compte, changez son rôle ou désactivez-le."
       />
 
