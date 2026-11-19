@@ -12,7 +12,6 @@ const LIENS = [
   { href: "/comment-ca-marche", label: "Comment ça marche" },
   { href: "/pour-etudiants", label: "Étudiants" },
   { href: "/pour-encadreurs", label: "Encadreurs" },
-  { href: "/tarification", label: "Tarification" },
   { href: "/faq", label: "FAQ" },
 ];
 
