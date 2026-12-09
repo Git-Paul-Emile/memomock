@@ -20,14 +20,24 @@ interface UseApiResourceResult<T> {
 export function useApiResource<T>(
   queryKey: QueryKey,
   queryFn: () => Promise<T>,
-  // `refetchInterval` : rafraîchissement périodique (ex. messagerie), en millisecondes.
-  options?: { enabled?: boolean; refetchInterval?: number }
+  // `refetchInterval` : rafraîchissement périodique en millisecondes, éventuellement calculé à
+  // partir des données (ex. tant qu'une analyse est en cours).
+  options?: {
+    enabled?: boolean;
+    refetchInterval?: number | false | ((data: T | undefined) => number | false);
+  }
 ): UseApiResourceResult<T> {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey,
     queryFn,
     enabled: options?.enabled ?? true,
-    refetchInterval: options?.refetchInterval,
+    refetchInterval:
+      typeof options?.refetchInterval === "function"
+        ? (query) =>
+            (options.refetchInterval as (data: T | undefined) => number | false)(
+              query.state.data as T | undefined
+            )
+        : options?.refetchInterval,
   });
 
   return {

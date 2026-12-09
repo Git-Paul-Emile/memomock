@@ -18,7 +18,6 @@
 
 import { suivreOperation } from "./activite";
 import { installerMockNavigateur } from "./mock-navigateur";
-import { obtenirSessionId } from "./session-id";
 
 // API json-server : mock local, données dans frontend/data.json
 function resolveApiRootUrl() {
@@ -43,8 +42,6 @@ if (typeof window !== "undefined" && API_ROOT_URL === "/api/mock") {
   installerMockNavigateur();
 }
 export const API_BASE_URL = API_ROOT_URL;
-// Health check (json-server /db endpoint)
-export const API_HEALTH_URL = `${API_ROOT_URL}`;
 
 export class ApiError extends Error {
   status: number;
@@ -97,13 +94,11 @@ function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 async function executer<T>(path: string, init?: RequestInit): Promise<T> {
   const token = await getToken();
-  const sessionId = obtenirSessionId();
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(sessionId ? { "X-Session-Id": sessionId } : {}),
       ...(init?.headers ?? {}),
     },
   });
@@ -159,13 +154,11 @@ export async function apiList<T>(
   options: QueryOptions = {}
 ): Promise<PageResult<T>> {
   const token = await getToken();
-  const sessionId = obtenirSessionId();
   const query = buildQuery(options);
   const res = await fetch(`${API_BASE_URL}/${resource}?${query}`, {
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(sessionId ? { "X-Session-Id": sessionId } : {}),
     },
   });
   if (!res.ok) throw await erreurDepuisReponse(res);
@@ -184,56 +177,41 @@ export async function apiList<T>(
   };
 }
 
-export function apiGet<T>(resource: string, id: string): Promise<T> {
-  return request<T>(`/${resource}/${id}`);
-}
+type ValeurFiltre = string | number | boolean | undefined;
 
 /**
- * GET d'un endpoint public (pour les ressources accessibles avant toute authentification).
- * Actuellement, les FAQ et la liste des encadreurs sont accessibles publiquement.
- * json-server retourne directement les données.
+ * Tous les éléments d'une ressource correspondant aux filtres (sans pagination). Réservé aux
+ * collections de taille bornée (classes d'un encadreur, livrables d'un étudiant...). Un tableau
+ * de valeurs signifie « l'une de ces valeurs » ; un tableau vide ne correspond à rien (la
+ * requête n'est alors pas envoyée, pour ne jamais renvoyer toute la collection par erreur).
  */
-export async function apiPublic<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}/${path}`, {
-    headers: { "Content-Type": "application/json" },
-  });
-  if (!res.ok) throw await erreurDepuisReponse(res);
-  // json-server retourne directement les données
-  return (await res.json()) as T;
+export async function apiFind<T>(
+  resource: string,
+  filtres: Record<string, ValeurFiltre | ValeurFiltre[]> = {}
+): Promise<T[]> {
+  const params = new URLSearchParams();
+  for (const [cle, valeur] of Object.entries(filtres)) {
+    if (Array.isArray(valeur)) {
+      if (valeur.length === 0) return [];
+      for (const v of valeur) if (v !== undefined && v !== "") params.append(cle, String(v));
+    } else if (valeur !== undefined && valeur !== "") {
+      params.append(cle, String(valeur));
+    }
+  }
+  const query = params.toString();
+  return request<T[]>(`/${resource}${query ? `?${query}` : ""}`);
+}
+
+export function apiGet<T>(resource: string, id: string): Promise<T> {
+  return request<T>(`/${resource}/${encodeURIComponent(id)}`);
 }
 
 export function apiPost<T>(resource: string, body: unknown): Promise<T> {
   return request<T>(`/${resource}`, { method: "POST", body: JSON.stringify(body) });
 }
 
-/**
- * Envoi de données (généralement pour créer une ressource avec données complexes).
- * Pour les vrais uploads de fichiers, voir apiPost avec FormData.
- */
-export async function apiUpload<T>(resource: string, formData: FormData): Promise<T> {
-  const token = await getToken();
-  const sessionId = obtenirSessionId();
-  const res = await fetch(`${API_BASE_URL}/${resource}`, {
-    method: "POST",
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(sessionId ? { "X-Session-Id": sessionId } : {}),
-    },
-    body: formData,
-  });
-
-  if (!res.ok) throw await erreurDepuisReponse(res);
-
-  // json-server retourne directement les données
-  return (await res.json()) as T;
-}
-
 export function apiPatch<T>(resource: string, id: string, body: unknown): Promise<T> {
   return request<T>(`/${resource}/${id}`, { method: "PATCH", body: JSON.stringify(body) });
-}
-
-export function apiPut<T>(resource: string, id: string, body: unknown): Promise<T> {
-  return request<T>(`/${resource}/${id}`, { method: "PUT", body: JSON.stringify(body) });
 }
 
 /**
@@ -247,13 +225,11 @@ export function apiPut<T>(resource: string, id: string, body: unknown): Promise<
  */
 export async function apiDelete(resource: string, id: string): Promise<void> {
   const token = await getToken();
-  const sessionId = obtenirSessionId();
   await fetch(`${API_BASE_URL}/${resource}/${id}`, {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(sessionId ? { "X-Session-Id": sessionId } : {}),
     },
   });
 }

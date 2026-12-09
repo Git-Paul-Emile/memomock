@@ -1,15 +1,27 @@
 "use client";
 
-import type { ReactNode } from "react";
-
-import { RouteGuard } from "@/components/layout/route-guard";
 import { AppShell } from "@/components/layout/app-shell";
-import { NAV_ENCADRANT } from "@/lib/constants";
+import { RouteGuard } from "@/components/layout/route-guard";
+import { useAuth } from "@/context/auth-context";
+import { NAV_ENCADRANT_PRINCIPAL, NAV_ENCADRANT_SECONDAIRE } from "@/lib/constants";
 
-export default function EncadrantLayout({ children }: { children: ReactNode }) {
+function Coque({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  const principal = user?.role === "encadrant" && user.principal;
+  return (
+    <AppShell
+      items={principal ? NAV_ENCADRANT_PRINCIPAL : NAV_ENCADRANT_SECONDAIRE}
+      libelleEspace={principal ? "Encadreur principal" : "Encadreur"}
+    >
+      {children}
+    </AppShell>
+  );
+}
+
+export default function EncadrantLayout({ children }: { children: React.ReactNode }) {
   return (
     <RouteGuard allow={["encadrant"]}>
-      <AppShell navItems={NAV_ENCADRANT}>{children}</AppShell>
+      <Coque>{children}</Coque>
     </RouteGuard>
   );
 }

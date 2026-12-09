@@ -18,18 +18,23 @@ function collection(base: Base, ressource: string): Ligne[] | null {
   return Array.isArray(valeur) ? valeur : null;
 }
 
+// Comme json-server : une clé répétée (?classeId=a&classeId=b) signifie « l'une ou l'autre ».
 function correspond(ligne: Ligne, params: URLSearchParams): boolean {
-  for (const [cle, valeur] of params.entries()) {
-    if (cle.startsWith("_") || cle === "q") continue;
-    if (String(ligne[cle]) !== valeur) return false;
+  const cles = new Set([...params.keys()].filter((cle) => !cle.startsWith("_") && cle !== "q"));
+  for (const cle of cles) {
+    if (!params.getAll(cle).includes(String(ligne[cle]))) return false;
   }
   return true;
 }
 
-export function appliquerRequete(lignes: Ligne[], params: URLSearchParams): { lignes: Ligne[]; total: number } {
+export function appliquerRequete(
+  lignes: Ligne[],
+  params: URLSearchParams
+): { lignes: Ligne[]; total: number } {
   let resultat = lignes.filter((l) => correspond(l, params));
   const recherche = params.get("q")?.trim().toLowerCase();
-  if (recherche) resultat = resultat.filter((l) => JSON.stringify(l).toLowerCase().includes(recherche));
+  if (recherche)
+    resultat = resultat.filter((l) => JSON.stringify(l).toLowerCase().includes(recherche));
 
   const tri = params.get("_sort");
   if (tri) {
@@ -43,9 +48,16 @@ export function appliquerRequete(lignes: Ligne[], params: URLSearchParams): { li
   }
 
   const total = resultat.length;
-  const page = Number(params.get("_page"));
+  // Comme json-server : `_limit` seul renvoie la première page.
+  const page = params.has("_page") ? Number(params.get("_page")) : 1;
   const limite = Number(params.get("_limit"));
-  if (Number.isFinite(page) && page > 0 && Number.isFinite(limite) && limite > 0) {
+  if (
+    params.has("_limit") &&
+    Number.isFinite(page) &&
+    page > 0 &&
+    Number.isFinite(limite) &&
+    limite > 0
+  ) {
     resultat = resultat.slice((page - 1) * limite, page * limite);
   }
   return { lignes: resultat, total };
@@ -67,27 +79,24 @@ export function traiterRequete(
   params: URLSearchParams,
   corps: Ligne | null
 ): ReponseMock {
-  const [ressource, id, action] = chemin.filter(Boolean);
+  const [ressource, id] = chemin.filter(Boolean);
   const verbe = methode.toUpperCase();
 
   if (verbe === "GET") {
     if (!ressource) return { status: 200, corps: base };
-    if (ressource === "users" && id === "me" && action === "sessions") return { status: 200, corps: [] };
     const lignes = collection(base, ressource);
     if (!lignes) return { status: 404, corps: { message: "Ressource introuvable." } };
     if (id) {
       const ligne = lignes.find((l) => String(l.id) === id);
-      return ligne ? { status: 200, corps: ligne } : { status: 404, corps: { message: "Élément introuvable." } };
+      return ligne
+        ? { status: 200, corps: ligne }
+        : { status: 404, corps: { message: "Élément introuvable." } };
     }
     const { lignes: resultat, total } = appliquerRequete(lignes, params);
     return { status: 200, corps: resultat, entetes: { "X-Total-Count": String(total) } };
   }
 
   if (verbe === "POST") {
-    if (ressource === "public" || action === "anonymiser" || action === "revoquer-sessions") {
-      return { status: 201, corps: { ok: true, id: nouvelId(ressource ?? "mock", base) } };
-    }
-    if (ressource === "documents" && id && action === "relancer-analyse") return { status: 200, corps: { ok: true } };
     const lignes = ressource ? collection(base, ressource) : null;
     if (!ressource || !lignes) return { status: 404, corps: { message: "Ressource introuvable." } };
     const cree: Ligne = {
@@ -104,16 +113,21 @@ export function traiterRequete(
 
   if (verbe === "PATCH" || verbe === "PUT") {
     const lignes = ressource ? collection(base, ressource) : null;
-    if (!ressource || !id || !lignes) return { status: 404, corps: { message: "Ressource introuvable." } };
+    if (!ressource || !id || !lignes)
+      return { status: 404, corps: { message: "Ressource introuvable." } };
     const index = lignes.findIndex((l) => String(l.id) === id);
     if (index === -1) return { status: 404, corps: { message: "Élément introuvable." } };
-    lignes[index] = verbe === "PUT" ? { ...(corps ?? {}), id: lignes[index].id } : { ...lignes[index], ...(corps ?? {}) };
+    lignes[index] =
+      verbe === "PUT"
+        ? { ...(corps ?? {}), id: lignes[index].id }
+        : { ...lignes[index], ...(corps ?? {}) };
     return { status: 200, corps: lignes[index] };
   }
 
   if (verbe === "DELETE") {
     const lignes = ressource ? collection(base, ressource) : null;
-    if (!ressource || !id || !lignes) return { status: 404, corps: { message: "Ressource introuvable." } };
+    if (!ressource || !id || !lignes)
+      return { status: 404, corps: { message: "Ressource introuvable." } };
     const index = lignes.findIndex((l) => String(l.id) === id);
     if (index === -1) return { status: 404, corps: { message: "Élément introuvable." } };
     lignes.splice(index, 1);

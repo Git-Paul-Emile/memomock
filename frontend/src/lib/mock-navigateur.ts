@@ -66,13 +66,24 @@ function obtenirBase(): Promise<Base> {
 }
 
 function estRequeteMock(url: URL): boolean {
-  return url.origin === window.location.origin && (url.pathname === PREFIXE || url.pathname.startsWith(`${PREFIXE}/`));
+  return (
+    url.origin === window.location.origin &&
+    (url.pathname === PREFIXE || url.pathname.startsWith(`${PREFIXE}/`))
+  );
 }
 
-async function traiterLocalement(url: URL, init: RequestInit | undefined, requete: Request | null): Promise<Response> {
+async function traiterLocalement(
+  url: URL,
+  init: RequestInit | undefined,
+  requete: Request | null
+): Promise<Response> {
   const donnees = await obtenirBase();
   const methode = (init?.method ?? requete?.method ?? "GET").toUpperCase();
-  const chemin = url.pathname.slice(PREFIXE.length).split("/").filter(Boolean).map(decodeURIComponent);
+  const chemin = url.pathname
+    .slice(PREFIXE.length)
+    .split("/")
+    .filter(Boolean)
+    .map(decodeURIComponent);
   let corps: Ligne | null = null;
   const brut = init?.body ?? (requete && methode !== "GET" ? await requete.text() : null);
   if (typeof brut === "string" && brut) {

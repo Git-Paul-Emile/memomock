@@ -14,25 +14,45 @@ const INITIALE: Base = {
 describe("moteur mock (json-server)", () => {
   it("filtre, trie, pagine et expose le total", () => {
     const base = structuredClone(INITIALE);
-    const r = traiterRequete(base, "GET", ["documents"], new URLSearchParams("encadrantId=p1&_sort=titre&_order=desc&_page=1&_limit=1"), null);
+    const r = traiterRequete(
+      base,
+      "GET",
+      ["documents"],
+      new URLSearchParams("encadrantId=p1&_sort=titre&_order=desc&_page=1&_limit=1"),
+      null
+    );
     expect(r.corps).toEqual([INITIALE.documents[1]]);
     expect(r.entetes?.["X-Total-Count"]).toBe("2");
   });
 
   it("crée, modifie, remplace et supprime", () => {
     const base = structuredClone(INITIALE);
-    const cree = traiterRequete(base, "POST", ["documents"], new URLSearchParams(), { titre: "Nouveau" });
+    const cree = traiterRequete(base, "POST", ["documents"], new URLSearchParams(), {
+      titre: "Nouveau",
+    });
     const id = (cree.corps as { id: string }).id;
     expect(cree.status).toBe(201);
-    expect(traiterRequete(base, "PATCH", ["documents", id], new URLSearchParams(), { statut: "brouillon" }).corps).toMatchObject({ titre: "Nouveau", statut: "brouillon" });
-    expect(traiterRequete(base, "PUT", ["grilles", "g1"], new URLSearchParams(), { criteres: [3] }).corps).toEqual({ id: "g1", criteres: [3] });
-    expect(traiterRequete(base, "DELETE", ["documents", id], new URLSearchParams(), null).status).toBe(204);
-    expect(traiterRequete(base, "GET", ["documents", id], new URLSearchParams(), null).status).toBe(404);
+    expect(
+      traiterRequete(base, "PATCH", ["documents", id], new URLSearchParams(), {
+        statut: "brouillon",
+      }).corps
+    ).toMatchObject({ titre: "Nouveau", statut: "brouillon" });
+    expect(
+      traiterRequete(base, "PUT", ["grilles", "g1"], new URLSearchParams(), { criteres: [3] }).corps
+    ).toEqual({ id: "g1", criteres: [3] });
+    expect(
+      traiterRequete(base, "DELETE", ["documents", id], new URLSearchParams(), null).status
+    ).toBe(204);
+    expect(traiterRequete(base, "GET", ["documents", id], new URLSearchParams(), null).status).toBe(
+      404
+    );
   });
 
   it("refuse un identifiant déjà utilisé", () => {
     const base = structuredClone(INITIALE);
-    expect(traiterRequete(base, "POST", ["documents"], new URLSearchParams(), { id: "d1" }).status).toBe(409);
+    expect(
+      traiterRequete(base, "POST", ["documents"], new URLSearchParams(), { id: "d1" }).status
+    ).toBe(409);
   });
 });
 
@@ -62,7 +82,12 @@ describe("mock dans le navigateur", () => {
 
   it("conserve un document créé d'une page à l'autre (plus de 404)", async () => {
     await nouvellePage();
-    const cree = await (await fetch("/api/mock/documents", { method: "POST", body: JSON.stringify({ titre: "Créé" }) })).json();
+    const cree = await (
+      await fetch("/api/mock/documents", {
+        method: "POST",
+        body: JSON.stringify({ titre: "Créé" }),
+      })
+    ).json();
     expect(fetchReseau).toHaveBeenCalledTimes(1); // seul le jeu initial vient du réseau
 
     await nouvellePage();
@@ -89,5 +114,20 @@ describe("mock dans le navigateur", () => {
     await fetch("/api/mock/documents/d1", { method: "DELETE" });
     await mock.reinitialiserDonneesDemo();
     expect((await fetch("/api/mock/documents/d1")).status).toBe(200);
+  });
+});
+
+describe("filtres répétés", () => {
+  it("interprète une clé répétée comme « l'une ou l'autre » et `_limit` seul", () => {
+    const base = structuredClone(INITIALE);
+    const r = traiterRequete(
+      base,
+      "GET",
+      ["documents"],
+      new URLSearchParams("encadrantId=p1&encadrantId=p2&_limit=2"),
+      null
+    );
+    expect((r.corps as unknown[]).length).toBe(2);
+    expect(r.entetes?.["X-Total-Count"]).toBe("3");
   });
 });

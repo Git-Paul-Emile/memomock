@@ -26,13 +26,21 @@ async function traiter(request: NextRequest, context: { params: Promise<{ path?:
   // Le jeu initial est toujours servi depuis data.json, jamais depuis la mémoire modifiée.
   // Mis en cache par le CDN : il ne change qu'au déploiement suivant (nouveau data.json).
   if (request.method === "GET" && chemin.length === 0) {
-    return NextResponse.json(data, { headers: { "Cache-Control": "public, max-age=0, s-maxage=86400" } });
+    return NextResponse.json(data, {
+      headers: { "Cache-Control": "public, max-age=0, s-maxage=86400" },
+    });
   }
 
   const corps = ["POST", "PATCH", "PUT"].includes(request.method)
     ? ((await request.json().catch(() => ({}))) as Ligne)
     : null;
-  const reponse = traiterRequete(base(), request.method, chemin, request.nextUrl.searchParams, corps);
+  const reponse = traiterRequete(
+    base(),
+    request.method,
+    chemin,
+    request.nextUrl.searchParams,
+    corps
+  );
   if (reponse.status === 204) return new NextResponse(null, { status: 204 });
   return NextResponse.json(reponse.corps, { status: reponse.status, headers: reponse.entetes });
 }

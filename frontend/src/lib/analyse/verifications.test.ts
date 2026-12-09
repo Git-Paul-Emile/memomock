@@ -1,0 +1,226 @@
+import { describe, expect, it } from "vitest";
+
+import { REGLES } from "@/lib/regles/bibliotheque";
+import type { MiseEnForme } from "@/types";
+
+import { MEMOIRE } from "./fixtures";
+import { segmenter } from "./segmentation";
+import {
+  extraitAutour,
+  verifierRegle,
+  verifierSansIa,
+  type EntreeVerification,
+  type Verdict,
+} from "./verifications";
+
+const sections = segmenter(
+  MEMOIRE,
+  REGLES.filter((r) => r.categorie === "structure").map((r) => r.id)
+);
+const partie = (id: string) => {
+  const s = sections.find((x) => x.livrableId === id)!;
+  return MEMOIRE.slice(s.debut, s.fin);
+};
+
+const MISE_EN_FORME: MiseEnForme = {
+  format: "docx",
+  pages: 75,
+  largeurPageMm: 210,
+  hauteurPageMm: 297,
+  margesCm: { haut: 2.5, bas: 2.5, gauche: 2.5, droite: 2.5, reliure: 1 },
+  police: { nom: "Times New Roman", tailleDominantePt: 12 },
+  interligneDominant: 1.5,
+  partJustifiee: 0.95,
+  partRetraitPremiereLigne: 0.9,
+  espacementApresDominantPt: 6,
+  numerotationPages: true,
+  partTitresStyles: 1,
+};
+
+function verifier(
+  regleId: string,
+  extraitCible: string,
+  autres: Partial<EntreeVerification> = {}
+): Verdict {
+  return verifierRegle({
+    regleId,
+    option: null,
+    extraitCible,
+    texteComplet: MEMOIRE,
+    sections,
+    miseEnForme: MISE_EN_FORME,
+    niveau: "master",
+    complet: true,
+    ...autres,
+  });
+}
+
+const erreurs = (v: Verdict) =>
+  v.statut === "non_respectee" ? v.constats.map((c) => c.erreur) : [];
+
+describe("vérifications de présentation", () => {
+  it("valide une mise en forme conforme", () => {
+    for (const id of [
+      "PRE-FORMAT",
+      "PRE-POLICE",
+      "PRE-INTERLIGNE",
+      "PRE-ALIGNEMENT",
+      "PRE-MARGES",
+      "PRE-RETRAIT",
+      "PRE-PAGINATION",
+      "PRE-VOLUME",
+    ]) {
+      expect(verifier(id, MEMOIRE).statut, id).toBe("respectee");
+    }
+  });
+
+  it("détecte police, interligne et marges non conformes", () => {
+    const mf = {
+      ...MISE_EN_FORME,
+      police: { nom: "Calibri", tailleDominantePt: 11 },
+      interligneDominant: 1.15,
+      margesCm: { haut: 2.5, bas: 2.5, gauche: 2, droite: 2.5, reliure: 0 },
+    };
+    expect(erreurs(verifier("PRE-POLICE", MEMOIRE, { miseEnForme: mf }))).toHaveLength(2);
+    expect(erreurs(verifier("PRE-INTERLIGNE", MEMOIRE, { miseEnForme: mf }))[0]).toContain("1,15");
+    expect(erreurs(verifier("PRE-MARGES", MEMOIRE, { miseEnForme: mf }))[0]).toContain("reliure");
+  });
+
+  it("ne devine pas la mise en forme d'un PDF", () => {
+    const pdf = { ...MISE_EN_FORME, format: "pdf" as const, police: null };
+    expect(verifier("PRE-POLICE", MEMOIRE, { miseEnForme: pdf }).statut).toBe("non_evaluee");
+    expect(verifier("PRE-FORMAT", MEMOIRE, { miseEnForme: pdf }).statut).toBe("respectee");
+  });
+
+  it("détecte un saut dans la numérotation des figures et les sources manquantes", () => {
+    expect(erreurs(verifier("PRE-FIGURES", MEMOIRE))[0]).toContain("figure 3 au lieu de 2");
+    expect(erreurs(verifier("CIT-SOURCES-FIGURES", MEMOIRE))).toEqual([
+      "Figure 3 sans mention de source.",
+    ]);
+  });
+
+  it("estime le volume quand le nombre de pages est inconnu", () => {
+    const v = verifier("PRE-VOLUME", MEMOIRE, { miseEnForme: { ...MISE_EN_FORME, pages: null } });
+    expect(erreurs(v)[0]).toContain("estimation");
+  });
+});
+
+describe("vérifications de structure", () => {
+  it("contrôle résumé, mots-clés, développement et bibliographie", () => {
+    expect(verifier("STR-RESUME", partie("STR-RESUME")).statut).toBe("respectee");
+    expect(verifier("STR-MOTS-CLES", partie("STR-MOTS-CLES")).statut).toBe("respectee");
+    expect(erreurs(verifier("STR-MOTS-CLES", "Mots-clés : suivi"))[0]).toContain("1 mot");
+    expect(verifier("STR-DEVELOPPEMENT", partie("STR-DEVELOPPEMENT")).statut).toBe("respectee");
+    expect(verifier("STR-PAGE-GARDE", "Mémoire de Master").statut).toBe("non_respectee");
+  });
+});
+
+describe("vérifications de langue", () => {
+  it("relève la première personne du singulier avec un extrait localisable", () => {
+    const v = verifier("LAN-NOUS", partie("STR-DEVELOPPEMENT"));
+    expect(v.statut).toBe("non_respectee");
+    if (v.statut === "non_respectee") {
+      expect(v.constats[0].erreur).toContain("« Je »");
+      expect(MEMOIRE).toContain(v.constats[0].extrait!);
+    }
+  });
+
+  it("ignore la première personne à l'intérieur d'une citation", () => {
+    expect(
+      verifier("LAN-NOUS", "Il écrit « je pense donc je suis » (Descartes, 1637).").statut
+    ).toBe("respectee");
+  });
+
+  it("repère les sigles non définis mais accepte ceux de la liste des sigles", () => {
+    const v = erreurs(verifier("LAN-SIGLES", MEMOIRE));
+    expect(v).toContain("Sigle « LMS » non défini.");
+    expect(v).not.toContain("Sigle « IA » non défini.");
+  });
+
+  it("contrôle la typographie française", () => {
+    expect(erreurs(verifier("LAN-TYPO", "Voici la question: pourquoi?"))).toHaveLength(2);
+    expect(
+      verifier("LAN-TYPO", "Voici la question : pourquoi ? Voir https://exemple.org").statut
+    ).toBe("respectee");
+  });
+});
+
+describe("vérifications des citations", () => {
+  it("exige une référence après une citation directe", () => {
+    expect(
+      verifier(
+        "CIT-DIRECTES",
+        "Il affirme « la recherche avance lentement mais sûrement » sans source."
+      ).statut
+    ).toBe("non_respectee");
+    expect(
+      verifier(
+        "CIT-DIRECTES",
+        "Il affirme « la recherche avance lentement mais sûrement » (Dupont, 2019, p. 4)."
+      ).statut
+    ).toBe("respectee");
+  });
+
+  it("vérifie la correspondance texte / bibliographie", () => {
+    expect(verifier("CIT-CORRESPONDANCE", MEMOIRE).statut).toBe("respectee");
+    const absent = MEMOIRE.replace("Selon Dupont (2019)", "Selon Durand (2020)");
+    const s2 = segmenter(absent, ["STR-BIBLIO"]);
+    expect(
+      erreurs(verifier("CIT-CORRESPONDANCE", absent, { texteComplet: absent, sections: s2 }))[0]
+    ).toContain("Durand");
+  });
+
+  it("vérifie la norme choisie et les années", () => {
+    const biblio = partie("STR-BIBLIO");
+    expect(verifier("CIT-NORME", biblio, { option: "APA 7" }).statut).toBe("respectee");
+    expect(
+      verifier(
+        "CIT-NORME",
+        "## Bibliographie\nDUPONT, Jean. Titre du livre. Paris : Éditeur, 2019.",
+        { option: "APA 7" }
+      ).statut
+    ).toBe("non_respectee");
+    expect(
+      verifier(
+        "CIT-NORME",
+        "## Bibliographie\nDUPONT, Jean. Titre du livre. Paris : Éditeur, 2019.",
+        { option: "ISO 690" }
+      ).statut
+    ).toBe("respectee");
+    expect(
+      verifier("CIT-NORME", "## Bibliographie\nDupont, J. (2019). Titre du livre. Éditeur.", {
+        option: "APA 7",
+      }).statut
+    ).toBe("respectee");
+    expect(
+      verifier("CIT-NORME", "## Bibliographie\n[1] J. Dupont, « Titre », Revue, 2019.", {
+        option: "IEEE",
+      }).statut
+    ).toBe("respectee");
+    expect(erreurs(verifier("CIT-INFOS-BIBLIO", biblio))).toEqual([
+      "Référence sans année de publication.",
+    ]);
+  });
+});
+
+describe("repli sans IA", () => {
+  it("ne conclut à une erreur que si l'élément est absent", () => {
+    expect(verifierSansIa("RIG-HYPOTHESES", partie("STR-INTRO")).statut).toBe("non_evaluee");
+    expect(verifierSansIa("RIG-HYPOTHESES", "Introduction sans rien.").statut).toBe(
+      "non_respectee"
+    );
+    expect(verifierSansIa("LAN-ORTHOGRAPHE", "Texte").statut).toBe("non_evaluee");
+    expect(verifierSansIa("LAN-TON", "C'est génial !").statut).toBe("non_respectee");
+  });
+});
+
+describe("extraitAutour", () => {
+  it("renvoie un extrait verbatim, sans couper de mot ni déborder de la ligne", () => {
+    const texte =
+      "Première ligne.\nUn texte assez long où se trouve le mot cible au milieu de la phrase.\nAutre ligne.";
+    const extrait = extraitAutour(texte, texte.indexOf("cible"), 5, 15);
+    expect(texte).toContain(extrait);
+    expect(extrait).toContain("cible");
+    expect(extrait).not.toContain("\n");
+  });
+});

@@ -25,7 +25,10 @@ export async function lireRequete<T>(
   }
   if (!iaConfiguree()) {
     return {
-      reponse: NextResponse.json({ message: "IA non configurée (GEMINI_API_KEY)" }, { status: 503 }),
+      reponse: NextResponse.json(
+        { message: "IA non configurée (GEMINI_API_KEY)" },
+        { status: 503 }
+      ),
     };
   }
   let brut: unknown;
@@ -48,11 +51,6 @@ export function reponseErreurIa(err: unknown): NextResponse {
   }
   console.error("[ia]", err);
   return NextResponse.json({ message: "Erreur interne de l'IA" }, { status: 500 });
-}
-
-export function borner(valeur: unknown, min = 0, max = 100): number {
-  const n = typeof valeur === "number" && Number.isFinite(valeur) ? valeur : min;
-  return Math.round(Math.min(max, Math.max(min, n)));
 }
 
 export function texteOuNull(valeur: unknown): string | null {

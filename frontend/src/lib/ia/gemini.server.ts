@@ -18,11 +18,10 @@ import { GoogleGenAI } from "@google/genai";
 const MODELES_PAR_DEFAUT = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash"];
 const DELAI_PAR_TENTATIVE_MS = 40_000;
 
-const SYSTEME_COMMUN = `Tu es MemoAssistant AI, assistant académique pour des étudiants et encadreurs
-d'universités d'Afrique de l'Ouest et centrale (système LMD : Licence, Master, Doctorat ; références
-CAMES). Tu écris en français correct, AVEC les accents. Tu ne remplaces jamais l'encadreur : tu
-signales les points qui relèvent de son jugement scientifique, tu n'attribues aucune note
-officielle et tu ne réécris pas le document à la place de l'étudiant.`;
+const SYSTEME_COMMUN = `Tu es MemoAssistant AI, assistant d'analyse de travaux académiques (mémoires,
+rapports, thèses ; système LMD). Tu écris en français correct, AVEC les accents. Tu n'attribues
+aucune note ni aucun score, tu ne réécris pas le document : tu signales les écarts aux règles
+fournies, tu les expliques et tu proposes une correction que l'étudiant appliquera lui-même.`;
 
 export class IaIndisponibleError extends Error {}
 
@@ -54,7 +53,10 @@ interface OptionsAppel {
   temperature?: number;
 }
 
-async function appeler(prompt: string, options: OptionsAppel): Promise<{ texte: string; modele: string }> {
+async function appeler(
+  prompt: string,
+  options: OptionsAppel
+): Promise<{ texte: string; modele: string }> {
   const ai = obtenirClient();
   const erreurs: string[] = [];
 
@@ -99,12 +101,4 @@ export async function genererJson<T>(
   } catch {
     throw new IaIndisponibleError(`Réponse JSON illisible (${modele})`);
   }
-}
-
-export async function genererTexte(
-  prompt: string,
-  options: Omit<OptionsAppel, "schema"> = {}
-): Promise<{ resultat: string; modele: string }> {
-  const { texte, modele } = await appeler(prompt, options);
-  return { resultat: texte, modele };
 }

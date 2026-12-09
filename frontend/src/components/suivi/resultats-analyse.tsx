@@ -1,0 +1,198 @@
+"use client";
+
+import * as React from "react";
+import { AlertTriangle, CheckCircle2, CircleDashed, MapPin } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { LIBELLES_STATUT_REGLE, VARIANTE_STATUT_REGLE } from "@/lib/constants";
+import { regleParId } from "@/lib/regles/bibliotheque";
+import { livrablesSuivis } from "@/lib/regles/profil";
+import { cn } from "@/lib/utils";
+import {
+  LIBELLES_CATEGORIE,
+  LIVRABLE_DOCUMENT,
+  type Analyse,
+  type ProfilPedagogique,
+  type ResultatRegle,
+} from "@/types";
+
+import { TexteSurligne } from "./texte-surligne";
+
+const ICONES = {
+  respectee: CheckCircle2,
+  non_respectee: AlertTriangle,
+  non_evaluee: CircleDashed,
+};
+
+function texteDuLivrable(
+  analyse: Analyse,
+  texte: string | null,
+  livrableId: string
+): string | null {
+  if (!texte) return null;
+  if (livrableId === LIVRABLE_DOCUMENT) return texte;
+  const s = analyse.sections.find((x) => x.livrableId === livrableId && x.trouvee);
+  return s ? texte.slice(s.debut, s.fin) : texte;
+}
+
+function LigneResultat({ resultat, texte }: { resultat: ResultatRegle; texte: string | null }) {
+  const [voir, setVoir] = React.useState(false);
+  const regle = regleParId(resultat.regleId);
+  const Icone = ICONES[resultat.statut];
+  return (
+    <li className="rounded-md border p-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex min-w-0 items-start gap-2">
+          <Icone
+            className={cn(
+              "mt-0.5 size-4 shrink-0",
+              resultat.statut === "respectee" && "text-success",
+              resultat.statut === "non_respectee" && "text-destructive",
+              resultat.statut === "non_evaluee" && "text-muted-foreground"
+            )}
+            aria-hidden="true"
+          />
+          <div className="min-w-0">
+            <p className="text-sm font-medium">{regle?.libelle ?? resultat.regleId}</p>
+            {regle && (
+              <p className="text-xs text-muted-foreground">{LIBELLES_CATEGORIE[regle.categorie]}</p>
+            )}
+          </div>
+        </div>
+        <Badge variant={VARIANTE_STATUT_REGLE[resultat.statut]}>
+          {LIBELLES_STATUT_REGLE[resultat.statut]}
+        </Badge>
+      </div>
+
+      {resultat.statut === "non_respectee" ? (
+        <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-[9rem_1fr]">
+          <dt className="font-medium text-muted-foreground">Erreur</dt>
+          <dd>{resultat.erreur ?? "—"}</dd>
+          {(resultat.extrait || resultat.emplacement) && (
+            <>
+              <dt className="font-medium text-muted-foreground">Emplacement</dt>
+              <dd className="space-y-2">
+                {resultat.emplacement && <p>{resultat.emplacement}</p>}
+                {resultat.extrait && (
+                  <>
+                    <p className="italic">« {resultat.extrait} »</p>
+                    {texte && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setVoir((v) => !v)}
+                        aria-expanded={voir}
+                      >
+                        <MapPin className="size-4" />
+                        {voir ? "Masquer dans le texte" : "Voir dans le texte"}
+                      </Button>
+                    )}
+                    {voir && texte && <TexteSurligne texte={texte} extrait={resultat.extrait} />}
+                  </>
+                )}
+              </dd>
+            </>
+          )}
+          <dt className="font-medium text-muted-foreground">Explication</dt>
+          <dd>{resultat.explication ?? "—"}</dd>
+          <dt className="font-medium text-muted-foreground">Recommandation</dt>
+          <dd>{resultat.recommandation ?? "—"}</dd>
+        </dl>
+      ) : (
+        resultat.explication && (
+          <p className="mt-2 text-sm text-muted-foreground">{resultat.explication}</p>
+        )
+      )}
+    </li>
+  );
+}
+
+/**
+ * Résultats d'une analyse, regroupés par livrable : règle évaluée, erreur, emplacement
+ * (surligné en rouge dans le texte), explication et recommandation (MVP, 1.B.3).
+ */
+export function ResultatsAnalyse({
+  analyse,
+  profil,
+  texte,
+  livrableActif,
+}: {
+  analyse: Analyse;
+  profil: ProfilPedagogique;
+  texte: string | null;
+  livrableActif?: string | null;
+}) {
+  const [filtre, setFiltre] = React.useState<"problemes" | "tout">("problemes");
+  const ordre = livrablesSuivis(profil);
+  const livrableIds = [...new Set(analyse.resultats.map((r) => r.livrableId))].sort(
+    (a, b) => ordre.findIndex((l) => l.id === a) - ordre.findIndex((l) => l.id === b)
+  );
+  const nomDe = (id: string) =>
+    ordre.find((l) => l.id === id)?.nom ?? regleParId(id)?.libelle ?? id;
+
+  React.useEffect(() => {
+    if (livrableActif)
+      document.getElementById(`livrable-${livrableActif}`)?.scrollIntoView({ block: "start" });
+  }, [livrableActif]);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrer les résultats">
+        <Button
+          size="sm"
+          variant={filtre === "problemes" ? "default" : "outline"}
+          onClick={() => setFiltre("problemes")}
+        >
+          Points à corriger
+        </Button>
+        <Button
+          size="sm"
+          variant={filtre === "tout" ? "default" : "outline"}
+          onClick={() => setFiltre("tout")}
+        >
+          Toutes les règles évaluées
+        </Button>
+      </div>
+      {livrableIds.map((livrableId) => {
+        const tous = analyse.resultats.filter((r) => r.livrableId === livrableId);
+        const visibles =
+          filtre === "tout" ? tous : tous.filter((r) => r.statut === "non_respectee");
+        const nbErreurs = tous.filter((r) => r.statut === "non_respectee").length;
+        return (
+          <Card
+            key={livrableId}
+            id={`livrable-${livrableId}`}
+            className={cn("scroll-mt-20", livrableActif === livrableId && "ring-2 ring-primary")}
+          >
+            <CardHeader>
+              <CardTitle className="text-base">{nomDe(livrableId)}</CardTitle>
+              <CardDescription>
+                {nbErreurs === 0
+                  ? "Aucune règle enfreinte."
+                  : `${nbErreurs} point${nbErreurs > 1 ? "s" : ""} à corriger.`}{" "}
+                {tous.length} résultat{tous.length > 1 ? "s" : ""} au total.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {visibles.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Rien à corriger pour cette partie.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {visibles.map((r, i) => (
+                    <LigneResultat
+                      key={`${r.regleId}-${i}`}
+                      resultat={r}
+                      texte={texteDuLivrable(analyse, texte, livrableId)}
+                    />
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}

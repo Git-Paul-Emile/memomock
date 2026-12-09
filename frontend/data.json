@@ -1,3745 +1,2412 @@
 {
-  "documents": [
-    {
-      "id": "doc1",
-      "etudiantId": "u5",
-      "encadrantId": "u2",
-      "titre": "Impact de l'IA générative sur la pédagogie universitaire",
-      "nomFichier": "diallo_memoire_v1.docx",
-      "tailleOctets": 842112,
-      "statut": "analyse_terminee",
-      "scoreConformite": 64,
-      "scoreForme": 60,
-      "scoreFond": 65,
-      "dateSoumission": "2026-07-08T09:12:00.000Z",
-      "version": 1,
-      "dateMaj": "2026-10-27T13:36:34.489Z",
-      "scoreCoherence": 70,
-      "typeDocument": "master",
-      "discipline": "Informatique",
-      "profilEncadrantId": "pe1",
-      "dateSoutenancePrevue": "2026-11-15",
-      "sujet": "Usages de l'IA générative par les étudiants et enseignants de l'enseignement supérieur sénégalais",
-      "scoreStructure": 75,
-      "scoreMethodologie": 60,
-      "scoreBibliographie": 20,
-      "pretPourSoumission": false,
-      "pointsBloquants": [
-        "Score global de 64 % inférieur au seuil requis (75 %).",
-        "Bibliographie : 20 % (minimum requis : 50 %).",
-        "Nombre insuffisant de sources",
-        "Diagramme d'architecture manquant",
-        "Code source et données non mentionnés"
-      ],
-      "sourceAnalyse": "gemini"
-    },
-    {
-      "id": "doc2",
-      "etudiantId": "u6",
-      "encadrantId": "u2",
-      "titre": "Optimisation des architectures microservices sous charge variable",
-      "nomFichier": "morel_memoire_v1.pdf",
-      "tailleOctets": 1230456,
-      "statut": "analyse_terminee",
-      "scoreConformite": 69,
-      "scoreForme": 74,
-      "scoreFond": 68,
-      "dateSoumission": "2026-07-09T14:30:00.000Z",
-      "version": 1,
-      "dateMaj": "2026-08-21T22:44:15.858Z",
-      "scoreCoherence": 74,
-      "typeDocument": "master",
-      "discipline": "Informatique",
-      "profilEncadrantId": "pe1",
-      "scoreStructure": 89,
-      "scoreMethodologie": 68,
-      "scoreBibliographie": 74,
-      "pretPourSoumission": false,
-      "pointsBloquants": [
-        "Score global de 69 % inférieur au seuil requis (75 %)."
-      ],
-      "sourceAnalyse": "simulation"
-    },
-    {
-      "id": "doc3",
-      "etudiantId": "u7",
-      "encadrantId": "u3",
-      "titre": "La transformation digitale des PME familiales au Sénégal",
-      "nomFichier": "bernard_memoire_v1.docx",
-      "tailleOctets": 987654,
-      "statut": "analyse_terminee",
-      "scoreConformite": 62,
-      "scoreForme": 82,
-      "scoreFond": 60,
-      "dateSoumission": "2026-07-05T11:00:00.000Z",
-      "version": 1,
-      "dateMaj": "2026-07-05T11:00:00.000Z",
-      "scoreCoherence": 60,
-      "typeDocument": "master",
-      "discipline": "Sciences de gestion",
-      "profilEncadrantId": "pe2",
-      "scoreStructure": 71,
-      "scoreMethodologie": 60,
-      "scoreBibliographie": 82,
-      "pretPourSoumission": false,
-      "pointsBloquants": [
-        "Score global de 62 % inférieur au seuil requis (75 %)."
-      ],
-      "sourceAnalyse": "simulation"
-    },
-    {
-      "id": "doc4",
-      "etudiantId": "u8",
-      "encadrantId": "u3",
-      "titre": "Facteurs d'adoption du mobile money dans les PME dakaroises",
-      "nomFichier": "ba_memoire_v2.docx",
-      "tailleOctets": 1102345,
-      "statut": "en_correction",
-      "scoreConformite": 70,
-      "scoreForme": 85,
-      "scoreFond": 68,
-      "dateSoumission": "2026-07-02T09:00:00.000Z",
-      "version": 2,
-      "dateMaj": "2026-07-02T09:00:00.000Z",
-      "scoreCoherence": 68,
-      "typeDocument": "master",
-      "discipline": "Sciences de gestion",
-      "profilEncadrantId": "pe2",
-      "scoreStructure": 77,
-      "scoreMethodologie": 68,
-      "scoreBibliographie": 85,
-      "pretPourSoumission": false,
-      "pointsBloquants": [
-        "Score global de 70 % inférieur au seuil requis (75 %)."
-      ],
-      "sourceAnalyse": "simulation"
-    },
-    {
-      "id": "doc5",
-      "etudiantId": "u9",
-      "encadrantId": "u4",
-      "titre": "La protection des données personnelles face aux modèles de langage génératifs en zone CEMAC",
-      "nomFichier": "petit_memoire_v2.pdf",
-      "tailleOctets": 1345678,
-      "statut": "pret_pour_encadrant",
-      "scoreConformite": 85,
-      "scoreForme": 90,
-      "scoreFond": 82,
-      "dateSoumission": "2026-06-28T09:00:00.000Z",
-      "version": 2,
-      "dateMaj": "2026-06-28T09:00:00.000Z",
-      "scoreCoherence": 82,
-      "typeDocument": "master",
-      "discipline": "Droit du numérique",
-      "profilEncadrantId": "pe3",
-      "scoreStructure": 86,
-      "scoreMethodologie": 82,
-      "scoreBibliographie": 90,
-      "pretPourSoumission": true,
-      "pointsBloquants": [],
-      "sourceAnalyse": "simulation"
-    },
-    {
-      "id": "doc6",
-      "etudiantId": "u10",
-      "encadrantId": "u4",
-      "titre": "Responsabilité juridique des agents IA autonomes en droit camerounais",
-      "nomFichier": "rossi_memoire_v2.docx",
-      "tailleOctets": 1189234,
-      "statut": "en_relecture",
-      "scoreConformite": 88,
-      "scoreForme": 91,
-      "scoreFond": 85,
-      "dateSoumission": "2026-06-25T09:00:00.000Z",
-      "version": 2,
-      "dateMaj": "2026-06-25T09:00:00.000Z",
-      "scoreCoherence": 85,
-      "typeDocument": "master",
-      "discipline": "Droit du numérique",
-      "profilEncadrantId": "pe3"
-    },
-    {
-      "id": "doc7",
-      "etudiantId": "u5",
-      "encadrantId": "u2",
-      "titre": "Systèmes de recommandation pédagogique adaptatifs",
-      "nomFichier": "diallo_memoire_final.docx",
-      "tailleOctets": 1450000,
-      "statut": "valide",
-      "scoreConformite": 94,
-      "scoreForme": 96,
-      "scoreFond": 94,
-      "note": "18 / 20",
-      "appreciation": "Travail solide sur le fond et la méthodologie. La partie critique gagnerait encore à discuter les limites de l'échantillon, mais l'ensemble est de très bonne qualité.",
-      "dateSoumission": "2026-06-10T09:00:00.000Z",
-      "version": 3,
-      "dateMaj": "2026-06-10T09:00:00.000Z",
-      "scoreCoherence": 94,
-      "typeDocument": "master",
-      "discipline": "Informatique",
-      "profilEncadrantId": "pe1",
-      "scoreStructure": 95,
-      "scoreMethodologie": 94,
-      "scoreBibliographie": 96,
-      "pretPourSoumission": true,
-      "pointsBloquants": [],
-      "sourceAnalyse": "simulation"
-    },
-    {
-      "id": "doc8",
-      "etudiantId": "u6",
-      "encadrantId": "u2",
-      "titre": "Étude comparative des bases de données vectorielles",
-      "nomFichier": "morel_memoire_ancien.pdf",
-      "tailleOctets": 765432,
-      "statut": "rejete",
-      "scoreConformite": 41,
-      "scoreForme": 50,
-      "scoreFond": 40,
-      "dateSoumission": "2026-05-20T09:00:00.000Z",
-      "version": 1,
-      "dateMaj": "2026-05-20T09:00:00.000Z",
-      "scoreCoherence": 40,
-      "typeDocument": "master",
-      "discipline": "Informatique",
-      "profilEncadrantId": "pe1",
-      "scoreStructure": 45,
-      "scoreMethodologie": 40,
-      "scoreBibliographie": 50,
-      "pretPourSoumission": false,
-      "pointsBloquants": [
-        "Score global de 41 % inférieur au seuil requis (75 %).",
-        "Structure : 45 % (minimum requis : 50 %).",
-        "Fond : 40 % (minimum requis : 50 %).",
-        "Cohérence : 40 % (minimum requis : 50 %).",
-        "Méthodologie : 40 % (minimum requis : 50 %)."
-      ],
-      "sourceAnalyse": "simulation"
-    },
-    {
-      "id": "doc101",
-      "etudiantId": "u16",
-      "encadrantId": "u2",
-      "titre": "Détection d'anomalies dans les journaux applicatifs",
-      "nomFichier": "memoire-u16.pdf",
-      "tailleOctets": 1240000,
-      "statut": "valide",
-      "scoreConformite": 88,
-      "scoreForme": 88,
-      "scoreFond": 90,
-      "scoreCoherence": 86,
-      "dateSoumission": "2026-09-02T09:00:00.000Z",
-      "dateMaj": "2026-09-02T11:30:00.000Z",
-      "version": 1,
-      "typeDocument": "master",
-      "discipline": "Informatique",
-      "profilEncadrantId": null,
-      "dateSoutenancePrevue": "2027-06-15T09:00:00.000Z"
-    },
-    {
-      "id": "doc102",
-      "etudiantId": "u17",
-      "encadrantId": "u14",
-      "titre": "Architecture hexagonale et testabilité",
-      "nomFichier": "memoire-u17.pdf",
-      "tailleOctets": 1240000,
-      "statut": "en_relecture",
-      "scoreConformite": 80,
-      "scoreForme": 81,
-      "scoreFond": 78,
-      "scoreCoherence": 80,
-      "dateSoumission": "2026-09-03T09:00:00.000Z",
-      "dateMaj": "2026-09-03T11:30:00.000Z",
-      "version": 1,
-      "typeDocument": "master",
-      "discipline": "Informatique",
-      "profilEncadrantId": null,
-      "dateSoutenancePrevue": "2027-06-15T09:00:00.000Z"
-    },
-    {
-      "id": "doc103",
-      "etudiantId": "u18",
-      "encadrantId": "u3",
-      "titre": "Pilotage de la performance RSE dans les PME de l'UEMOA",
-      "nomFichier": "memoire-u18.pdf",
-      "tailleOctets": 1240000,
-      "statut": "rejete",
-      "scoreConformite": 58,
-      "scoreForme": 62,
-      "scoreFond": 54,
-      "scoreCoherence": 58,
-      "dateSoumission": "2026-09-04T09:00:00.000Z",
-      "dateMaj": "2026-09-04T11:30:00.000Z",
-      "version": 1,
-      "typeDocument": "master",
-      "discipline": "Sciences de gestion",
-      "profilEncadrantId": null,
-      "dateSoutenancePrevue": "2027-06-15T09:00:00.000Z"
-    },
-    {
-      "id": "doc104",
-      "etudiantId": "u19",
-      "encadrantId": "u15",
-      "titre": "Attribution marketing multicanal dans les télécoms ouest-africains",
-      "nomFichier": "memoire-u19.pdf",
-      "tailleOctets": 1240000,
-      "statut": "en_correction",
-      "scoreConformite": 68,
-      "scoreForme": 70,
-      "scoreFond": 65,
-      "scoreCoherence": 68,
-      "dateSoumission": "2026-09-05T09:00:00.000Z",
-      "dateMaj": "2026-09-05T11:30:00.000Z",
-      "version": 1,
-      "typeDocument": "master",
-      "discipline": "Sciences de gestion",
-      "profilEncadrantId": null,
-      "dateSoutenancePrevue": "2027-06-15T09:00:00.000Z"
-    },
-    {
-      "id": "doc105",
-      "etudiantId": "u20",
-      "encadrantId": "u14",
-      "titre": "Conception d'une API REST de gestion de stock",
-      "nomFichier": "memoire-u20.pdf",
-      "tailleOctets": 1240000,
-      "statut": "analyse_terminee",
-      "scoreConformite": 71,
-      "scoreForme": 74,
-      "scoreFond": 71,
-      "scoreCoherence": 69,
-      "dateSoumission": "2026-09-06T09:00:00.000Z",
-      "dateMaj": "2026-09-06T11:30:00.000Z",
-      "version": 1,
-      "typeDocument": "licence",
-      "discipline": "Informatique",
-      "profilEncadrantId": null,
-      "dateSoutenancePrevue": "2027-06-15T09:00:00.000Z"
-    },
-    {
-      "id": "doc106",
-      "etudiantId": "u21",
-      "encadrantId": "u14",
-      "titre": "Automatisation des tests d'intégration",
-      "nomFichier": "memoire-u21.pdf",
-      "tailleOctets": 1240000,
-      "statut": "soumis",
-      "scoreConformite": 0,
-      "scoreForme": 0,
-      "scoreFond": 0,
-      "scoreCoherence": 0,
-      "dateSoumission": "2026-09-08T09:00:00.000Z",
-      "dateMaj": "2026-09-08T11:30:00.000Z",
-      "version": 1,
-      "typeDocument": "licence",
-      "discipline": "Informatique",
-      "profilEncadrantId": null,
-      "dateSoutenancePrevue": "2027-06-15T09:00:00.000Z"
-    },
-    {
-      "id": "doc107",
-      "etudiantId": "u22",
-      "encadrantId": "u2",
-      "titre": "Observabilité des microservices",
-      "nomFichier": "memoire-u22.pdf",
-      "tailleOctets": 1240000,
-      "statut": "valide",
-      "scoreConformite": 91,
-      "scoreForme": 92,
-      "scoreFond": 89,
-      "scoreCoherence": 91,
-      "dateSoumission": "2026-09-07T09:00:00.000Z",
-      "dateMaj": "2026-09-07T11:30:00.000Z",
-      "version": 1,
-      "typeDocument": "master",
-      "discipline": "Informatique",
-      "profilEncadrantId": null,
-      "dateSoutenancePrevue": "2027-06-15T09:00:00.000Z"
-    },
-    {
-      "id": "doc108",
-      "etudiantId": "u23",
-      "encadrantId": "u14",
-      "titre": "Refonte d'un intranet documentaire",
-      "nomFichier": "memoire-u23.pdf",
-      "tailleOctets": 1240000,
-      "statut": "soumis",
-      "scoreConformite": 0,
-      "scoreForme": 0,
-      "scoreFond": 0,
-      "scoreCoherence": 0,
-      "dateSoumission": "2026-09-09T09:00:00.000Z",
-      "dateMaj": "2026-09-09T11:30:00.000Z",
-      "version": 1,
-      "typeDocument": "master",
-      "discipline": "Informatique",
-      "profilEncadrantId": null,
-      "dateSoutenancePrevue": "2027-06-15T09:00:00.000Z",
-      "scoreStructure": 0,
-      "scoreMethodologie": 0,
-      "scoreBibliographie": 0,
-      "pretPourSoumission": false,
-      "pointsBloquants": [
-        "Score global de 0 % inférieur au seuil requis (80 %).",
-        "Forme : 0 % (minimum requis : 50 %).",
-        "Structure : 0 % (minimum requis : 50 %).",
-        "Fond : 0 % (minimum requis : 50 %).",
-        "Cohérence : 0 % (minimum requis : 50 %).",
-        "Méthodologie : 0 % (minimum requis : 50 %).",
-        "Bibliographie : 0 % (minimum requis : 50 %)."
-      ],
-      "sourceAnalyse": null
-    },
-    {
-      "id": "doc109",
-      "etudiantId": "u24",
-      "encadrantId": "u3",
-      "titre": "Contrôle de gestion et tableaux de bord",
-      "nomFichier": "memoire-u24.pdf",
-      "tailleOctets": 1240000,
-      "statut": "refuse",
-      "scoreConformite": 45,
-      "scoreForme": 48,
-      "scoreFond": 42,
-      "scoreCoherence": 45,
-      "dateSoumission": "2026-09-01T09:00:00.000Z",
-      "dateMaj": "2026-09-01T11:30:00.000Z",
-      "version": 1,
-      "typeDocument": "master",
-      "discipline": "Sciences de gestion",
-      "profilEncadrantId": null,
-      "dateSoutenancePrevue": "2027-06-15T09:00:00.000Z"
-    }
-  ],
-  "notifications": [
-    {
-      "userId": "u2",
-      "titre": "Nouveau livrable déposé",
-      "message": "Amina Diallo a déposé « Démonstration en ligne ».",
-      "type": "soumission",
-      "lu": false,
-      "date": "2026-08-21T17:46:20.659Z",
-      "lienDocumentId": "doc1",
-      "id": 1
-    },
-    {
-      "userId": "u5",
-      "titre": "Livrable conforme",
-      "message": "« Cahier des charges » a été validé par votre encadreur.",
-      "type": "correction",
-      "lu": false,
-      "date": "2026-08-21T17:47:32.469Z",
-      "lienDocumentId": "doc1",
-      "id": 2
-    },
-    {
-      "userId": "u5",
-      "titre": "Livrable à corriger",
-      "message": "« Démonstration en ligne » nécessite une correction : Le lien de démonstration renvoie une erreur 404.",
-      "type": "correction",
-      "lu": false,
-      "date": "2026-08-21T17:47:34.369Z",
-      "lienDocumentId": "doc1",
-      "id": 3
-    },
-    {
-      "userId": "u5",
-      "titre": "Chapitre validé",
-      "message": "« Méthodologie » a été validé par votre encadreur.",
-      "type": "validation",
-      "lu": false,
-      "date": "2026-08-21T19:06:32.013Z",
-      "lienDocumentId": "doc1",
-      "id": 4
-    },
-    {
-      "userId": "u5",
-      "titre": "Rappel : échéance dépassée",
-      "message": "Votre encadreur vous rappelle qu'une ou plusieurs échéances de suivi sont dépassées.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-08-21T19:45:52.153Z",
-      "id": 5
-    },
-    {
-      "userId": "u6",
-      "titre": "Rappel : échéance dépassée",
-      "message": "Votre encadreur vous rappelle qu'une ou plusieurs échéances de suivi sont dépassées.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-08-21T19:45:52.153Z",
-      "id": 6
-    },
-    {
-      "userId": "u5",
-      "titre": "Message de votre encadrant",
-      "message": "Tous les étudiants doivent corriger la pagination de leur document.",
-      "type": "systeme",
-      "lu": false,
-      "date": "2026-08-21T20:29:33.459Z",
-      "id": 9
-    },
-    {
-      "userId": "u6",
-      "titre": "Message de votre encadrant",
-      "message": "Tous les étudiants doivent corriger la pagination de leur document.",
-      "type": "systeme",
-      "lu": false,
-      "date": "2026-08-21T20:29:33.459Z",
-      "id": 10
-    },
-    {
-      "userId": "u5",
-      "titre": "Échéance dépassée",
-      "message": "Maquette UX/UI (« Impact de l'IA générative sur la pédagogie universitaire ») : échéance du 15/08/2026 dépassée.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-10-27T13:29:37.101Z",
-      "lienDocumentId": "doc1",
-      "id": 11
-    },
-    {
-      "userId": "u5",
-      "titre": "Échéance dépassée",
-      "message": "Démonstration en ligne (« Impact de l'IA générative sur la pédagogie universitaire ») : échéance du 01/09/2026 dépassée.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-10-27T13:29:37.101Z",
-      "lienDocumentId": "doc1",
-      "id": 12
-    },
-    {
-      "userId": "u5",
-      "titre": "Échéance dépassée",
-      "message": "Résultats (« Impact de l'IA générative sur la pédagogie universitaire ») : échéance du 20/08/2026 dépassée.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-10-27T13:29:37.101Z",
-      "lienDocumentId": "doc1",
-      "id": 13
-    },
-    {
-      "userId": "u5",
-      "titre": "Échéance dépassée",
-      "message": "Conclusion (« Impact de l'IA générative sur la pédagogie universitaire ») : échéance du 15/09/2026 dépassée.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-10-27T13:29:37.101Z",
-      "lienDocumentId": "doc1",
-      "id": 14
-    },
-    {
-      "userId": "u2",
-      "titre": "Séance non effectuée",
-      "message": "Séance 2 du 17/08/2026 est toujours « planifiée » : marquez-la effectuée ou annulée.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-10-27T13:38:16.611Z",
-      "id": 15
-    },
-    {
-      "userId": "u2",
-      "titre": "Séance non effectuée",
-      "message": "Séance 4 du 26/10/2026 est toujours « planifiée » : marquez-la effectuée ou annulée.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-10-27T13:38:16.611Z",
-      "id": 16
-    },
-    {
-      "userId": "u2",
-      "titre": "Séance non effectuée",
-      "message": "Séance 3 du 28/08/2026 est toujours « planifiée » : marquez-la effectuée ou annulée.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-10-27T13:38:16.611Z",
-      "id": 17
-    },
-    {
-      "userId": "u2",
-      "titre": "Séance non effectuée",
-      "message": "Séance 4 du 10/09/2026 est toujours « planifiée » : marquez-la effectuée ou annulée.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-10-27T13:38:16.611Z",
-      "id": 18
-    },
-    {
-      "userId": "u2",
-      "titre": "Séance non effectuée",
-      "message": "Séance 1 du 24/08/2026 est toujours « planifiée » : marquez-la effectuée ou annulée.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-10-27T13:38:16.611Z",
-      "id": 19
-    },
-    {
-      "userId": "u2",
-      "titre": "Séance non effectuée",
-      "message": "Séance 2 du 14/09/2026 est toujours « planifiée » : marquez-la effectuée ou annulée.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-10-27T13:38:16.611Z",
-      "id": 20
-    },
-    {
-      "userId": "u2",
-      "titre": "Séance non effectuée",
-      "message": "Séance 3 du 05/10/2026 est toujours « planifiée » : marquez-la effectuée ou annulée.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-10-27T13:38:16.611Z",
-      "id": 21
-    },
-    {
-      "userId": "u2",
-      "titre": "Séance non effectuée",
-      "message": "Séance 1 du 24/08/2026 est toujours « planifiée » : marquez-la effectuée ou annulée.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-10-27T13:38:16.611Z",
-      "id": 22
-    },
-    {
-      "userId": "u2",
-      "titre": "Séance non effectuée",
-      "message": "Séance 3 du 05/10/2026 est toujours « planifiée » : marquez-la effectuée ou annulée.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-10-27T13:38:16.611Z",
-      "id": 23
-    },
-    {
-      "userId": "u2",
-      "titre": "Séance non effectuée",
-      "message": "Séance 2 du 14/09/2026 est toujours « planifiée » : marquez-la effectuée ou annulée.",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-10-27T13:38:16.611Z",
-      "id": 24
-    },
-    {
-      "userId": "u5",
-      "titre": "Échéance proche",
-      "message": "Soutenance (« Impact de l'IA générative sur la pédagogie universitaire ») : échéance dans 3 jour(s).",
-      "type": "retard",
-      "lu": false,
-      "date": "2026-11-12T09:24:03.405Z",
-      "lienDocumentId": "doc1",
-      "id": 25
-    }
-  ],
-  "logsErreurs": [],
   "users": [
     {
-      "id": "u1",
-      "role": "admin",
-      "nom": "MemoAssistant",
-      "prenom": "Admin",
-      "email": "admin@memoassistant.africa",
-      "createdAt": "2026-01-05T09:00:00.000Z",
-      "password": "admin123",
-      "telephoneVerifie": false,
-      "pays": "SN",
-      "telephone": "+221338001010"
-    },
-    {
-      "id": "u2",
+      "id": "enc-principal",
       "role": "encadrant",
-      "nom": "Kouassi",
-      "prenom": "Jean-Baptiste",
-      "email": "jb.kouassi@uad.edu.sn",
-      "createdAt": "2026-01-06T09:00:00.000Z",
-      "password": "encadrant123",
-      "telephoneVerifie": false,
-      "domainesExpertise": [
-        "Intelligence artificielle",
-        "Génie logiciel"
-      ],
-      "disponible": true,
-      "etablissementId": "etab1",
-      "pays": "SN",
-      "telephone": "+221771452201"
+      "principal": true,
+      "creeParId": null,
+      "nom": "Sow",
+      "prenom": "Mariama",
+      "email": "encadreur@demo.memoai.app",
+      "motDePasse": "Demo2026!",
+      "createdAt": "2026-11-02T09:00:00.000Z"
     },
     {
-      "id": "u3",
+      "id": "enc-fall",
       "role": "encadrant",
-      "nom": "Sarr",
-      "prenom": "Fatou",
-      "email": "f.sarr@uad.edu.sn",
-      "createdAt": "2026-01-06T09:05:00.000Z",
-      "password": "encadrant123",
-      "telephoneVerifie": false,
-      "domainesExpertise": [
-        "Stratégie d'entreprise",
-        "Transformation digitale"
-      ],
-      "disponible": true,
-      "etablissementId": "etab1",
-      "pays": "SN",
-      "telephone": "+221776318842"
+      "principal": false,
+      "creeParId": "enc-principal",
+      "nom": "Fall",
+      "prenom": "Ibrahima",
+      "email": "co.encadreur@demo.memoai.app",
+      "motDePasse": "Demo2026!",
+      "createdAt": "2026-11-03T09:00:00.000Z"
     },
     {
-      "id": "u4",
-      "role": "encadrant",
-      "nom": "Fotso",
-      "prenom": "Emmanuel",
-      "email": "e.fotso@memoassistant.africa",
-      "createdAt": "2026-01-06T09:10:00.000Z",
-      "password": "encadrant123",
-      "telephoneVerifie": false,
-      "domainesExpertise": [
-        "Droit du numérique",
-        "Protection des données personnelles"
-      ],
-      "disponible": false,
-      "pays": "CM",
-      "telephone": "+237677412530"
-    },
-    {
-      "id": "u5",
-      "role": "etudiant",
-      "nom": "Diallo",
-      "prenom": "Amina",
-      "email": "amina.diallo@etu.uad.edu.sn",
-      "encadrantId": "u2",
-      "filiere": "Master 2 Informatique",
-      "etablissementId": "etab1",
-      "classeId": "classe1",
-      "groupeId": "groupe1",
-      "createdAt": "2026-02-01T10:00:00.000Z",
-      "password": "etudiant123",
-      "telephoneVerifie": false,
-      "pays": "SN",
-      "telephone": "+221781234567",
-      "canalNotificationPrefere": "whatsapp"
-    },
-    {
-      "id": "u6",
-      "role": "etudiant",
-      "nom": "Mensah",
-      "prenom": "Koffi",
-      "email": "koffi.mensah@etu.uad.edu.sn",
-      "encadrantId": "u2",
-      "filiere": "Master 2 Informatique",
-      "etablissementId": "etab1",
-      "classeId": "classe1",
-      "createdAt": "2026-02-01T10:05:00.000Z",
-      "password": "etudiant123",
-      "telephoneVerifie": false,
-      "pays": "SN",
-      "telephone": "+221775640218",
-      "canalNotificationPrefere": "whatsapp"
-    },
-    {
-      "id": "u7",
-      "role": "etudiant",
-      "nom": "Ouédraogo",
-      "prenom": "Aïcha",
-      "email": "aicha.ouedraogo@etu.uad.edu.sn",
-      "encadrantId": "u3",
-      "filiere": "Master 2 Sciences de gestion",
-      "etablissementId": "etab1",
-      "classeId": "classe2",
-      "createdAt": "2026-02-02T10:00:00.000Z",
-      "password": "etudiant123",
-      "telephoneVerifie": false,
-      "pays": "SN",
-      "telephone": "+221769013377",
-      "canalNotificationPrefere": "whatsapp"
-    },
-    {
-      "id": "u8",
+      "id": "etu-awa-ba",
       "role": "etudiant",
       "nom": "Ba",
-      "prenom": "Mamadou",
-      "email": "mamadou.ba@etu.uad.edu.sn",
-      "encadrantId": "u3",
-      "filiere": "Master 2 Sciences de gestion",
-      "etablissementId": "etab1",
-      "classeId": "classe2",
-      "createdAt": "2026-02-02T10:10:00.000Z",
-      "password": "etudiant123",
-      "telephoneVerifie": false,
-      "pays": "SN",
-      "telephone": "+221772208853",
-      "canalNotificationPrefere": "whatsapp"
+      "prenom": "Awa",
+      "email": "awa.ba@etu.demo.memoai.app",
+      "identifiant": "ET-AWABA26X7",
+      "classeId": "classe-m2-gl",
+      "groupeId": "groupe-m2-1",
+      "encadrantPrincipalId": "enc-principal",
+      "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
-      "id": "u9",
+      "id": "etu-moussa-diop",
       "role": "etudiant",
-      "nom": "Mbarga",
-      "prenom": "Junior",
-      "email": "junior.mbarga@gmail.com",
-      "encadrantId": "u4",
-      "filiere": "Master 2 Droit du numérique",
-      "classeId": "classe3",
-      "createdAt": "2026-02-03T10:00:00.000Z",
-      "password": "etudiant123",
-      "telephoneVerifie": false,
-      "pays": "CM",
-      "telephone": "+237691220478",
-      "canalNotificationPrefere": "whatsapp"
-    },
-    {
-      "id": "u10",
-      "role": "etudiant",
-      "nom": "Nkoulou",
-      "prenom": "Grâce",
-      "email": "grace.nkoulou@yahoo.fr",
-      "encadrantId": "u4",
-      "filiere": "Master 2 Droit du numérique",
-      "classeId": "classe3",
-      "createdAt": "2026-02-03T10:15:00.000Z",
-      "password": "etudiant123",
-      "telephoneVerifie": false,
-      "pays": "CM",
-      "telephone": "+237655803316",
-      "canalNotificationPrefere": "whatsapp"
-    },
-    {
-      "id": "u11",
-      "role": "admin",
-      "nom": "Fall",
-      "prenom": "Aïda",
-      "email": "a.fall@memoassistant.africa",
-      "createdAt": "2026-01-05T09:10:00.000Z",
-      "password": "admin123",
-      "telephoneVerifie": false,
-      "pays": "SN",
-      "telephone": "+221338001011"
-    },
-    {
-      "id": "u12",
-      "role": "admin",
       "nom": "Diop",
       "prenom": "Moussa",
-      "email": "m.diop@memoassistant.africa",
-      "createdAt": "2026-01-05T09:15:00.000Z",
-      "password": "admin123",
-      "telephoneVerifie": false,
-      "pays": "SN",
-      "telephone": "+221338001012"
+      "email": "moussa.diop@etu.demo.memoai.app",
+      "identifiant": "ET-MDP4K8RT2Q",
+      "classeId": "classe-m2-gl",
+      "groupeId": "groupe-m2-1",
+      "encadrantPrincipalId": "enc-principal",
+      "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
-      "id": "u13",
-      "role": "admin_etablissement",
+      "id": "etu-fatou-ndiaye",
+      "role": "etudiant",
       "nom": "Ndiaye",
+      "prenom": "Fatou",
+      "email": "fatou.ndiaye@etu.demo.memoai.app",
+      "identifiant": "ET-FN7H3W9KZE",
+      "classeId": "classe-m2-gl",
+      "groupeId": "groupe-m2-1",
+      "encadrantPrincipalId": "enc-principal",
+      "createdAt": "2026-11-05T10:00:00.000Z"
+    },
+    {
+      "id": "etu-cheikh-kane",
+      "role": "etudiant",
+      "nom": "Kane",
       "prenom": "Cheikh",
-      "email": "direction@uad.edu.sn",
-      "etablissementId": "etab1",
-      "createdAt": "2026-01-06T08:00:00.000Z",
-      "password": "etablissement123",
-      "telephoneVerifie": false,
-      "pays": "SN",
-      "telephone": "+221338259900"
+      "email": "cheikh.kane@etu.demo.memoai.app",
+      "identifiant": "ET-CK5V2MPX8N",
+      "classeId": "classe-m2-gl",
+      "groupeId": "groupe-m2-2",
+      "encadrantPrincipalId": "enc-principal",
+      "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
-      "id": "u14",
-      "role": "encadrant",
-      "nom": "Traoré",
-      "prenom": "Awa",
-      "email": "a.traore@uad.edu.sn",
-      "createdAt": "2026-06-18T08:00:00.000Z",
-      "password": "Test1234!",
-      "telephoneVerifie": false,
-      "domainesExpertise": [
-        "Génie logiciel",
-        "Bases de données"
-      ],
-      "disponible": true,
-      "etablissementId": "etab1",
-      "classeId": null,
-      "groupeId": null,
-      "actif": true,
-      "telephone": "+221774450916",
-      "canalNotificationPrefere": "email",
-      "pays": "SN"
-    },
-    {
-      "id": "u15",
-      "role": "encadrant",
-      "nom": "Adjovi",
-      "prenom": "Serge",
-      "email": "s.adjovi@uad.edu.sn",
-      "createdAt": "2026-06-18T08:00:00.000Z",
-      "password": "Test1234!",
-      "telephoneVerifie": false,
-      "domainesExpertise": [
-        "Marketing digital",
-        "Stratégie"
-      ],
-      "disponible": true,
-      "etablissementId": "etab1",
-      "classeId": null,
-      "groupeId": null,
-      "actif": true,
-      "telephone": "+221763372045",
-      "canalNotificationPrefere": "email",
-      "pays": "SN"
-    },
-    {
-      "id": "u16",
-      "role": "etudiant",
-      "nom": "Sow",
-      "prenom": "Ibrahima",
-      "email": "ibrahima.sow@etu.uad.edu.sn",
-      "etablissementId": "etab1",
-      "classeId": "classe1",
-      "groupeId": "groupe1",
-      "encadrantId": "u2",
-      "filiere": "Master 2 Informatique",
-      "actif": true,
-      "telephone": "+221786206576",
-      "canalNotificationPrefere": "email",
-      "password": "Test1234!",
-      "telephoneVerifie": false,
-      "createdAt": "2026-09-01T08:00:00.000Z",
-      "pays": "SN"
-    },
-    {
-      "id": "u17",
-      "role": "etudiant",
-      "nom": "Ba",
-      "prenom": "Khadija",
-      "email": "khadija.ba@etu.uad.edu.sn",
-      "etablissementId": "etab1",
-      "classeId": "classe1",
-      "groupeId": null,
-      "encadrantId": "u14",
-      "filiere": "Master 2 Informatique",
-      "actif": true,
-      "telephone": "+221766344487",
-      "canalNotificationPrefere": "email",
-      "password": "Test1234!",
-      "telephoneVerifie": false,
-      "createdAt": "2026-09-01T08:00:00.000Z",
-      "pays": "SN"
-    },
-    {
-      "id": "u18",
-      "role": "etudiant",
-      "nom": "Sarr",
-      "prenom": "Cheikh",
-      "email": "cheikh.sarr@etu.uad.edu.sn",
-      "etablissementId": "etab1",
-      "classeId": "classe2",
-      "groupeId": "groupe2",
-      "encadrantId": "u3",
-      "filiere": "Master 2 Sciences de gestion",
-      "actif": true,
-      "telephone": "+221776482398",
-      "canalNotificationPrefere": "email",
-      "password": "Test1234!",
-      "telephoneVerifie": false,
-      "createdAt": "2026-09-01T08:00:00.000Z",
-      "pays": "SN"
-    },
-    {
-      "id": "u19",
-      "role": "etudiant",
-      "nom": "Diallo",
-      "prenom": "Mariama",
-      "email": "mariama.diallo@etu.uad.edu.sn",
-      "etablissementId": "etab1",
-      "classeId": "classe2",
-      "groupeId": null,
-      "encadrantId": "u15",
-      "filiere": "Master 2 Sciences de gestion",
-      "actif": true,
-      "telephone": "+221786620309",
-      "canalNotificationPrefere": "email",
-      "password": "Test1234!",
-      "telephoneVerifie": false,
-      "createdAt": "2026-09-01T08:00:00.000Z",
-      "pays": "SN"
-    },
-    {
-      "id": "u20",
-      "role": "etudiant",
-      "nom": "Mbaye",
-      "prenom": "Ousmane",
-      "email": "ousmane.mbaye@etu.uad.edu.sn",
-      "etablissementId": "etab1",
-      "classeId": "classe4",
-      "groupeId": "groupe3",
-      "encadrantId": "u14",
-      "filiere": "Licence 3 Informatique",
-      "actif": true,
-      "telephone": "+221766758220",
-      "canalNotificationPrefere": "email",
-      "password": "Test1234!",
-      "telephoneVerifie": false,
-      "createdAt": "2026-09-01T08:00:00.000Z",
-      "pays": "SN"
-    },
-    {
-      "id": "u21",
+      "id": "etu-binta-gueye",
       "role": "etudiant",
       "nom": "Gueye",
-      "prenom": "Aminata",
-      "email": "aminata.gueye@etu.uad.edu.sn",
-      "etablissementId": "etab1",
-      "classeId": "classe4",
-      "groupeId": "groupe4",
-      "encadrantId": "u14",
-      "filiere": "Licence 3 Informatique",
-      "actif": true,
-      "telephone": "+221776896131",
-      "canalNotificationPrefere": "email",
-      "password": "Test1234!",
-      "telephoneVerifie": false,
-      "createdAt": "2026-09-01T08:00:00.000Z",
-      "pays": "SN"
+      "prenom": "Binta",
+      "email": "binta.gueye@etu.demo.memoai.app",
+      "identifiant": "ET-BG9R4TQ6WA",
+      "classeId": "classe-m2-gl",
+      "groupeId": "groupe-m2-2",
+      "encadrantPrincipalId": "enc-principal",
+      "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
-      "id": "u22",
-      "role": "etudiant",
-      "nom": "Faye",
-      "prenom": "Moussa",
-      "email": "moussa.faye@etu.uad.edu.sn",
-      "etablissementId": "etab1",
-      "classeId": "classe1",
-      "groupeId": "groupe1",
-      "encadrantId": "u2",
-      "filiere": "Master 2 Informatique",
-      "actif": true,
-      "telephone": "+221787034042",
-      "canalNotificationPrefere": "email",
-      "password": "Test1234!",
-      "telephoneVerifie": false,
-      "createdAt": "2026-09-01T08:00:00.000Z",
-      "pays": "SN"
-    },
-    {
-      "id": "u23",
+      "id": "etu-ousmane-sy",
       "role": "etudiant",
       "nom": "Sy",
-      "prenom": "Aïssatou",
-      "email": "aissatou.sy@etu.uad.edu.sn",
-      "etablissementId": "etab1",
-      "classeId": "classe1",
-      "groupeId": null,
-      "encadrantId": "u14",
-      "filiere": "Master 2 Informatique",
-      "actif": true,
-      "telephone": "+221767171953",
-      "canalNotificationPrefere": "email",
-      "password": "Test1234!",
-      "telephoneVerifie": false,
-      "createdAt": "2026-09-01T08:00:00.000Z",
-      "pays": "SN"
+      "prenom": "Ousmane",
+      "email": "ousmane.sy@etu.demo.memoai.app",
+      "identifiant": "ET-OS3Z7KJ2HD",
+      "classeId": "classe-m2-gl",
+      "groupeId": "groupe-m2-2",
+      "encadrantPrincipalId": "enc-principal",
+      "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
-      "id": "u24",
+      "id": "etu-aminata-faye",
       "role": "etudiant",
-      "nom": "Thiam",
+      "nom": "Faye",
+      "prenom": "Aminata",
+      "email": "aminata.faye@etu.demo.memoai.app",
+      "identifiant": "ET-AF8E2NV5RC",
+      "classeId": "classe-l3-gestion",
+      "groupeId": null,
+      "encadrantPrincipalId": "enc-principal",
+      "createdAt": "2026-11-05T10:00:00.000Z"
+    },
+    {
+      "id": "etu-pape-sarr",
+      "role": "etudiant",
+      "nom": "Sarr",
       "prenom": "Pape",
-      "email": "pape.thiam@etu.uad.edu.sn",
-      "etablissementId": "etab1",
-      "classeId": "classe2",
-      "groupeId": "groupe2",
-      "encadrantId": "u3",
-      "filiere": "Master 2 Sciences de gestion",
-      "actif": true,
-      "telephone": "+221777309864",
-      "canalNotificationPrefere": "email",
-      "password": "Test1234!",
-      "telephoneVerifie": false,
-      "createdAt": "2026-09-01T08:00:00.000Z",
-      "pays": "SN"
-    },
-    {
-      "id": "u25",
-      "role": "etudiant",
-      "nom": "Cissé",
-      "prenom": "Rama",
-      "email": "rama.cisse@etu.uad.edu.sn",
-      "etablissementId": "etab1",
-      "classeId": "classe2",
+      "email": "pape.sarr@etu.demo.memoai.app",
+      "identifiant": "ET-PS6Q9TB3XM",
+      "classeId": "classe-l3-gestion",
       "groupeId": null,
-      "encadrantId": "u15",
-      "filiere": "Master 2 Sciences de gestion",
-      "actif": true,
-      "telephone": "+221787447775",
-      "canalNotificationPrefere": "email",
-      "password": "Test1234!",
-      "telephoneVerifie": false,
-      "createdAt": "2026-07-05T08:00:00.000Z",
-      "pays": "SN"
-    },
-    {
-      "id": "u26",
-      "role": "etudiant",
-      "nom": "Seck",
-      "prenom": "Abdou",
-      "email": "abdou.seck@etu.uad.edu.sn",
-      "etablissementId": "etab1",
-      "classeId": "classe4",
-      "groupeId": "groupe3",
-      "encadrantId": "u14",
-      "filiere": "Licence 3 Informatique",
-      "actif": true,
-      "telephone": "+221767585686",
-      "canalNotificationPrefere": "email",
-      "password": "Test1234!",
-      "telephoneVerifie": false,
-      "createdAt": "2026-07-05T08:00:00.000Z",
-      "pays": "SN"
-    },
-    {
-      "id": "u27",
-      "role": "etudiant",
-      "nom": "Camara",
-      "prenom": "Bineta",
-      "email": "bineta.camara@etu.uad.edu.sn",
-      "etablissementId": "etab1",
-      "classeId": "classe4",
-      "groupeId": "groupe4",
-      "encadrantId": "u14",
-      "filiere": "Licence 3 Informatique",
-      "actif": true,
-      "telephone": "+221777723597",
-      "canalNotificationPrefere": "email",
-      "password": "Test1234!",
-      "telephoneVerifie": false,
-      "createdAt": "2026-07-05T08:00:00.000Z",
-      "pays": "SN"
-    },
-    {
-      "id": "u28",
-      "role": "admin_etablissement",
-      "prenom": "Hélène",
-      "nom": "Ateba",
-      "email": "direction@uhpy.cm",
-      "password": "etablissement123",
-      "telephone": "+237222301540",
-      "pays": "CM",
-      "etablissementId": "etab2",
-      "createdAt": "2026-09-02T08:00:00.000Z",
-      "telephoneVerifie": false
+      "encadrantPrincipalId": "enc-principal",
+      "createdAt": "2026-11-05T10:00:00.000Z"
     }
   ],
-  "etablissements": [
+  "profils": [
     {
-      "id": "etab1",
-      "nom": "Université Atlantique de Dakar",
-      "adminId": "u13",
-      "pays": "SN",
-      "ville": "Dakar",
-      "devise": "XOF",
-      "createdAt": "2026-01-06T08:00:00.000Z"
+      "id": "profil-m2-info",
+      "encadrantId": "enc-principal",
+      "nom": "Master Informatique 2026",
+      "niveau": "master",
+      "filiere": "Informatique",
+      "regles": [
+        {
+          "regleId": "STR-PAGE-GARDE",
+          "option": null
+        },
+        {
+          "regleId": "STR-DEDICACES",
+          "option": null
+        },
+        {
+          "regleId": "STR-RESUME",
+          "option": null
+        },
+        {
+          "regleId": "STR-MOTS-CLES",
+          "option": null
+        },
+        {
+          "regleId": "STR-SOMMAIRE",
+          "option": null
+        },
+        {
+          "regleId": "STR-LISTES",
+          "option": null
+        },
+        {
+          "regleId": "STR-INTRO",
+          "option": null
+        },
+        {
+          "regleId": "STR-DEVELOPPEMENT",
+          "option": null
+        },
+        {
+          "regleId": "STR-CONCLUSION",
+          "option": null
+        },
+        {
+          "regleId": "STR-BIBLIO",
+          "option": null
+        },
+        {
+          "regleId": "STR-ANNEXES",
+          "option": null
+        },
+        {
+          "regleId": "PRE-FORMAT",
+          "option": null
+        },
+        {
+          "regleId": "PRE-POLICE",
+          "option": null
+        },
+        {
+          "regleId": "PRE-INTERLIGNE",
+          "option": null
+        },
+        {
+          "regleId": "PRE-ALIGNEMENT",
+          "option": null
+        },
+        {
+          "regleId": "PRE-MARGES",
+          "option": null
+        },
+        {
+          "regleId": "PRE-ESPACEMENT",
+          "option": null
+        },
+        {
+          "regleId": "PRE-RETRAIT",
+          "option": null
+        },
+        {
+          "regleId": "PRE-PAGINATION",
+          "option": null
+        },
+        {
+          "regleId": "PRE-TITRES",
+          "option": null
+        },
+        {
+          "regleId": "PRE-CITATIONS-LONGUES",
+          "option": null
+        },
+        {
+          "regleId": "PRE-FIGURES",
+          "option": null
+        },
+        {
+          "regleId": "PRE-VOLUME",
+          "option": null
+        },
+        {
+          "regleId": "RIG-PROBLEMATIQUE",
+          "option": null
+        },
+        {
+          "regleId": "RIG-QUESTIONS",
+          "option": null
+        },
+        {
+          "regleId": "RIG-HYPOTHESES",
+          "option": null
+        },
+        {
+          "regleId": "RIG-OBJECTIFS",
+          "option": null
+        },
+        {
+          "regleId": "RIG-PLAN",
+          "option": null
+        },
+        {
+          "regleId": "RIG-EQUILIBRE",
+          "option": null
+        },
+        {
+          "regleId": "RIG-COHERENCE",
+          "option": null
+        },
+        {
+          "regleId": "LAN-NOUS",
+          "option": null
+        },
+        {
+          "regleId": "LAN-IMPERSONNEL",
+          "option": null
+        },
+        {
+          "regleId": "LAN-TON",
+          "option": null
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "option": null
+        },
+        {
+          "regleId": "LAN-GRAMMAIRE",
+          "option": null
+        },
+        {
+          "regleId": "LAN-SYNTAXE",
+          "option": null
+        },
+        {
+          "regleId": "LAN-TEMPS",
+          "option": null
+        },
+        {
+          "regleId": "LAN-SIGLES",
+          "option": null
+        },
+        {
+          "regleId": "LAN-TYPO",
+          "option": null
+        },
+        {
+          "regleId": "CIT-REFERENCEMENT",
+          "option": null
+        },
+        {
+          "regleId": "CIT-DIRECTES",
+          "option": null
+        },
+        {
+          "regleId": "CIT-PARAPHRASES",
+          "option": null
+        },
+        {
+          "regleId": "CIT-CORRESPONDANCE",
+          "option": null
+        },
+        {
+          "regleId": "CIT-NORME",
+          "option": "APA 7"
+        },
+        {
+          "regleId": "CIT-INFOS-BIBLIO",
+          "option": null
+        },
+        {
+          "regleId": "CIT-SOURCES-FIGURES",
+          "option": null
+        }
+      ],
+      "livrables": [
+        {
+          "id": "STR-PAGE-GARDE",
+          "regleId": "STR-PAGE-GARDE",
+          "nom": "Page de garde",
+          "obligatoire": true,
+          "ordre": 0
+        },
+        {
+          "id": "STR-DEDICACES",
+          "regleId": "STR-DEDICACES",
+          "nom": "Dédicaces et remerciements",
+          "obligatoire": false,
+          "ordre": 1
+        },
+        {
+          "id": "STR-RESUME",
+          "regleId": "STR-RESUME",
+          "nom": "Résumé et abstract",
+          "obligatoire": true,
+          "ordre": 2
+        },
+        {
+          "id": "STR-MOTS-CLES",
+          "regleId": "STR-MOTS-CLES",
+          "nom": "Mots-clés",
+          "obligatoire": true,
+          "ordre": 3
+        },
+        {
+          "id": "STR-SOMMAIRE",
+          "regleId": "STR-SOMMAIRE",
+          "nom": "Sommaire et table des matières",
+          "obligatoire": true,
+          "ordre": 4
+        },
+        {
+          "id": "STR-LISTES",
+          "regleId": "STR-LISTES",
+          "nom": "Listes des figures, tableaux, sigles et abréviations",
+          "obligatoire": false,
+          "ordre": 5
+        },
+        {
+          "id": "STR-INTRO",
+          "regleId": "STR-INTRO",
+          "nom": "Introduction générale",
+          "obligatoire": true,
+          "ordre": 6
+        },
+        {
+          "id": "STR-DEVELOPPEMENT",
+          "regleId": "STR-DEVELOPPEMENT",
+          "nom": "Développement en parties et chapitres",
+          "obligatoire": true,
+          "ordre": 7
+        },
+        {
+          "id": "STR-CONCLUSION",
+          "regleId": "STR-CONCLUSION",
+          "nom": "Conclusion générale",
+          "obligatoire": true,
+          "ordre": 8
+        },
+        {
+          "id": "STR-BIBLIO",
+          "regleId": "STR-BIBLIO",
+          "nom": "Bibliographie",
+          "obligatoire": true,
+          "ordre": 9
+        },
+        {
+          "id": "STR-ANNEXES",
+          "regleId": "STR-ANNEXES",
+          "nom": "Annexes",
+          "obligatoire": false,
+          "ordre": 10
+        }
+      ],
+      "createdAt": "2026-11-03T09:00:00.000Z",
+      "updatedAt": "2026-11-03T09:00:00.000Z"
     },
     {
-      "id": "etab2",
-      "nom": "Université des Hauts-Plateaux de Yaoundé",
-      "adminId": "u28",
-      "pays": "CM",
-      "ville": "Yaoundé",
-      "devise": "XAF",
-      "createdAt": "2026-09-02T08:00:00.000Z"
-    }
-  ],
-  "filieres": [
-    {
-      "id": "fil1",
-      "etablissementId": "etab1",
-      "nom": "Informatique",
-      "createdAt": "2026-01-06T08:05:00.000Z",
-      "departementId": "dep1"
-    },
-    {
-      "id": "fil2",
-      "etablissementId": "etab1",
-      "nom": "Sciences de gestion",
-      "createdAt": "2026-01-06T08:06:00.000Z",
-      "departementId": "dep2"
+      "id": "profil-l3-gestion",
+      "encadrantId": "enc-principal",
+      "nom": "Licence Gestion",
+      "niveau": "licence",
+      "filiere": "Gestion des entreprises",
+      "regles": [
+        {
+          "regleId": "STR-PAGE-GARDE",
+          "option": null
+        },
+        {
+          "regleId": "STR-INTRO",
+          "option": null
+        },
+        {
+          "regleId": "STR-DEVELOPPEMENT",
+          "option": null
+        },
+        {
+          "regleId": "STR-CONCLUSION",
+          "option": null
+        },
+        {
+          "regleId": "STR-BIBLIO",
+          "option": null
+        },
+        {
+          "regleId": "PRE-FORMAT",
+          "option": null
+        },
+        {
+          "regleId": "PRE-POLICE",
+          "option": null
+        },
+        {
+          "regleId": "PRE-INTERLIGNE",
+          "option": null
+        },
+        {
+          "regleId": "PRE-PAGINATION",
+          "option": null
+        },
+        {
+          "regleId": "LAN-NOUS",
+          "option": null
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "option": null
+        },
+        {
+          "regleId": "CIT-NORME",
+          "option": "ISO 690"
+        }
+      ],
+      "livrables": [
+        {
+          "id": "STR-PAGE-GARDE",
+          "regleId": "STR-PAGE-GARDE",
+          "nom": "Page de garde",
+          "obligatoire": true,
+          "ordre": 0
+        },
+        {
+          "id": "STR-INTRO",
+          "regleId": "STR-INTRO",
+          "nom": "Introduction générale",
+          "obligatoire": true,
+          "ordre": 1
+        },
+        {
+          "id": "STR-DEVELOPPEMENT",
+          "regleId": "STR-DEVELOPPEMENT",
+          "nom": "Développement en parties et chapitres",
+          "obligatoire": true,
+          "ordre": 2
+        },
+        {
+          "id": "STR-CONCLUSION",
+          "regleId": "STR-CONCLUSION",
+          "nom": "Conclusion générale",
+          "obligatoire": true,
+          "ordre": 3
+        },
+        {
+          "id": "STR-BIBLIO",
+          "regleId": "STR-BIBLIO",
+          "nom": "Bibliographie",
+          "obligatoire": true,
+          "ordre": 4
+        }
+      ],
+      "createdAt": "2026-11-04T09:00:00.000Z",
+      "updatedAt": "2026-11-04T09:00:00.000Z"
     }
   ],
   "classes": [
     {
-      "id": "classe1",
-      "etablissementId": "etab1",
-      "filiereId": "fil1",
-      "nom": "Master Informatique - Promotion 2026",
-      "niveau": "master",
-      "code": "CLASSE-INFO26",
-      "encadrantIds": [
-        "u14",
-        "u2"
-      ],
-      "createdAt": "2026-01-06T08:10:00.000Z",
-      "promotionId": "promo1"
+      "id": "classe-m2-gl",
+      "nom": "Master 2 Génie logiciel",
+      "code": "CL-M2GEN7",
+      "profilId": "profil-m2-info",
+      "encadrantPrincipalId": "enc-principal",
+      "createdAt": "2026-11-05T09:00:00.000Z"
     },
     {
-      "id": "classe2",
-      "etablissementId": "etab1",
-      "filiereId": "fil2",
-      "nom": "Master Sciences de gestion - Promotion 2026",
-      "niveau": "master",
-      "code": "CLASSE-GEST26",
-      "encadrantIds": [
-        "u15",
-        "u3"
-      ],
-      "createdAt": "2026-01-06T08:11:00.000Z",
-      "promotionId": "promo1"
-    },
-    {
-      "id": "classe3",
-      "etablissementId": null,
-      "filiereId": null,
-      "nom": "Master Droit du numérique - Cohorte 2026",
-      "niveau": "master",
-      "code": "CLASSE-DROIT26",
-      "encadrantIds": [
-        "u4"
-      ],
-      "createdAt": "2026-01-16T09:00:00.000Z",
-      "promotionId": null
-    },
-    {
-      "id": "classe4",
-      "etablissementId": "etab1",
-      "promotionId": "promo1",
-      "filiereId": "fil1",
-      "nom": "Licence 3 Informatique - Promotion 2027",
-      "niveau": "licence",
-      "code": "CLASSE-INFOL3",
-      "encadrantIds": [
-        "u14"
-      ],
-      "createdAt": "2026-06-20T08:00:00.000Z"
+      "id": "classe-l3-gestion",
+      "nom": "Licence 3 Gestion",
+      "code": "CL-G3STN8",
+      "profilId": null,
+      "encadrantPrincipalId": "enc-principal",
+      "createdAt": "2026-11-05T09:00:00.000Z"
     }
   ],
   "groupes": [
     {
-      "id": "groupe1",
-      "classeId": "classe1",
-      "nom": "Groupe A",
-      "createdAt": "2026-01-06T08:15:00.000Z"
+      "id": "groupe-m2-1",
+      "classeId": "classe-m2-gl",
+      "nom": "Groupe 1",
+      "ordre": 0,
+      "createdAt": "2026-11-06T09:00:00.000Z"
     },
     {
-      "id": "groupe2",
-      "classeId": "classe2",
-      "nom": "Groupe A",
-      "createdAt": "2026-06-20T08:05:00.000Z"
-    },
-    {
-      "id": "groupe3",
-      "classeId": "classe4",
-      "nom": "Groupe A",
-      "createdAt": "2026-06-20T08:06:00.000Z"
-    },
-    {
-      "id": "groupe4",
-      "classeId": "classe4",
-      "nom": "Groupe B",
-      "createdAt": "2026-06-20T08:07:00.000Z"
+      "id": "groupe-m2-2",
+      "classeId": "classe-m2-gl",
+      "nom": "Groupe 2",
+      "ordre": 1,
+      "createdAt": "2026-11-06T09:00:00.000Z"
     }
   ],
-  "temoignages": [
+  "affectations": [
     {
-      "id": "temoignage1",
-      "ordre": 1,
-      "nom": "Amina Diallo",
-      "role": "Étudiante en Master 2 Informatique - Université Atlantique de Dakar",
-      "citation": "Le score de conformité m'a évité plusieurs allers-retours inutiles avec mon encadreur : je corrige la forme avant même de lui envoyer mon document, même tard le soir depuis mon téléphone."
-    },
-    {
-      "id": "temoignage2",
-      "ordre": 2,
-      "nom": "Jean-Baptiste Kouassi",
-      "role": "Encadreur - Université Atlantique de Dakar",
-      "citation": "Avec quinze mémoires par promotion, je passe enfin mon temps de relecture sur le fond scientifique. Les corrections répétitives de forme sont déjà faites quand le document m'arrive."
-    },
-    {
-      "id": "temoignage3",
-      "ordre": 3,
-      "nom": "Junior Mbarga",
-      "role": "Étudiant en Master 2 Droit du numérique - Yaoundé",
-      "citation": "Le tuteur IA explique pourquoi une correction est suggérée, pas seulement quoi corriger. J'ai l'impression de progresser, pas juste de suivre des instructions."
-    },
-    {
-      "id": "temoignage4",
-      "ordre": 4,
-      "nom": "Fatou Sarr",
-      "role": "Encadreuse - Université Atlantique de Dakar",
-      "citation": "Configurer mes exigences une fois (normes, grille d'évaluation) puis les voir appliquées automatiquement à chaque étudiant m'a fait gagner un temps considérable."
+      "id": "aff-fall-g1",
+      "encadrantId": "enc-fall",
+      "classeId": "classe-m2-gl",
+      "groupeId": "groupe-m2-1",
+      "createdAt": "2026-11-06T09:00:00.000Z"
     }
   ],
-  "revisions": [
+  "emails": [
     {
-      "id": "seg1",
-      "documentId": "doc7",
-      "paragraphe": 0,
-      "ordre": 0,
-      "texte": "L'intelligence artificielle générative ",
-      "type": "normal"
+      "id": "email-1",
+      "expediteurId": "enc-principal",
+      "destinataire": "awa.ba@etu.demo.memoai.app",
+      "objet": "Vos identifiants MemoAssistant AI",
+      "corps": "Bonjour Awa,\n\nVotre encadreur vous a inscrit dans la classe « Master 2 Génie logiciel » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-M2GEN7\n- votre identifiant personnel : ET-AWABA26X7\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
+      "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
-      "id": "seg2",
-      "documentId": "doc7",
-      "paragraphe": 0,
-      "ordre": 1,
-      "texte": "est en train de ",
-      "type": "supprime"
+      "id": "email-2",
+      "expediteurId": "enc-principal",
+      "destinataire": "moussa.diop@etu.demo.memoai.app",
+      "objet": "Vos identifiants MemoAssistant AI",
+      "corps": "Bonjour Moussa,\n\nVotre encadreur vous a inscrit dans la classe « Master 2 Génie logiciel » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-M2GEN7\n- votre identifiant personnel : ET-MDP4K8RT2Q\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
+      "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
-      "id": "seg3",
-      "documentId": "doc7",
-      "paragraphe": 0,
-      "ordre": 2,
-      "texte": "transforme ",
-      "type": "ajoute"
+      "id": "email-3",
+      "expediteurId": "enc-principal",
+      "destinataire": "fatou.ndiaye@etu.demo.memoai.app",
+      "objet": "Vos identifiants MemoAssistant AI",
+      "corps": "Bonjour Fatou,\n\nVotre encadreur vous a inscrit dans la classe « Master 2 Génie logiciel » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-M2GEN7\n- votre identifiant personnel : ET-FN7H3W9KZE\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
+      "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
-      "id": "seg4",
-      "documentId": "doc7",
-      "paragraphe": 0,
-      "ordre": 3,
-      "texte": "en profondeur les pratiques pédagogiques dans l'enseignement supérieur.",
-      "type": "normal"
+      "id": "email-4",
+      "expediteurId": "enc-principal",
+      "destinataire": "cheikh.kane@etu.demo.memoai.app",
+      "objet": "Vos identifiants MemoAssistant AI",
+      "corps": "Bonjour Cheikh,\n\nVotre encadreur vous a inscrit dans la classe « Master 2 Génie logiciel » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-M2GEN7\n- votre identifiant personnel : ET-CK5V2MPX8N\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
+      "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
-      "id": "seg5",
-      "documentId": "doc7",
-      "paragraphe": 1,
-      "ordre": 0,
-      "texte": "Cette étude ",
-      "type": "normal"
+      "id": "email-5",
+      "expediteurId": "enc-principal",
+      "destinataire": "binta.gueye@etu.demo.memoai.app",
+      "objet": "Vos identifiants MemoAssistant AI",
+      "corps": "Bonjour Binta,\n\nVotre encadreur vous a inscrit dans la classe « Master 2 Génie logiciel » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-M2GEN7\n- votre identifiant personnel : ET-BG9R4TQ6WA\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
+      "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
-      "id": "seg6",
-      "documentId": "doc7",
-      "paragraphe": 1,
-      "ordre": 1,
-      "texte": "va essayer de montrer ",
-      "type": "supprime"
+      "id": "email-6",
+      "expediteurId": "enc-principal",
+      "destinataire": "ousmane.sy@etu.demo.memoai.app",
+      "objet": "Vos identifiants MemoAssistant AI",
+      "corps": "Bonjour Ousmane,\n\nVotre encadreur vous a inscrit dans la classe « Master 2 Génie logiciel » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-M2GEN7\n- votre identifiant personnel : ET-OS3Z7KJ2HD\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
+      "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
-      "id": "seg7",
-      "documentId": "doc7",
-      "paragraphe": 1,
-      "ordre": 2,
-      "texte": "analyse ",
-      "type": "ajoute"
+      "id": "email-7",
+      "expediteurId": "enc-principal",
+      "destinataire": "aminata.faye@etu.demo.memoai.app",
+      "objet": "Vos identifiants MemoAssistant AI",
+      "corps": "Bonjour Aminata,\n\nVotre encadreur vous a inscrit dans la classe « Licence 3 Gestion » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-G3STN8\n- votre identifiant personnel : ET-AF8E2NV5RC\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
+      "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
-      "id": "seg8",
-      "documentId": "doc7",
-      "paragraphe": 1,
-      "ordre": 3,
-      "texte": "les usages observés auprès de deux cohortes d'étudiants, sur une période de six mois.",
-      "type": "normal"
-    },
-    {
-      "id": "seg9",
-      "documentId": "doc7",
-      "paragraphe": 2,
-      "ordre": 0,
-      "texte": "Les résultats ",
-      "type": "normal"
-    },
-    {
-      "id": "seg10",
-      "documentId": "doc7",
-      "paragraphe": 2,
-      "ordre": 1,
-      "texte": "sont plutôt ",
-      "type": "supprime"
-    },
-    {
-      "id": "seg11",
-      "documentId": "doc7",
-      "paragraphe": 2,
-      "ordre": 2,
-      "texte": "apparaissent ",
-      "type": "ajoute"
-    },
-    {
-      "id": "seg12",
-      "documentId": "doc7",
-      "paragraphe": 2,
-      "ordre": 3,
-      "texte": "nuancés : si l'IA accélère certaines tâches, elle interroge la construction de l'esprit critique.",
-      "type": "normal"
-    },
-    {
-      "id": "seg13",
-      "documentId": "doc6",
-      "paragraphe": 0,
-      "ordre": 0,
-      "texte": "Ce mémoire ",
-      "type": "normal"
-    },
-    {
-      "id": "seg14",
-      "documentId": "doc6",
-      "paragraphe": 0,
-      "ordre": 1,
-      "texte": "parle de ",
-      "type": "supprime"
-    },
-    {
-      "id": "seg15",
-      "documentId": "doc6",
-      "paragraphe": 0,
-      "ordre": 2,
-      "texte": "porte sur ",
-      "type": "ajoute"
-    },
-    {
-      "id": "seg16",
-      "documentId": "doc6",
-      "paragraphe": 0,
-      "ordre": 3,
-      "texte": "la responsabilité juridique des agents IA autonomes.",
-      "type": "normal"
-    },
-    {
-      "id": "seg17",
-      "documentId": "doc6",
-      "paragraphe": 1,
-      "ordre": 0,
-      "texte": "Nous ",
-      "type": "normal"
-    },
-    {
-      "id": "seg18",
-      "documentId": "doc6",
-      "paragraphe": 1,
-      "ordre": 1,
-      "texte": "avons fait ",
-      "type": "supprime"
-    },
-    {
-      "id": "seg19",
-      "documentId": "doc6",
-      "paragraphe": 1,
-      "ordre": 2,
-      "texte": "avons mené ",
-      "type": "ajoute"
-    },
-    {
-      "id": "seg20",
-      "documentId": "doc6",
-      "paragraphe": 1,
-      "ordre": 3,
-      "texte": "une analyse comparative de la jurisprudence camerounaise et des actes uniformes OHADA.",
-      "type": "normal"
+      "id": "email-8",
+      "expediteurId": "enc-principal",
+      "destinataire": "pape.sarr@etu.demo.memoai.app",
+      "objet": "Vos identifiants MemoAssistant AI",
+      "corps": "Bonjour Pape,\n\nVotre encadreur vous a inscrit dans la classe « Licence 3 Gestion » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-G3STN8\n- votre identifiant personnel : ET-PS6Q9TB3XM\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
+      "createdAt": "2026-11-05T10:00:00.000Z"
     }
   ],
-  "messages": [],
-  "faq": [
+  "depots": [
     {
-      "id": "faq1",
-      "ordre": 1,
-      "question": "Comment fonctionne le score de conformité ?",
-      "reponse": "Le score de conformité (0 à 100) mesure l'écart entre votre document et le profil méthodologique de votre encadreur. Il combine la forme (orthographe, grammaire, mise en page), la structure (canevas de votre encadreur), le fond (argumentation, méthodologie) et la cohérence entre les parties. L'envoi officiel à l'encadreur se débloque une fois le seuil requis atteint."
+      "id": "depot-awa-1",
+      "etudiantId": "etu-awa-ba",
+      "classeId": "classe-m2-gl",
+      "profilId": "profil-m2-info",
+      "numero": 1,
+      "type": "complet",
+      "livrableId": null,
+      "nomFichier": "memoire-awa-ba-v1.docx",
+      "tailleOctets": 52434,
+      "format": "docx",
+      "miseEnForme": {
+        "format": "docx",
+        "pages": 68,
+        "largeurPageMm": 210,
+        "hauteurPageMm": 297,
+        "margesCm": {
+          "haut": 2.5,
+          "bas": 2.5,
+          "gauche": 2.5,
+          "droite": 2.5,
+          "reliure": 0
+        },
+        "police": {
+          "nom": "Times New Roman",
+          "tailleDominantePt": 12
+        },
+        "interligneDominant": 1.15,
+        "partJustifiee": 0.92,
+        "partRetraitPremiereLigne": 0.85,
+        "espacementApresDominantPt": 6,
+        "numerotationPages": true,
+        "partTitresStyles": 0.9
+      },
+      "statutAnalyse": "terminee",
+      "analyseId": "analyse-depot-awa-1",
+      "createdAt": "2026-11-20T14:00:00.000Z"
     },
     {
-      "id": "faq2",
-      "ordre": 2,
-      "question": "L'IA modifie-t-elle mon document sans mon accord ?",
-      "reponse": "Non. L'IA ne fait que proposer des suggestions : rien n'est modifié tant que vous n'appliquez pas une correction vous-même. La mise en page d'origine est intégralement conservée, l'IA n'agit que sur le texte."
+      "id": "depot-awa-2",
+      "etudiantId": "etu-awa-ba",
+      "classeId": "classe-m2-gl",
+      "profilId": "profil-m2-info",
+      "numero": 2,
+      "type": "complet",
+      "livrableId": null,
+      "nomFichier": "memoire-awa-ba-v2.docx",
+      "tailleOctets": 52494,
+      "format": "docx",
+      "miseEnForme": {
+        "format": "docx",
+        "pages": 68,
+        "largeurPageMm": 210,
+        "hauteurPageMm": 297,
+        "margesCm": {
+          "haut": 2.5,
+          "bas": 2.5,
+          "gauche": 2.5,
+          "droite": 2.5,
+          "reliure": 0
+        },
+        "police": {
+          "nom": "Times New Roman",
+          "tailleDominantePt": 12
+        },
+        "interligneDominant": 1.15,
+        "partJustifiee": 0.92,
+        "partRetraitPremiereLigne": 0.85,
+        "espacementApresDominantPt": 6,
+        "numerotationPages": true,
+        "partTitresStyles": 0.9
+      },
+      "statutAnalyse": "terminee",
+      "analyseId": "analyse-depot-awa-2",
+      "createdAt": "2026-11-27T14:00:00.000Z"
     },
     {
-      "id": "faq3",
-      "ordre": 3,
-      "question": "Comment me rattacher à un encadreur ?",
-      "reponse": "Saisissez le code d'invitation transmis par votre encadreur, ou recherchez-le par nom / établissement s'il est déjà référencé sur la plateforme. Le rattachement se confirme en un clic."
-    },
-    {
-      "id": "faq4",
-      "ordre": 4,
-      "question": "Dans quels formats puis-je exporter mon mémoire ?",
-      "reponse": "À tout moment, vous pouvez exporter votre document au format PDF ou Word (.docx), avec la mise en forme d'origine préservée, pour un usage hors plateforme ou une sauvegarde personnelle."
-    },
-    {
-      "id": "faq5",
-      "ordre": 5,
-      "question": "Comment l'IA apprend-elle des corrections de mon encadreur ?",
-      "reponse": "Lorsqu'un encadreur corrige directement le texte, le système capture l'écart entre la version validée par l'IA et la version corrigée. Chaque correction devient une règle prioritaire appliquée aux analyses suivantes : plus l'encadreur utilise l'outil, plus l'IA se rapproche de ses attentes réelles."
+      "id": "depot-moussa-1",
+      "etudiantId": "etu-moussa-diop",
+      "classeId": "classe-m2-gl",
+      "profilId": "profil-m2-info",
+      "numero": 1,
+      "type": "partiel",
+      "livrableId": "STR-INTRO",
+      "nomFichier": "introduction-moussa-diop.docx",
+      "tailleOctets": 48684,
+      "format": "docx",
+      "miseEnForme": {
+        "format": "docx",
+        "pages": 2,
+        "largeurPageMm": 210,
+        "hauteurPageMm": 297,
+        "margesCm": {
+          "haut": 2.5,
+          "bas": 2.5,
+          "gauche": 2.5,
+          "droite": 2.5,
+          "reliure": 0
+        },
+        "police": {
+          "nom": "Times New Roman",
+          "tailleDominantePt": 12
+        },
+        "interligneDominant": 1.15,
+        "partJustifiee": 0.92,
+        "partRetraitPremiereLigne": 0.85,
+        "espacementApresDominantPt": 6,
+        "numerotationPages": true,
+        "partTitresStyles": 0.9
+      },
+      "statutAnalyse": "terminee",
+      "analyseId": "analyse-depot-moussa-1",
+      "createdAt": "2026-11-25T14:00:00.000Z"
     }
   ],
-  "passwordResets": [],
+  "contenus-depots": [
+    {
+      "id": "depot-awa-1",
+      "texte": "Université de Dakar\nMémoire de Master en Informatique\nPlateforme de suivi des mémoires\nPrésenté par Awa Ba, sous la direction de M. Diop\nAnnée académique 2025-2026\n## Dédicace\nÀ ma famille.\n## Résumé\nCe travail propose une plateforme de suivi des travaux académiques.\nMots-clés : suivi, mémoire, analyse, intelligence artificielle\n## Abstract\nThis work proposes a platform for academic follow-up.\n## Sommaire\nIntroduction générale\t1\nChapitre 1 : État de l'art\t3\nConclusion générale\t30\n## Liste des sigles et abréviations\nIA : Intelligence artificielle\n## Introduction générale\nLe suivi des mémoires reste difficile. Notre problématique est la suivante : comment assister l'encadreur ? Nous formulons l'hypothèse qu'un outil automatisé aide. L'objectif est de concevoir cet outil.\n## Chapitre 1 : État de l'art\nSelon Dupont (2019), les outils existants sont limités. Les systèmes d'IA progressent.\nFigure 1 : Architecture générale\nSource : auteur\n## Conclusion\nCe chapitre a présenté l'existant.\n## Chapitre 2 : Conception\nJe propose une architecture en couches pour le LMS de l'université. Nous la décrivons ici en détail avec ses composants principaux et leurs interactions.\nFigure 3 : Modèle de données\n## Conclusion générale\nNous avons conçu une plateforme qui répond à la problématique posée.\n## Bibliographie\nDupont, J. (2019). Les outils de suivi académique. Éditions Savoirs.\nMartin, P. Titre sans date de publication. Éditeur inconnu.\n## Annexes\nAnnexe 1 : questionnaire"
+    },
+    {
+      "id": "depot-awa-2",
+      "texte": "Université de Dakar\nMémoire de Master en Informatique\nPlateforme de suivi des mémoires\nPrésenté par Awa Ba, sous la direction de M. Diop\nAnnée académique 2025-2026\n## Dédicace\nÀ ma famille.\n## Résumé\nCe travail propose une plateforme de suivi des travaux académiques.\nMots-clés : suivi, mémoire, analyse, intelligence artificielle\n## Abstract\nThis work proposes a platform for academic follow-up.\n## Sommaire\nIntroduction générale\t1\nChapitre 1 : État de l'art\t3\nConclusion générale\t30\n## Liste des sigles et abréviations\nIA : Intelligence artificielle\n## Introduction générale\nLe suivi des mémoires reste difficile. Notre problématique est la suivante : comment assister l'encadreur ? Nous formulons l'hypothèse qu'un outil automatisé aide. L'objectif est de concevoir cet outil.\n## Chapitre 1 : État de l'art\nSelon Dupont (2019), les outils existants sont limités. Les systèmes d'IA progressent.\nFigure 1 : Architecture générale\nSource : auteur\n## Conclusion\nCe chapitre a présenté l'existant.\n## Chapitre 2 : Conception\nNous proposons une architecture en couches pour le LMS de l'université. Nous la décrivons ici en détail avec ses composants principaux et leurs interactions.\nFigure 2 : Modèle de données\nSource : auteur\n## Conclusion générale\nNous avons conçu une plateforme qui répond à la problématique posée.\n## Bibliographie\nDupont, J. (2019). Les outils de suivi académique. Éditions Savoirs.\nMartin, P. Titre sans date de publication. Éditeur inconnu.\n## Annexes\nAnnexe 1 : questionnaire"
+    },
+    {
+      "id": "depot-moussa-1",
+      "texte": "## Introduction générale\nLe suivi des mémoires reste difficile. Notre problématique est la suivante : comment assister l'encadreur ? Nous formulons l'hypothèse qu'un outil automatisé aide. L'objectif est de concevoir cet outil.\n"
+    }
+  ],
   "analyses": [
     {
-      "id": "an1",
-      "documentId": "doc3",
-      "type": "forme",
-      "score": 82,
-      "dateAnalyse": "2026-07-06T10:00:00.000Z",
-      "points": [
+      "id": "analyse-depot-awa-1",
+      "depotId": "depot-awa-1",
+      "etudiantId": "etu-awa-ba",
+      "sections": [
         {
-          "id": "p1",
-          "libelle": "Pagination conforme",
-          "detail": "Numérotation continue et correcte détectée sur les 68 pages.",
-          "niveau": "succes"
+          "livrableId": "STR-PAGE-GARDE",
+          "trouvee": true,
+          "debut": 0,
+          "fin": 164,
+          "titre": null
         },
         {
-          "id": "p2",
-          "libelle": "Titres de niveau 3 incohérents",
-          "detail": "3 titres de section utilisent une casse différente du reste du document.",
-          "niveau": "attention"
+          "livrableId": "STR-DEDICACES",
+          "trouvee": true,
+          "debut": 164,
+          "fin": 190,
+          "titre": "Dédicace"
         },
         {
-          "id": "p3",
-          "libelle": "Bibliographie incomplète",
-          "detail": "2 références citées dans le texte n'apparaissent pas dans la bibliographie finale.",
-          "niveau": "erreur"
-        }
-      ]
-    },
-    {
-      "id": "an2",
-      "documentId": "doc3",
-      "type": "fond",
-      "score": 60,
-      "dateAnalyse": "2026-07-06T10:05:00.000Z",
-      "points": [
-        {
-          "id": "p4",
-          "libelle": "Problématique claire",
-          "detail": "La problématique est explicitement formulée en introduction.",
-          "niveau": "succes"
+          "livrableId": "STR-RESUME",
+          "trouvee": true,
+          "debut": 190,
+          "fin": 397,
+          "titre": "Résumé"
         },
         {
-          "id": "p5",
-          "libelle": "Revue de littérature à approfondir",
-          "detail": "Seules 12 sources académiques citées, la moyenne attendue est de 25 à 30.",
-          "niveau": "attention"
-        }
-      ]
-    },
-    {
-      "id": "an4",
-      "documentId": "doc4",
-      "type": "forme",
-      "score": 85,
-      "dateAnalyse": "2026-07-03T10:00:00.000Z",
-      "points": [
-        {
-          "id": "p7",
-          "libelle": "Mise en page conforme",
-          "detail": "Respect des normes de marges et d'interligne définies par l'encadrant.",
-          "niveau": "succes"
+          "livrableId": "STR-MOTS-CLES",
+          "trouvee": true,
+          "debut": 268,
+          "fin": 330,
+          "titre": "Mots-clés : suivi, mémoire, analyse, intelligence artificielle"
         },
         {
-          "id": "p8",
-          "libelle": "Table des matières à régénérer",
-          "detail": "La table des matières ne reflète pas les derniers titres modifiés.",
-          "niveau": "attention"
-        }
-      ]
-    },
-    {
-      "id": "an5",
-      "documentId": "doc4",
-      "type": "fond",
-      "score": 68,
-      "dateAnalyse": "2026-07-03T10:05:00.000Z",
-      "points": [
-        {
-          "id": "p9",
-          "libelle": "Argumentation cohérente",
-          "detail": "Les hypothèses de recherche sont bien reliées aux résultats de l'étude de terrain.",
-          "niveau": "succes"
+          "livrableId": "STR-SOMMAIRE",
+          "trouvee": true,
+          "debut": 397,
+          "fin": 485,
+          "titre": "Sommaire"
         },
         {
-          "id": "p10",
-          "libelle": "Discussion des limites insuffisante",
-          "detail": "La partie discussion ne mentionne pas les biais possibles de l'échantillon.",
-          "niveau": "attention"
-        }
-      ]
-    },
-    {
-      "id": "an7",
-      "documentId": "doc5",
-      "type": "forme",
-      "score": 90,
-      "dateAnalyse": "2026-06-29T10:00:00.000Z",
-      "points": [
-        {
-          "id": "p12",
-          "libelle": "Document exemplaire",
-          "detail": "Aucune anomalie de mise en forme détectée.",
-          "niveau": "succes"
-        }
-      ]
-    },
-    {
-      "id": "an8",
-      "documentId": "doc5",
-      "type": "fond",
-      "score": 82,
-      "dateAnalyse": "2026-06-29T10:05:00.000Z",
-      "points": [
-        {
-          "id": "p13",
-          "libelle": "Analyse juridique rigoureuse",
-          "detail": "Le raisonnement juridique est structuré et bien sourcé.",
-          "niveau": "succes"
-        }
-      ]
-    },
-    {
-      "id": "an10",
-      "documentId": "doc7",
-      "type": "forme",
-      "score": 96,
-      "dateAnalyse": "2026-06-25T10:00:00.000Z",
-      "points": [
-        {
-          "id": "p15",
-          "libelle": "Conformité totale",
-          "detail": "Toutes les normes de l'encadrant sont respectées.",
-          "niveau": "succes"
-        }
-      ]
-    },
-    {
-      "id": "an11",
-      "documentId": "doc7",
-      "type": "fond",
-      "score": 94,
-      "dateAnalyse": "2026-06-25T10:05:00.000Z",
-      "points": [
-        {
-          "id": "p16",
-          "libelle": "Contribution originale reconnue",
-          "detail": "Le modèle de recommandation proposé est validé expérimentalement.",
-          "niveau": "succes"
-        }
-      ]
-    },
-    {
-      "id": "an12",
-      "documentId": "doc7",
-      "type": "coherence",
-      "score": 94,
-      "dateAnalyse": "2026-06-25T10:10:00.000Z",
-      "points": [
-        {
-          "id": "p17",
-          "libelle": "Cohérence introduction / résultats",
-          "detail": "La problématique annoncée en introduction est bien reprise et discutée dans les résultats et la conclusion.",
-          "niveau": "succes"
-        }
-      ]
-    },
-    {
-      "id": "an13",
-      "documentId": "doc8",
-      "type": "forme",
-      "score": 50,
-      "dateAnalyse": "2026-05-22T10:00:00.000Z",
-      "points": [
-        {
-          "id": "p18",
-          "libelle": "Pagination incorrecte",
-          "detail": "Numérotation absente sur les 10 premières pages.",
-          "niveau": "erreur"
+          "livrableId": "STR-LISTES",
+          "trouvee": true,
+          "debut": 485,
+          "fin": 552,
+          "titre": "Liste des sigles et abréviations"
         },
         {
-          "id": "p19",
-          "libelle": "Bibliographie non normée",
-          "detail": "Format de citation incohérent d'une référence à l'autre.",
-          "niveau": "erreur"
-        }
-      ]
-    },
-    {
-      "id": "an14",
-      "documentId": "doc8",
-      "type": "fond",
-      "score": 40,
-      "dateAnalyse": "2026-05-22T10:05:00.000Z",
-      "points": [
-        {
-          "id": "p20",
-          "libelle": "Problématique peu claire",
-          "detail": "La problématique n'est formulée qu'en conclusion, ce qui nuit à la cohérence globale.",
-          "niveau": "erreur"
-        }
-      ]
-    },
-    {
-      "documentId": "doc2",
-      "type": "forme",
-      "score": 74,
-      "points": [
-        {
-          "id": "doc2-1787352255607-forme-0",
-          "libelle": "Pagination conforme",
-          "detail": "Numérotation continue et correcte détectée sur l'ensemble du document.",
-          "niveau": "succes"
+          "livrableId": "STR-INTRO",
+          "trouvee": true,
+          "debut": 552,
+          "fin": 780,
+          "titre": "Introduction générale"
         },
         {
-          "id": "doc2-1787352255607-forme-1",
-          "libelle": "Espacements irréguliers",
-          "detail": "Certains paragraphes présentent un interligne différent du reste du document.",
-          "niveau": "attention"
+          "livrableId": "STR-DEVELOPPEMENT",
+          "trouvee": true,
+          "debut": 780,
+          "fin": 1205,
+          "titre": "Chapitre 1 : État de l'art"
         },
         {
-          "id": "doc2-1787352255607-forme-2",
-          "libelle": "Sommaire absent",
-          "detail": "Aucune table des matières n'a été détectée en début de document.",
-          "niveau": "erreur"
+          "livrableId": "STR-CONCLUSION",
+          "trouvee": true,
+          "debut": 1205,
+          "fin": 1297,
+          "titre": "Conclusion générale"
+        },
+        {
+          "livrableId": "STR-BIBLIO",
+          "trouvee": true,
+          "debut": 1297,
+          "fin": 1443,
+          "titre": "Bibliographie"
+        },
+        {
+          "livrableId": "STR-ANNEXES",
+          "trouvee": true,
+          "debut": 1443,
+          "fin": 1478,
+          "titre": "Annexes"
         }
       ],
-      "dateAnalyse": "2026-08-21T22:44:15.607Z",
-      "id": "U0a51SR"
-    },
-    {
-      "documentId": "doc2",
-      "type": "fond",
-      "score": 68,
-      "points": [
+      "resultats": [
         {
-          "id": "doc2-1787352255607-fond-0",
-          "libelle": "Transitions à renforcer",
-          "detail": "Le lien logique entre certaines sous-parties gagnerait à être explicité.",
-          "niveau": "attention"
+          "regleId": "STR-PAGE-GARDE",
+          "livrableId": "STR-PAGE-GARDE",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
         },
         {
-          "id": "doc2-1787352255607-fond-1",
-          "libelle": "Sources à diversifier",
-          "detail": "Une part importante des références provient d'un nombre restreint d'auteurs.",
-          "niveau": "attention"
+          "regleId": "STR-DEDICACES",
+          "livrableId": "STR-DEDICACES",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
         },
         {
-          "id": "doc2-1787352255607-fond-2",
-          "libelle": "Analyse critique insuffisante",
-          "detail": "Certains résultats sont présentés sans mise en perspective ni discussion.",
-          "niveau": "erreur"
+          "regleId": "STR-RESUME",
+          "livrableId": "STR-RESUME",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-MOTS-CLES",
+          "livrableId": "STR-MOTS-CLES",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-SOMMAIRE",
+          "livrableId": "STR-SOMMAIRE",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-LISTES",
+          "livrableId": "STR-LISTES",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-INTRO",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-DEVELOPPEMENT",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-CONCLUSION",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-BIBLIO",
+          "livrableId": "STR-BIBLIO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-ANNEXES",
+          "livrableId": "STR-ANNEXES",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-FORMAT",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-POLICE",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-INTERLIGNE",
+          "livrableId": "__document__",
+          "statut": "non_respectee",
+          "erreur": "Interligne dominant de 1,15 au lieu de 1,5.",
+          "extrait": null,
+          "emplacement": "Corps du texte",
+          "explication": "Un interligne de 1,5 facilite la lecture et les annotations.",
+          "recommandation": "Paragraphe > Interligne : 1,5 ligne (sur le style « Normal »).",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-ALIGNEMENT",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-MARGES",
+          "livrableId": "__document__",
+          "statut": "non_respectee",
+          "erreur": "Marge gauche + reliure de 2,5 cm au lieu de 3,5 cm (2,5 cm + 1 cm de reliure).",
+          "extrait": null,
+          "emplacement": "Marge gauche",
+          "explication": "La marge gauche doit laisser 1 cm supplémentaire pour la reliure.",
+          "recommandation": "Mise en page > Marges personnalisées : gauche 2,5 cm et reliure 1 cm.",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-ESPACEMENT",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-RETRAIT",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-PAGINATION",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-TITRES",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-FIGURES",
+          "livrableId": "__document__",
+          "statut": "non_respectee",
+          "erreur": "Numérotation interrompue : figure 3 au lieu de 2.",
+          "extrait": "Figure 3 : Modèle de données",
+          "emplacement": null,
+          "explication": "Les figures et tableaux doivent être numérotés en continu, sans saut ni doublon.",
+          "recommandation": "Utilisez Références > Insérer une légende pour une numérotation automatique.",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-VOLUME",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-EQUILIBRE",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-NOUS",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-NOUS",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_respectee",
+          "erreur": "Emploi de « Je » (première personne du singulier).",
+          "extrait": "Je propose une architecture en couches",
+          "emplacement": null,
+          "explication": "Le travail académique s'écrit avec le « nous » de modestie ou des tournures impersonnelles.",
+          "recommandation": "Remplacez « je » par « nous » (et « mon, ma, mes » par « notre, nos »).",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-NOUS",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-NOUS",
+          "livrableId": "STR-RESUME",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-SIGLES",
+          "livrableId": "__document__",
+          "statut": "non_respectee",
+          "erreur": "Sigle « LMS » non défini.",
+          "extrait": "une architecture en couches pour le LMS de l'université. Nous la décrivons ici",
+          "emplacement": null,
+          "explication": "Un sigle doit être développé à sa première occurrence ou figurer dans la liste des sigles.",
+          "recommandation": "Développez le sigle à sa première occurrence, par exemple « nom complet (LMS) ».",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TYPO",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TYPO",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TYPO",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TYPO",
+          "livrableId": "STR-DEDICACES",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-DIRECTES",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-DIRECTES",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-DIRECTES",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-CORRESPONDANCE",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-NORME",
+          "livrableId": "STR-BIBLIO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-INFOS-BIBLIO",
+          "livrableId": "STR-BIBLIO",
+          "statut": "non_respectee",
+          "erreur": "Référence sans année de publication.",
+          "extrait": "Martin, P. Titre sans date de publication. Éditeur inconnu.",
+          "emplacement": null,
+          "explication": "Chaque référence doit comporter au minimum un auteur, un titre et une année.",
+          "recommandation": "Complétez la référence avec son année de publication (ou « s. d. » si elle est inconnue).",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-SOURCES-FIGURES",
+          "livrableId": "__document__",
+          "statut": "non_respectee",
+          "erreur": "Figure 3 sans mention de source.",
+          "extrait": "Figure 3 : Modèle de données",
+          "emplacement": null,
+          "explication": "Chaque tableau, figure ou image doit indiquer sa source, y compris « Source : auteur ».",
+          "recommandation": "Ajoutez sous l'élément une ligne « Source : ... ».",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-CITATIONS-LONGUES",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-CITATIONS-LONGUES",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-CITATIONS-LONGUES",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-PROBLEMATIQUE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Problématique détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-QUESTIONS",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Question de recherche détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-HYPOTHESES",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Hypothèse détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-OBJECTIFS",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Objectif détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-PLAN",
+          "livrableId": "__document__",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-COHERENCE",
+          "livrableId": "__document__",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-IMPERSONNEL",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-IMPERSONNEL",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-IMPERSONNEL",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TON",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TON",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TON",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TON",
+          "livrableId": "STR-RESUME",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "livrableId": "STR-RESUME",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "livrableId": "STR-DEDICACES",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-GRAMMAIRE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-GRAMMAIRE",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-GRAMMAIRE",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-GRAMMAIRE",
+          "livrableId": "STR-RESUME",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-GRAMMAIRE",
+          "livrableId": "STR-DEDICACES",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-SYNTAXE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-SYNTAXE",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-SYNTAXE",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-SYNTAXE",
+          "livrableId": "STR-RESUME",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TEMPS",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TEMPS",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TEMPS",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TEMPS",
+          "livrableId": "STR-RESUME",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-REFERENCEMENT",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-REFERENCEMENT",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-REFERENCEMENT",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-PARAPHRASES",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-PARAPHRASES",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-PARAPHRASES",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
         }
       ],
-      "dateAnalyse": "2026-08-21T22:44:15.607Z",
-      "id": "6MCpYwU"
+      "source": "locale",
+      "modele": null,
+      "createdAt": "2026-11-20T14:00:00.000Z"
     },
     {
-      "documentId": "doc2",
-      "type": "coherence",
-      "score": 74,
-      "points": [
+      "id": "analyse-depot-awa-2",
+      "depotId": "depot-awa-2",
+      "etudiantId": "etu-awa-ba",
+      "sections": [
         {
-          "id": "doc2-1787352255607-coherence-0",
-          "libelle": "Contradiction entre l'introduction et la conclusion",
-          "detail": "L'annonce de plan ne correspond pas exactement au déroulé final.",
-          "niveau": "erreur"
+          "livrableId": "STR-PAGE-GARDE",
+          "trouvee": true,
+          "debut": 0,
+          "fin": 164,
+          "titre": null
         },
         {
-          "id": "doc2-1787352255607-coherence-1",
-          "libelle": "Redondances entre parties",
-          "detail": "Certains points sont développés à l'identique dans deux sections distinctes.",
-          "niveau": "attention"
+          "livrableId": "STR-DEDICACES",
+          "trouvee": true,
+          "debut": 164,
+          "fin": 190,
+          "titre": "Dédicace"
+        },
+        {
+          "livrableId": "STR-RESUME",
+          "trouvee": true,
+          "debut": 190,
+          "fin": 397,
+          "titre": "Résumé"
+        },
+        {
+          "livrableId": "STR-MOTS-CLES",
+          "trouvee": true,
+          "debut": 268,
+          "fin": 330,
+          "titre": "Mots-clés : suivi, mémoire, analyse, intelligence artificielle"
+        },
+        {
+          "livrableId": "STR-SOMMAIRE",
+          "trouvee": true,
+          "debut": 397,
+          "fin": 485,
+          "titre": "Sommaire"
+        },
+        {
+          "livrableId": "STR-LISTES",
+          "trouvee": true,
+          "debut": 485,
+          "fin": 552,
+          "titre": "Liste des sigles et abréviations"
+        },
+        {
+          "livrableId": "STR-INTRO",
+          "trouvee": true,
+          "debut": 552,
+          "fin": 780,
+          "titre": "Introduction générale"
+        },
+        {
+          "livrableId": "STR-DEVELOPPEMENT",
+          "trouvee": true,
+          "debut": 780,
+          "fin": 1225,
+          "titre": "Chapitre 1 : État de l'art"
+        },
+        {
+          "livrableId": "STR-CONCLUSION",
+          "trouvee": true,
+          "debut": 1225,
+          "fin": 1317,
+          "titre": "Conclusion générale"
+        },
+        {
+          "livrableId": "STR-BIBLIO",
+          "trouvee": true,
+          "debut": 1317,
+          "fin": 1463,
+          "titre": "Bibliographie"
+        },
+        {
+          "livrableId": "STR-ANNEXES",
+          "trouvee": true,
+          "debut": 1463,
+          "fin": 1498,
+          "titre": "Annexes"
         }
       ],
-      "dateAnalyse": "2026-08-21T22:44:15.607Z",
-      "id": "GklvlB-"
+      "resultats": [
+        {
+          "regleId": "STR-PAGE-GARDE",
+          "livrableId": "STR-PAGE-GARDE",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-DEDICACES",
+          "livrableId": "STR-DEDICACES",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-RESUME",
+          "livrableId": "STR-RESUME",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-MOTS-CLES",
+          "livrableId": "STR-MOTS-CLES",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-SOMMAIRE",
+          "livrableId": "STR-SOMMAIRE",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-LISTES",
+          "livrableId": "STR-LISTES",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-INTRO",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-DEVELOPPEMENT",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-CONCLUSION",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-BIBLIO",
+          "livrableId": "STR-BIBLIO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "STR-ANNEXES",
+          "livrableId": "STR-ANNEXES",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-FORMAT",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-POLICE",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-INTERLIGNE",
+          "livrableId": "__document__",
+          "statut": "non_respectee",
+          "erreur": "Interligne dominant de 1,15 au lieu de 1,5.",
+          "extrait": null,
+          "emplacement": "Corps du texte",
+          "explication": "Un interligne de 1,5 facilite la lecture et les annotations.",
+          "recommandation": "Paragraphe > Interligne : 1,5 ligne (sur le style « Normal »).",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-ALIGNEMENT",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-MARGES",
+          "livrableId": "__document__",
+          "statut": "non_respectee",
+          "erreur": "Marge gauche + reliure de 2,5 cm au lieu de 3,5 cm (2,5 cm + 1 cm de reliure).",
+          "extrait": null,
+          "emplacement": "Marge gauche",
+          "explication": "La marge gauche doit laisser 1 cm supplémentaire pour la reliure.",
+          "recommandation": "Mise en page > Marges personnalisées : gauche 2,5 cm et reliure 1 cm.",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-ESPACEMENT",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-RETRAIT",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-PAGINATION",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-TITRES",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-FIGURES",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-VOLUME",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-EQUILIBRE",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-NOUS",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-NOUS",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-NOUS",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-NOUS",
+          "livrableId": "STR-RESUME",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-SIGLES",
+          "livrableId": "__document__",
+          "statut": "non_respectee",
+          "erreur": "Sigle « LMS » non défini.",
+          "extrait": "une architecture en couches pour le LMS de l'université. Nous la décrivons ici",
+          "emplacement": null,
+          "explication": "Un sigle doit être développé à sa première occurrence ou figurer dans la liste des sigles.",
+          "recommandation": "Développez le sigle à sa première occurrence, par exemple « nom complet (LMS) ».",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TYPO",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TYPO",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TYPO",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TYPO",
+          "livrableId": "STR-DEDICACES",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-DIRECTES",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-DIRECTES",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-DIRECTES",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-CORRESPONDANCE",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-NORME",
+          "livrableId": "STR-BIBLIO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-INFOS-BIBLIO",
+          "livrableId": "STR-BIBLIO",
+          "statut": "non_respectee",
+          "erreur": "Référence sans année de publication.",
+          "extrait": "Martin, P. Titre sans date de publication. Éditeur inconnu.",
+          "emplacement": null,
+          "explication": "Chaque référence doit comporter au minimum un auteur, un titre et une année.",
+          "recommandation": "Complétez la référence avec son année de publication (ou « s. d. » si elle est inconnue).",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-SOURCES-FIGURES",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-CITATIONS-LONGUES",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-CITATIONS-LONGUES",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-CITATIONS-LONGUES",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-PROBLEMATIQUE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Problématique détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-QUESTIONS",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Question de recherche détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-HYPOTHESES",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Hypothèse détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-OBJECTIFS",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Objectif détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-PLAN",
+          "livrableId": "__document__",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-COHERENCE",
+          "livrableId": "__document__",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-IMPERSONNEL",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-IMPERSONNEL",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-IMPERSONNEL",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TON",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TON",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TON",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TON",
+          "livrableId": "STR-RESUME",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "livrableId": "STR-RESUME",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "livrableId": "STR-DEDICACES",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-GRAMMAIRE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-GRAMMAIRE",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-GRAMMAIRE",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-GRAMMAIRE",
+          "livrableId": "STR-RESUME",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-GRAMMAIRE",
+          "livrableId": "STR-DEDICACES",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-SYNTAXE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-SYNTAXE",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-SYNTAXE",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-SYNTAXE",
+          "livrableId": "STR-RESUME",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TEMPS",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TEMPS",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TEMPS",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TEMPS",
+          "livrableId": "STR-RESUME",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-REFERENCEMENT",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-REFERENCEMENT",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-REFERENCEMENT",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-PARAPHRASES",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-PARAPHRASES",
+          "livrableId": "STR-DEVELOPPEMENT",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-PARAPHRASES",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        }
+      ],
+      "source": "locale",
+      "modele": null,
+      "createdAt": "2026-11-27T14:00:00.000Z"
     },
     {
-      "documentId": "doc2",
-      "type": "structure",
-      "score": 89,
-      "points": [
+      "id": "analyse-depot-moussa-1",
+      "depotId": "depot-moussa-1",
+      "etudiantId": "etu-moussa-diop",
+      "sections": [
         {
-          "id": "doc2-1787352255607-structure-0",
-          "libelle": "Chapitre trop court",
-          "detail": "Une partie du document est nettement plus courte que ce qu'attend le canevas.",
-          "niveau": "attention"
-        },
-        {
-          "id": "doc2-1787352255607-structure-1",
-          "libelle": "Chapitres attendus présents",
-          "detail": "Toutes les parties du canevas de l'encadrant ont été identifiées dans le document.",
-          "niveau": "succes"
-        },
-        {
-          "id": "doc2-1787352255607-structure-2",
-          "libelle": "Découpage équilibré",
-          "detail": "La longueur des chapitres reste cohérente avec le plan attendu.",
-          "niveau": "succes"
+          "livrableId": "STR-INTRO",
+          "trouvee": true,
+          "debut": 0,
+          "fin": 228,
+          "titre": null
         }
       ],
-      "dateAnalyse": "2026-08-21T22:44:15.607Z",
-      "id": "yWuJnoD"
-    },
-    {
-      "documentId": "doc1",
-      "type": "forme",
-      "score": 60,
-      "dateAnalyse": "2026-10-27T13:36:34.489Z",
-      "source": "gemini",
-      "points": [
+      "resultats": [
         {
-          "id": "doc1-forme-1793108194489-0",
-          "libelle": "Police Times New Roman",
-          "detail": "Vérifiez que le document final utilise strictement la police Times New Roman.",
-          "niveau": "info",
-          "regle": "Police : Times New Roman",
-          "passage": null,
-          "avisEncadreur": false,
-          "bloquant": false,
-          "sousCategorie": null
+          "regleId": "STR-INTRO",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
         },
         {
-          "id": "doc1-forme-1793108194489-1",
-          "libelle": "Pagination en bas de page",
-          "detail": "Assurez-vous que la pagination est correctement insérée en bas de page.",
-          "niveau": "attention",
-          "regle": "Pagination en bas de page (norme par défaut de l'établissement)",
-          "passage": null,
-          "avisEncadreur": false,
-          "bloquant": false,
-          "sousCategorie": null
+          "regleId": "PRE-FORMAT",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
         },
         {
-          "id": "doc1-forme-1793108194489-2",
-          "libelle": "Style académique formel",
-          "detail": "Le texte utilise un registre globalement correct, mais veillez à maintenir le ton académique formel.",
-          "niveau": "succes",
-          "regle": "Style rédactionnel : académique formel (norme par défaut de l'établissement)",
-          "passage": null,
-          "avisEncadreur": false,
-          "bloquant": false,
-          "sousCategorie": null
+          "regleId": "PRE-POLICE",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
         },
         {
-          "id": "doc1-forme-1793108194489-3",
-          "libelle": "Nombre insuffisant de sources",
-          "detail": "Le document ne contient que 2 sources dans la bibliographie, ce qui est très insuffisant par rapport aux exigences.",
-          "niveau": "erreur",
-          "regle": "Au moins 20 sources bibliographiques (norme par défaut de l'établissement)",
-          "passage": "BIBLIOGRAPHIE",
-          "avisEncadreur": false,
-          "bloquant": true,
-          "sousCategorie": "bibliographie"
+          "regleId": "PRE-INTERLIGNE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_respectee",
+          "erreur": "Interligne dominant de 1,15 au lieu de 1,5.",
+          "extrait": null,
+          "emplacement": "Corps du texte",
+          "explication": "Un interligne de 1,5 facilite la lecture et les annotations.",
+          "recommandation": "Paragraphe > Interligne : 1,5 ligne (sur le style « Normal »).",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-ALIGNEMENT",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-MARGES",
+          "livrableId": "STR-INTRO",
+          "statut": "non_respectee",
+          "erreur": "Marge gauche + reliure de 2,5 cm au lieu de 3,5 cm (2,5 cm + 1 cm de reliure).",
+          "extrait": null,
+          "emplacement": "Marge gauche",
+          "explication": "La marge gauche doit laisser 1 cm supplémentaire pour la reliure.",
+          "recommandation": "Mise en page > Marges personnalisées : gauche 2,5 cm et reliure 1 cm.",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-ESPACEMENT",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-RETRAIT",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-PAGINATION",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-TITRES",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-FIGURES",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": "Aucune légende de figure ou de tableau détectée.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-NOUS",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-SIGLES",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TYPO",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-DIRECTES",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-SOURCES-FIGURES",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": "Aucune figure ni tableau détecté.",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-CITATIONS-LONGUES",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-PROBLEMATIQUE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Problématique détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-QUESTIONS",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Question de recherche détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-HYPOTHESES",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Hypothèse détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-OBJECTIFS",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Objectif détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-IMPERSONNEL",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TON",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-GRAMMAIRE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-SYNTAXE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TEMPS",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-REFERENCEMENT",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-PARAPHRASES",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
         }
       ],
-      "id": "ccfQmSw"
-    },
-    {
-      "documentId": "doc1",
-      "type": "structure",
-      "score": 75,
-      "dateAnalyse": "2026-10-27T13:36:34.489Z",
-      "source": "gemini",
-      "points": [
-        {
-          "id": "doc1-structure-1793108194489-0",
-          "libelle": "Introduction incomplète",
-          "detail": "L'introduction doit comporter explicitement le contexte, la problématique, les objectifs et l'annonce du plan.",
-          "niveau": "attention",
-          "regle": "[structure] L'introduction comporte contexte, problématique, objectifs et annonce du plan",
-          "passage": "INTRODUCTION",
-          "avisEncadreur": false,
-          "bloquant": false,
-          "sousCategorie": null
-        },
-        {
-          "id": "doc1-structure-1793108194489-1",
-          "libelle": "Diagramme d'architecture manquant",
-          "detail": "Exiger systématiquement un diagramme d'architecture en figure 1 pour les mémoires d'informatique.",
-          "niveau": "erreur",
-          "regle": "Exiger systématiquement un diagramme d'architecture en figure 1 pour les mémoires d'informatique.",
-          "passage": null,
-          "avisEncadreur": true,
-          "bloquant": true,
-          "sousCategorie": "methodologie"
-        },
-        {
-          "id": "doc1-structure-1793108194489-2",
-          "libelle": "Présentation des chapitres du canevas",
-          "detail": "Les chapitres principaux requis par le canevas (Introduction, État de l'art, Méthodologie, Résultats, Conclusion) sont présents.",
-          "niveau": "succes",
-          "regle": null,
-          "passage": null,
-          "avisEncadreur": false,
-          "bloquant": false,
-          "sousCategorie": null
-        }
-      ],
-      "id": "PlmM1a7"
-    },
-    {
-      "documentId": "doc1",
-      "type": "fond",
-      "score": 65,
-      "dateAnalyse": "2026-10-27T13:36:34.489Z",
-      "source": "gemini",
-      "points": [
-        {
-          "id": "doc1-fond-1793108194489-0",
-          "libelle": "Méthode d'enquête claire",
-          "detail": "L'échantillon et les outils de collecte (questionnaire, entretiens) sont clairement présentés.",
-          "niveau": "succes",
-          "regle": null,
-          "passage": "Nous avons mené une enquête par questionnaire",
-          "avisEncadreur": false,
-          "bloquant": false,
-          "sousCategorie": "methodologie"
-        },
-        {
-          "id": "doc1-fond-1793108194489-1",
-          "libelle": "Discussion des résultats à approfondir",
-          "detail": "La discussion doit confronter les résultats à au moins trois travaux de l'état de l'art.",
-          "niveau": "attention",
-          "regle": "[evaluation] La discussion confronte les résultats à au moins trois travaux de l'état de l'art",
-          "passage": "CHAPITRE 3 : RÉSULTATS",
-          "avisEncadreur": true,
-          "bloquant": false,
-          "sousCategorie": null
-        },
-        {
-          "id": "doc1-fond-1793108194489-2",
-          "libelle": "Code source et données non mentionnés",
-          "detail": "Le code source et les jeux de données utilisés doivent être déposés en annexe ou via un dépôt Git.",
-          "niveau": "erreur",
-          "regle": "Reproductibilité : Le code source et les jeux de données utilisés doivent être déposés en annexe ou via un dépôt Git.",
-          "passage": null,
-          "avisEncadreur": true,
-          "bloquant": true,
-          "sousCategorie": "methodologie"
-        }
-      ],
-      "id": "8peeiMz"
-    },
-    {
-      "documentId": "doc1",
-      "type": "coherence",
-      "score": 70,
-      "dateAnalyse": "2026-10-27T13:36:34.489Z",
-      "source": "gemini",
-      "points": [
-        {
-          "id": "doc1-coherence-1793108194489-0",
-          "libelle": "Alignement objectifs et résultats",
-          "detail": "L'objectif d'analyser l'impact de l'IA est bien retrouvé dans la présentation des résultats et la conclusion.",
-          "niveau": "succes",
-          "regle": null,
-          "passage": "L'objectif de ce travail est d'analyser l'impact...",
-          "avisEncadreur": false,
-          "bloquant": false,
-          "sousCategorie": null
-        },
-        {
-          "id": "doc1-coherence-1793108194489-1",
-          "libelle": "Annonce du plan absente",
-          "detail": "L'introduction ne contient pas d'annonce explicite du plan détaillé du mémoire.",
-          "niveau": "attention",
-          "regle": "[structure] L'introduction comporte contexte, problématique, objectifs et annonce du plan",
-          "passage": "INTRODUCTION",
-          "avisEncadreur": false,
-          "bloquant": false,
-          "sousCategorie": null
-        }
-      ],
-      "id": "gWJn_6p"
+      "source": "locale",
+      "modele": null,
+      "createdAt": "2026-11-25T14:00:00.000Z"
     }
   ],
-  "encadrants": [
+  "etats-livrables": [
     {
-      "id": "u2",
-      "nom": "Kouassi",
-      "prenom": "Jean-Baptiste",
-      "filiere": null,
-      "domainesExpertise": [
-        "Intelligence artificielle",
-        "Génie logiciel"
-      ],
-      "disponible": true,
-      "nbEtudiantsSuivis": 4
+      "id": "etu-awa-ba__STR-PAGE-GARDE",
+      "etudiantId": "etu-awa-ba",
+      "livrableId": "STR-PAGE-GARDE",
+      "etat": "conforme",
+      "depotId": "depot-awa-2",
+      "analyseId": "analyse-depot-awa-2",
+      "updatedAt": "2026-11-27T14:00:00.000Z"
     },
     {
-      "id": "u3",
-      "nom": "Sarr",
-      "prenom": "Fatou",
-      "filiere": null,
-      "domainesExpertise": [
-        "Stratégie d'entreprise",
-        "Transformation digitale"
-      ],
-      "disponible": true,
-      "nbEtudiantsSuivis": 4
+      "id": "etu-awa-ba__STR-DEDICACES",
+      "etudiantId": "etu-awa-ba",
+      "livrableId": "STR-DEDICACES",
+      "etat": "conforme",
+      "depotId": "depot-awa-2",
+      "analyseId": "analyse-depot-awa-2",
+      "updatedAt": "2026-11-27T14:00:00.000Z"
     },
     {
-      "id": "u4",
-      "nom": "Fotso",
-      "prenom": "Emmanuel",
-      "filiere": null,
-      "domainesExpertise": [
-        "Droit du numérique",
-        "Protection des données personnelles"
-      ],
-      "disponible": false,
-      "nbEtudiantsSuivis": 2
+      "id": "etu-awa-ba__STR-RESUME",
+      "etudiantId": "etu-awa-ba",
+      "livrableId": "STR-RESUME",
+      "etat": "conforme",
+      "depotId": "depot-awa-2",
+      "analyseId": "analyse-depot-awa-2",
+      "updatedAt": "2026-11-27T14:00:00.000Z"
     },
     {
-      "id": "u14",
-      "nom": "Traoré",
-      "prenom": "Awa",
-      "filiere": null,
-      "domainesExpertise": [
-        "Génie logiciel",
-        "Bases de données"
-      ],
-      "disponible": true,
-      "nbEtudiantsSuivis": 6
+      "id": "etu-awa-ba__STR-MOTS-CLES",
+      "etudiantId": "etu-awa-ba",
+      "livrableId": "STR-MOTS-CLES",
+      "etat": "conforme",
+      "depotId": "depot-awa-2",
+      "analyseId": "analyse-depot-awa-2",
+      "updatedAt": "2026-11-27T14:00:00.000Z"
     },
     {
-      "id": "u15",
-      "nom": "Adjovi",
-      "prenom": "Serge",
-      "filiere": null,
-      "domainesExpertise": [
-        "Marketing digital",
-        "Stratégie"
-      ],
-      "disponible": true,
-      "nbEtudiantsSuivis": 2
+      "id": "etu-awa-ba__STR-SOMMAIRE",
+      "etudiantId": "etu-awa-ba",
+      "livrableId": "STR-SOMMAIRE",
+      "etat": "conforme",
+      "depotId": "depot-awa-2",
+      "analyseId": "analyse-depot-awa-2",
+      "updatedAt": "2026-11-27T14:00:00.000Z"
+    },
+    {
+      "id": "etu-awa-ba__STR-LISTES",
+      "etudiantId": "etu-awa-ba",
+      "livrableId": "STR-LISTES",
+      "etat": "conforme",
+      "depotId": "depot-awa-2",
+      "analyseId": "analyse-depot-awa-2",
+      "updatedAt": "2026-11-27T14:00:00.000Z"
+    },
+    {
+      "id": "etu-awa-ba__STR-INTRO",
+      "etudiantId": "etu-awa-ba",
+      "livrableId": "STR-INTRO",
+      "etat": "conforme",
+      "depotId": "depot-awa-2",
+      "analyseId": "analyse-depot-awa-2",
+      "updatedAt": "2026-11-27T14:00:00.000Z"
+    },
+    {
+      "id": "etu-awa-ba__STR-DEVELOPPEMENT",
+      "etudiantId": "etu-awa-ba",
+      "livrableId": "STR-DEVELOPPEMENT",
+      "etat": "conforme",
+      "depotId": "depot-awa-2",
+      "analyseId": "analyse-depot-awa-2",
+      "updatedAt": "2026-11-27T14:00:00.000Z"
+    },
+    {
+      "id": "etu-awa-ba__STR-CONCLUSION",
+      "etudiantId": "etu-awa-ba",
+      "livrableId": "STR-CONCLUSION",
+      "etat": "conforme",
+      "depotId": "depot-awa-2",
+      "analyseId": "analyse-depot-awa-2",
+      "updatedAt": "2026-11-27T14:00:00.000Z"
+    },
+    {
+      "id": "etu-awa-ba__STR-BIBLIO",
+      "etudiantId": "etu-awa-ba",
+      "livrableId": "STR-BIBLIO",
+      "etat": "a_revoir",
+      "depotId": "depot-awa-2",
+      "analyseId": "analyse-depot-awa-2",
+      "updatedAt": "2026-11-27T14:00:00.000Z"
+    },
+    {
+      "id": "etu-awa-ba__STR-ANNEXES",
+      "etudiantId": "etu-awa-ba",
+      "livrableId": "STR-ANNEXES",
+      "etat": "conforme",
+      "depotId": "depot-awa-2",
+      "analyseId": "analyse-depot-awa-2",
+      "updatedAt": "2026-11-27T14:00:00.000Z"
+    },
+    {
+      "id": "etu-awa-ba____document__",
+      "etudiantId": "etu-awa-ba",
+      "livrableId": "__document__",
+      "etat": "a_revoir",
+      "depotId": "depot-awa-2",
+      "analyseId": "analyse-depot-awa-2",
+      "updatedAt": "2026-11-27T14:00:00.000Z"
+    },
+    {
+      "id": "etu-moussa-diop__STR-INTRO",
+      "etudiantId": "etu-moussa-diop",
+      "livrableId": "STR-INTRO",
+      "etat": "a_revoir",
+      "depotId": "depot-moussa-1",
+      "analyseId": "analyse-depot-moussa-1",
+      "updatedAt": "2026-11-25T14:00:00.000Z"
     }
-  ],
-  "invitations": [],
-  "commentaires-marge": [
-    {
-      "id": "cm1",
-      "documentId": "doc7",
-      "numero": 1,
-      "texte": "Précisez la taille des cohortes ici, c'est important pour la validité méthodologique.",
-      "date": "2026-06-11T10:00:00.000Z",
-      "categorie": "methodologique",
-      "resolu": false
-    },
-    {
-      "id": "cm2",
-      "documentId": "doc7",
-      "numero": 2,
-      "texte": "Bonne nuance. Pensez à citer une source récente pour appuyer cette affirmation.",
-      "date": "2026-06-11T10:05:00.000Z",
-      "categorie": "scientifique",
-      "resolu": false
-    },
-    {
-      "id": "cm3",
-      "documentId": "doc6",
-      "numero": 1,
-      "texte": "Reformuler ce passage : trop proche du langage parlé.",
-      "date": "2026-07-22T14:00:00.000Z",
-      "categorie": "forme",
-      "resolu": false
-    },
-    {
-      "id": "cm4",
-      "documentId": "doc6",
-      "numero": 2,
-      "texte": "Ajouter une référence à l'acte additionnel CEDEAO sur la protection des données mentionné en cours.",
-      "date": "2026-07-22T14:10:00.000Z",
-      "categorie": "scientifique",
-      "resolu": false
-    }
-  ],
-  "files-attente": [
-    {
-      "id": "f1",
-      "documentId": "doc2",
-      "type": "analyse_forme",
-      "statut": "en_cours",
-      "tentatives": 1,
-      "createdAt": "2026-07-10T08:00:00.000Z"
-    },
-    {
-      "id": "f2",
-      "documentId": "doc2",
-      "type": "analyse_fond",
-      "statut": "en_attente",
-      "tentatives": 0,
-      "createdAt": "2026-07-10T08:00:05.000Z"
-    },
-    {
-      "id": "f4",
-      "documentId": "doc1",
-      "type": "extraction_texte",
-      "statut": "termine",
-      "tentatives": 1,
-      "dureeMs": 3200,
-      "createdAt": "2026-07-08T09:12:05.000Z"
-    },
-    {
-      "id": "f6",
-      "documentId": "doc5",
-      "type": "notification_email",
-      "statut": "termine",
-      "tentatives": 1,
-      "dureeMs": 450,
-      "createdAt": "2026-07-09T09:01:00.000Z"
-    }
-  ],
-  "regles-apprises": [
-    {
-      "id": "r1",
-      "encadrantId": "u2",
-      "regle": "Exiger systématiquement un diagramme d'architecture en figure 1 pour les mémoires d'informatique.",
-      "source": "Comparaison document doc7 (version validée vs corrections manuelles)",
-      "confiance": 82,
-      "statut": "adoptee",
-      "dateApprentissage": "2026-07-01T09:00:00.000Z",
-      "niveau": "generale",
-      "documentId": null,
-      "typeDocument": null,
-      "discipline": null
-    },
-    {
-      "id": "r2",
-      "encadrantId": "u2",
-      "regle": "Préférer le format IEEE même quand l'étudiant utilise initialement APA.",
-      "source": "Comparaison document doc7",
-      "confiance": 74,
-      "statut": "adoptee",
-      "dateApprentissage": "2026-07-01T09:05:00.000Z",
-      "niveau": "generale",
-      "documentId": null,
-      "typeDocument": null,
-      "discipline": null
-    },
-    {
-      "id": "r3",
-      "encadrantId": "u2",
-      "regle": "Signaler tout chapitre de plus de 20 pages sans sous-partie.",
-      "source": "Historique de corrections sur 3 mémoires précédents",
-      "confiance": 58,
-      "statut": "proposee",
-      "dateApprentissage": "2026-07-09T09:00:00.000Z",
-      "niveau": "generale",
-      "documentId": null,
-      "typeDocument": null,
-      "discipline": null
-    },
-    {
-      "id": "r4",
-      "encadrantId": "u3",
-      "regle": "Exiger un tableau récapitulatif des entretiens en annexe (durée, fonction, date).",
-      "source": "Comparaison document doc3",
-      "confiance": 79,
-      "statut": "adoptee",
-      "dateApprentissage": "2026-07-07T16:30:00.000Z",
-      "niveau": "generale",
-      "documentId": null,
-      "typeDocument": null,
-      "discipline": null
-    },
-    {
-      "id": "r5",
-      "encadrantId": "u3",
-      "regle": "Réduire le poids donné aux fautes de style mineures dans le score de forme.",
-      "source": "Corrections manuelles répétées jugées trop sévères par l'IA",
-      "confiance": 45,
-      "statut": "proposee",
-      "dateApprentissage": "2026-07-10T11:00:00.000Z",
-      "niveau": "generale",
-      "documentId": null,
-      "typeDocument": null,
-      "discipline": null
-    },
-    {
-      "id": "r6",
-      "encadrantId": "u4",
-      "regle": "Vérifier systématiquement la date de consolidation des textes de loi cités.",
-      "source": "Comparaison document doc6",
-      "confiance": 88,
-      "statut": "adoptee",
-      "dateApprentissage": "2026-07-05T09:00:00.000Z",
-      "niveau": "generale",
-      "documentId": null,
-      "typeDocument": null,
-      "discipline": null
-    }
-  ],
-  "profils-encadrant": [
-    {
-      "id": "pe1",
-      "encadrantId": "u2",
-      "typeDocument": "master",
-      "discipline": "Informatique",
-      "nom": "Master - Informatique",
-      "actif": true,
-      "guidesRedaction": [
-        {
-          "id": "gr1",
-          "titre": "Guide de rédaction des mémoires de Master - UAD 2026",
-          "description": "Structure attendue : introduction, état de l'art, contribution, évaluation, conclusion.",
-          "ajouteLe": "2026-01-10T08:00:00.000Z",
-          "nomFichier": "guide-memoires-master-uad-2026.pdf"
-        },
-        {
-          "id": "gr2",
-          "titre": "Charte de citation IEEE",
-          "description": "Toutes les références doivent suivre le format IEEE numéroté.",
-          "ajouteLe": "2026-01-12T08:00:00.000Z"
-        }
-      ],
-      "memoiresModeles": [
-        {
-          "id": "mm1",
-          "titre": "Mémoire modèle - Systèmes distribués (2025, mention TB)",
-          "description": "Exemple de mémoire ayant obtenu la mention très bien, à utiliser comme référence de structure.",
-          "ajouteLe": "2026-01-10T08:10:00.000Z"
-        }
-      ],
-      "livrablesAttendus": [
-        {
-          "id": "ld1",
-          "nom": "Cahier des charges",
-          "description": "Périmètre fonctionnel et technique du projet.",
-          "type": "fichier",
-          "obligatoire": true,
-          "ajouteLe": "2026-01-12T08:00:00.000Z"
-        },
-        {
-          "id": "ld2",
-          "nom": "Maquette UX/UI",
-          "description": "Maquettes des écrans principaux (Figma, PDF...).",
-          "type": "fichier",
-          "obligatoire": false,
-          "dateEcheance": "2026-08-15",
-          "ajouteLe": "2026-01-12T08:00:00.000Z"
-        },
-        {
-          "id": "ld3",
-          "nom": "Dépôt de code (GitHub)",
-          "description": "Lien vers le dépôt Git contenant le code source du projet.",
-          "type": "lien",
-          "obligatoire": true,
-          "ajouteLe": "2026-01-12T08:00:00.000Z"
-        },
-        {
-          "id": "ld4",
-          "nom": "Démonstration en ligne",
-          "description": "URL de l'application déployée ou d'une vidéo de démonstration.",
-          "type": "lien",
-          "obligatoire": false,
-          "dateEcheance": "2026-09-01",
-          "ajouteLe": "2026-01-12T08:00:00.000Z"
-        },
-        {
-          "id": "c5a11848-65a2-4c25-ab3a-04db71097f23",
-          "nom": "Rapport de tests utilisateurs",
-          "description": "Synthèse des tests utilisateurs menés sur le prototype.",
-          "type": "fichier",
-          "obligatoire": false,
-          "ajouteLe": "2026-08-21T17:48:15.784Z"
-        }
-      ],
-      "canevasId": "canevas1",
-      "contraintes": null,
-      "seuilSoumission": 75,
-      "seuilCategorieMinimum": 50,
-      "updatedAt": "2026-08-21T17:48:15.784Z",
-      "reglesProfil": [
-        {
-          "id": "rp1",
-          "categorie": "structure",
-          "libelle": "L'introduction comporte contexte, problématique, objectifs et annonce du plan",
-          "detail": null,
-          "source": "ia",
-          "ressource": "Guide de rédaction des mémoires de Master - UAD 2026",
-          "statut": "confirmee"
-        },
-        {
-          "id": "rp2",
-          "categorie": "forme",
-          "libelle": "Times New Roman 12 pt, interligne 1,5, marges de 2,5 cm",
-          "detail": null,
-          "source": "ia",
-          "ressource": "Guide de rédaction des mémoires de Master - UAD 2026",
-          "statut": "confirmee"
-        },
-        {
-          "id": "rp3",
-          "categorie": "bibliographie",
-          "libelle": "Au moins 20 références, dont 30 % d'articles scientifiques de moins de 5 ans",
-          "detail": null,
-          "source": "ia",
-          "ressource": "Guide de rédaction des mémoires de Master - UAD 2026",
-          "statut": "confirmee"
-        },
-        {
-          "id": "rp4",
-          "categorie": "methodologie",
-          "libelle": "Justifier le choix de la démarche (qualitative, quantitative ou mixte) au regard de la question de recherche",
-          "detail": null,
-          "source": "ia",
-          "ressource": "Guide de rédaction des mémoires de Master - UAD 2026",
-          "statut": "a_verifier"
-        },
-        {
-          "id": "rp5",
-          "categorie": "evaluation",
-          "libelle": "La discussion confronte les résultats à au moins trois travaux de l'état de l'art",
-          "detail": null,
-          "source": "manuel",
-          "ressource": null,
-          "statut": "confirmee"
-        }
-      ]
-    },
-    {
-      "id": "pe2",
-      "encadrantId": "u3",
-      "typeDocument": "master",
-      "discipline": "Sciences de gestion",
-      "nom": "Master - Sciences de gestion",
-      "actif": true,
-      "guidesRedaction": [
-        {
-          "id": "gr3",
-          "titre": "Guide de rédaction Sciences de gestion",
-          "description": "Problématique managériale, revue de littérature, méthodologie, résultats, discussion.",
-          "ajouteLe": "2026-01-13T08:00:00.000Z"
-        }
-      ],
-      "memoiresModeles": [
-        {
-          "id": "mm2",
-          "titre": "Mémoire modèle - Transformation digitale des PME (2024)",
-          "description": "Bon exemple d'articulation entre revue de littérature et étude de terrain.",
-          "ajouteLe": "2026-01-13T08:15:00.000Z"
-        }
-      ],
-      "livrablesAttendus": [
-        {
-          "id": "ld5",
-          "nom": "Étude de marché",
-          "description": "Analyse du marché cible et de la concurrence.",
-          "type": "fichier",
-          "obligatoire": true,
-          "ajouteLe": "2026-01-14T09:00:00.000Z"
-        },
-        {
-          "id": "ld6",
-          "nom": "Plan d'affaires",
-          "description": "Business plan synthétique du projet étudié.",
-          "type": "fichier",
-          "obligatoire": false,
-          "ajouteLe": "2026-01-14T09:00:00.000Z"
-        }
-      ],
-      "canevasId": "canevas3",
-      "contraintes": null,
-      "seuilSoumission": 75,
-      "seuilCategorieMinimum": 50,
-      "updatedAt": "2026-09-19T00:00:00.000Z"
-    },
-    {
-      "id": "pe3",
-      "encadrantId": "u4",
-      "typeDocument": "master",
-      "discipline": "Droit du numérique",
-      "nom": "Master - Droit du numérique",
-      "actif": true,
-      "guidesRedaction": [
-        {
-          "id": "gr4",
-          "titre": "Guide de rédaction Droit du numérique",
-          "description": "Plan en deux parties/deux sous-parties imposé, annonce de plan explicite.",
-          "ajouteLe": "2026-01-15T08:00:00.000Z"
-        }
-      ],
-      "memoiresModeles": [],
-      "livrablesAttendus": [
-        {
-          "id": "ld7",
-          "nom": "Synthèse de veille juridique",
-          "description": "Recueil commenté des textes et décisions récents en lien avec le sujet.",
-          "type": "fichier",
-          "obligatoire": true,
-          "ajouteLe": "2026-01-16T09:00:00.000Z"
-        }
-      ],
-      "contraintes": null,
-      "seuilSoumission": 75,
-      "seuilCategorieMinimum": 50,
-      "updatedAt": "2026-01-16T09:00:00.000Z"
-    }
-  ],
-  "livrables": [
-    {
-      "id": "liv1",
-      "documentId": "doc1",
-      "definitionId": "ld1",
-      "nom": "Cahier des charges",
-      "type": "fichier",
-      "obligatoire": true,
-      "statut": "valide",
-      "nomFichier": "cahier_des_charges_diallo.pdf",
-      "tailleOctets": 245000,
-      "urlExterne": null,
-      "commentaireEncadrant": null,
-      "dateDepot": "2026-08-15T10:00:00.000Z",
-      "dateVerification": "2026-08-21T17:47:32.469Z",
-      "createdAt": "2026-08-15T10:00:00.000Z",
-      "updatedAt": "2026-08-21T17:47:32.469Z"
-    },
-    {
-      "id": "liv2",
-      "documentId": "doc1",
-      "definitionId": "ld3",
-      "nom": "Dépôt de code (GitHub)",
-      "type": "lien",
-      "obligatoire": true,
-      "statut": "valide",
-      "nomFichier": null,
-      "tailleOctets": null,
-      "urlExterne": "https://github.com/amina-diallo/memoire-ia-pedagogie",
-      "commentaireEncadrant": null,
-      "dateDepot": "2026-08-10T09:00:00.000Z",
-      "dateVerification": "2026-08-11T08:30:00.000Z",
-      "createdAt": "2026-08-10T09:00:00.000Z",
-      "updatedAt": "2026-08-11T08:30:00.000Z"
-    },
-    {
-      "documentId": "doc1",
-      "definitionId": "ld4",
-      "nom": "Démonstration en ligne",
-      "type": "lien",
-      "obligatoire": false,
-      "statut": "en_correction",
-      "urlExterne": "https://demo.memoai-assistant.fr/amina",
-      "nomFichier": null,
-      "tailleOctets": null,
-      "dateDepot": "2026-08-21T17:46:20.659Z",
-      "createdAt": "2026-08-21T17:46:20.659Z",
-      "updatedAt": "2026-08-21T17:47:34.369Z",
-      "id": "eGDql_k",
-      "commentaireEncadrant": "Le lien de démonstration renvoie une erreur 404.",
-      "dateVerification": "2026-08-21T17:47:34.369Z"
-    }
-  ],
-  "canevas": [
-    {
-      "id": "canevas1",
-      "encadrantId": "u2",
-      "nom": "Canevas Master Informatique 2026",
-      "description": "Structure standard attendue pour un mémoire de Master Informatique.",
-      "createdAt": "2026-01-12T08:30:00.000Z",
-      "updatedAt": "2026-01-12T08:30:00.000Z"
-    },
-    {
-      "id": "canevas2",
-      "encadrantId": "u2",
-      "nom": "Canevas Ingénierie Informatique (Guide de rédaction)",
-      "description": "Plan type projet technique : cadrage théorique, étude de l'existant, conception et implémentation de la solution.",
-      "createdAt": "2026-09-19T00:00:00.000Z",
-      "updatedAt": "2026-09-19T00:00:00.000Z"
-    },
-    {
-      "id": "canevas3",
-      "encadrantId": "u3",
-      "nom": "Canevas Sciences de Gestion (Guide de rédaction)",
-      "description": "Plan type mémoire de gestion : cadre théorique, cadre méthodologique, résultats et recommandations.",
-      "createdAt": "2026-09-19T00:00:00.000Z",
-      "updatedAt": "2026-09-19T00:00:00.000Z"
-    },
-    {
-      "encadrantId": "u2",
-      "nom": "Canvas test",
-      "description": null,
-      "createdAt": "2026-09-19T19:41:55.513Z",
-      "updatedAt": "2026-09-19T19:41:55.513Z",
-      "id": "lZc8aih"
-    }
-  ],
-  "chapitres-canevas": [
-    {
-      "id": "chap1",
-      "canevasId": "canevas1",
-      "titre": "Introduction",
-      "description": "Contexte, problématique et annonce du plan.",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "chap2",
-      "canevasId": "canevas1",
-      "titre": "État de l'art",
-      "description": "Revue de littérature et positionnement scientifique.",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "chap3",
-      "canevasId": "canevas1",
-      "titre": "Méthodologie",
-      "description": "Démarche et protocole retenus.",
-      "obligatoire": true,
-      "ordre": 2
-    },
-    {
-      "id": "chap4",
-      "canevasId": "canevas1",
-      "titre": "Résultats",
-      "description": "Présentation et analyse critique des résultats.",
-      "obligatoire": true,
-      "ordre": 3,
-      "dateEcheance": "2026-08-20"
-    },
-    {
-      "id": "chap5",
-      "canevasId": "canevas1",
-      "titre": "Conclusion",
-      "description": "Synthèse, limites et perspectives.",
-      "obligatoire": true,
-      "ordre": 4,
-      "dateEcheance": "2026-09-15"
-    },
-    {
-      "id": "chap6",
-      "canevasId": "canevas2",
-      "titre": "Introduction",
-      "description": "Cadre le travail et annonce le plan (1 page maximum).",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "chap7",
-      "canevasId": "canevas2",
-      "titre": "Chapitre 1 - Concepts généraux liés au domaine étudié",
-      "description": "Définitions, terminologie et meilleures pratiques du domaine.",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "chap8",
-      "canevasId": "canevas2",
-      "titre": "Chapitre 2 - Étude de l'existant",
-      "description": "Présentation de la structure d'accueil, analyse de l'existant et problématique.",
-      "obligatoire": true,
-      "ordre": 2
-    },
-    {
-      "id": "chap9",
-      "canevasId": "canevas2",
-      "titre": "Chapitre 3 - Proposition et conception de la solution",
-      "description": "Comparaison des solutions existantes et conception de la solution retenue.",
-      "obligatoire": true,
-      "ordre": 3
-    },
-    {
-      "id": "chap10",
-      "canevasId": "canevas2",
-      "titre": "Chapitre 4 - Implémentation et mise en œuvre",
-      "description": "Installation, configuration et tests de la solution.",
-      "obligatoire": true,
-      "ordre": 4
-    },
-    {
-      "id": "chap11",
-      "canevasId": "canevas2",
-      "titre": "Conclusion",
-      "description": "Synthèse de la démarche, des résultats et perspectives d'évolution.",
-      "obligatoire": true,
-      "ordre": 5
-    },
-    {
-      "id": "chap12",
-      "canevasId": "canevas3",
-      "titre": "Introduction générale",
-      "description": "Présente le sujet, la problématique et annonce le plan.",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "chap13",
-      "canevasId": "canevas3",
-      "titre": "Chapitre 1 - Le cadre théorique",
-      "description": "Problématique, objectifs, hypothèses, pertinence du sujet et revue de littérature.",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "chap14",
-      "canevasId": "canevas3",
-      "titre": "Chapitre 2 - Le cadre méthodologique",
-      "description": "Présentation de l'entreprise, délimitation du champ d'étude et techniques d'investigation.",
-      "obligatoire": true,
-      "ordre": 2
-    },
-    {
-      "id": "chap15",
-      "canevasId": "canevas3",
-      "titre": "Chapitre 3 - Présentation, analyse et interprétation des résultats",
-      "description": "Résultats du guide d'entretien et du questionnaire.",
-      "obligatoire": true,
-      "ordre": 3
-    },
-    {
-      "id": "chap16",
-      "canevasId": "canevas3",
-      "titre": "Chapitre 4 - Recommandations",
-      "description": "Recommandations formulées par axe d'amélioration identifié.",
-      "obligatoire": true,
-      "ordre": 4
-    },
-    {
-      "id": "chap17",
-      "canevasId": "canevas3",
-      "titre": "Conclusion générale",
-      "description": "Synthèse de la démarche et des résultats, limites et perspectives.",
-      "obligatoire": true,
-      "ordre": 5
-    }
-  ],
-  "criteres-chapitre": [
-    {
-      "id": "crit1",
-      "chapitreId": "chap1",
-      "libelle": "Contexte",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit2",
-      "chapitreId": "chap1",
-      "libelle": "Problématique",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "crit3",
-      "chapitreId": "chap1",
-      "libelle": "Annonce du plan",
-      "obligatoire": false,
-      "ordre": 2
-    },
-    {
-      "id": "crit4",
-      "chapitreId": "chap2",
-      "libelle": "Revue de littérature",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit5",
-      "chapitreId": "chap2",
-      "libelle": "Positionnement scientifique",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "crit6",
-      "chapitreId": "chap3",
-      "libelle": "Choix méthodologiques justifiés",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit7",
-      "chapitreId": "chap3",
-      "libelle": "Protocole décrit",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "crit8",
-      "chapitreId": "chap4",
-      "libelle": "Présentation des résultats",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit9",
-      "chapitreId": "chap4",
-      "libelle": "Analyse critique",
-      "obligatoire": false,
-      "ordre": 1
-    },
-    {
-      "id": "crit10",
-      "chapitreId": "chap5",
-      "libelle": "Synthèse",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit11",
-      "chapitreId": "chap5",
-      "libelle": "Limites et perspectives",
-      "obligatoire": false,
-      "ordre": 1
-    },
-    {
-      "id": "crit12",
-      "chapitreId": "chap6",
-      "libelle": "Définir le domaine d'étude",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit13",
-      "chapitreId": "chap6",
-      "libelle": "Présenter le contexte",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "crit14",
-      "chapitreId": "chap6",
-      "libelle": "Préciser la pertinence de la problématique",
-      "obligatoire": true,
-      "ordre": 2
-    },
-    {
-      "id": "crit15",
-      "chapitreId": "chap6",
-      "libelle": "Annoncer le plan du mémoire",
-      "obligatoire": false,
-      "ordre": 3
-    },
-    {
-      "id": "crit16",
-      "chapitreId": "chap7",
-      "libelle": "Identifier et décrire les concepts de base du domaine",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit17",
-      "chapitreId": "chap7",
-      "libelle": "Rappeler les définitions et la terminologie utilisées",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "crit18",
-      "chapitreId": "chap7",
-      "libelle": "Décrire les meilleures pratiques ou normes en vigueur",
-      "obligatoire": false,
-      "ordre": 2
-    },
-    {
-      "id": "crit19",
-      "chapitreId": "chap8",
-      "libelle": "Présentation administrative de la structure d'accueil",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit20",
-      "chapitreId": "chap8",
-      "libelle": "Description de l'existant (infrastructure, topologie)",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "crit21",
-      "chapitreId": "chap8",
-      "libelle": "Analyse de l'existant (points forts / points faibles)",
-      "obligatoire": true,
-      "ordre": 2
-    },
-    {
-      "id": "crit22",
-      "chapitreId": "chap8",
-      "libelle": "Problématique déduite des points faibles",
-      "obligatoire": true,
-      "ordre": 3
-    },
-    {
-      "id": "crit23",
-      "chapitreId": "chap8",
-      "libelle": "Objectifs et axes d'amélioration proposés",
-      "obligatoire": true,
-      "ordre": 4
-    },
-    {
-      "id": "crit24",
-      "chapitreId": "chap9",
-      "libelle": "Description des offres de solutions existantes",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit25",
-      "chapitreId": "chap9",
-      "libelle": "Étude comparative des solutions",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "crit26",
-      "chapitreId": "chap9",
-      "libelle": "Critères de choix justifiant la solution retenue",
-      "obligatoire": true,
-      "ordre": 2
-    },
-    {
-      "id": "crit27",
-      "chapitreId": "chap9",
-      "libelle": "Description détaillée de la solution choisie",
-      "obligatoire": true,
-      "ordre": 3
-    },
-    {
-      "id": "crit28",
-      "chapitreId": "chap9",
-      "libelle": "Maquette de test conçue",
-      "obligatoire": false,
-      "ordre": 4
-    },
-    {
-      "id": "crit29",
-      "chapitreId": "chap10",
-      "libelle": "Procédures d'installation décrites",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit30",
-      "chapitreId": "chap10",
-      "libelle": "Paramètres de configuration identifiés",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "crit31",
-      "chapitreId": "chap10",
-      "libelle": "Configurations réalisées",
-      "obligatoire": true,
-      "ordre": 2
-    },
-    {
-      "id": "crit32",
-      "chapitreId": "chap10",
-      "libelle": "Tests des configurations effectués",
-      "obligatoire": true,
-      "ordre": 3
-    },
-    {
-      "id": "crit33",
-      "chapitreId": "chap10",
-      "libelle": "Discussion des résultats et recommandations",
-      "obligatoire": false,
-      "ordre": 4
-    },
-    {
-      "id": "crit34",
-      "chapitreId": "chap11",
-      "libelle": "Rappel du contexte, de la problématique et des objectifs",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit35",
-      "chapitreId": "chap11",
-      "libelle": "Rappel de la démarche suivie et du résultat obtenu",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "crit36",
-      "chapitreId": "chap11",
-      "libelle": "Appréciation de la qualité et de la pertinence des tests",
-      "obligatoire": true,
-      "ordre": 2
-    },
-    {
-      "id": "crit37",
-      "chapitreId": "chap11",
-      "libelle": "Ouverture sur des perspectives d'évolution",
-      "obligatoire": false,
-      "ordre": 3
-    },
-    {
-      "id": "crit38",
-      "chapitreId": "chap12",
-      "libelle": "Présenter le contexte et le sujet",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit39",
-      "chapitreId": "chap12",
-      "libelle": "Justifier la pertinence de la problématique",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "crit40",
-      "chapitreId": "chap12",
-      "libelle": "Annoncer le plan du mémoire",
-      "obligatoire": false,
-      "ordre": 2
-    },
-    {
-      "id": "crit41",
-      "chapitreId": "chap13",
-      "libelle": "Problématique clairement posée",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit42",
-      "chapitreId": "chap13",
-      "libelle": "Objectifs de recherche définis",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "crit43",
-      "chapitreId": "chap13",
-      "libelle": "Hypothèses de recherche formulées",
-      "obligatoire": true,
-      "ordre": 2
-    },
-    {
-      "id": "crit44",
-      "chapitreId": "chap13",
-      "libelle": "Pertinence du sujet justifiée",
-      "obligatoire": true,
-      "ordre": 3
-    },
-    {
-      "id": "crit45",
-      "chapitreId": "chap13",
-      "libelle": "Définitions des mots clés et revue critique de la littérature",
-      "obligatoire": true,
-      "ordre": 4
-    },
-    {
-      "id": "crit46",
-      "chapitreId": "chap14",
-      "libelle": "Présentation de l'entreprise (historique, missions, organisation)",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit47",
-      "chapitreId": "chap14",
-      "libelle": "Délimitation du champ d'étude",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "crit48",
-      "chapitreId": "chap14",
-      "libelle": "Techniques d'investigation décrites",
-      "obligatoire": true,
-      "ordre": 2
-    },
-    {
-      "id": "crit49",
-      "chapitreId": "chap14",
-      "libelle": "Échantillonnage justifié",
-      "obligatoire": true,
-      "ordre": 3
-    },
-    {
-      "id": "crit50",
-      "chapitreId": "chap14",
-      "libelle": "Difficultés rencontrées mentionnées",
-      "obligatoire": false,
-      "ordre": 4
-    },
-    {
-      "id": "crit51",
-      "chapitreId": "chap15",
-      "libelle": "Présentation et analyse des résultats du guide d'entretien",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit52",
-      "chapitreId": "chap15",
-      "libelle": "Présentation et analyse des résultats du questionnaire",
-      "obligatoire": true,
-      "ordre": 1
-    },
-    {
-      "id": "crit53",
-      "chapitreId": "chap15",
-      "libelle": "Interprétation des résultats du guide d'entretien",
-      "obligatoire": true,
-      "ordre": 2
-    },
-    {
-      "id": "crit54",
-      "chapitreId": "chap15",
-      "libelle": "Interprétation des résultats du questionnaire",
-      "obligatoire": true,
-      "ordre": 3
-    },
-    {
-      "id": "crit55",
-      "chapitreId": "chap16",
-      "libelle": "Recommandations formulées pour chaque axe d'amélioration identifié",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit56",
-      "chapitreId": "chap17",
-      "libelle": "Synthèse de la démarche et des résultats",
-      "obligatoire": true,
-      "ordre": 0
-    },
-    {
-      "id": "crit57",
-      "chapitreId": "chap17",
-      "libelle": "Limites et perspectives",
-      "obligatoire": false,
-      "ordre": 1
-    }
-  ],
-  "validations-chapitre": [
-    {
-      "id": "vc1",
-      "documentId": "doc1",
-      "chapitreId": "chap1",
-      "statut": "en_attente",
-      "verrouille": false,
-      "commentaire": null,
-      "dateDecision": "2026-08-16T09:00:00.000Z",
-      "createdAt": "2026-08-16T09:00:00.000Z",
-      "updatedAt": "2026-08-21T19:06:33.679Z"
-    },
-    {
-      "id": "vc2",
-      "documentId": "doc1",
-      "chapitreId": "chap2",
-      "statut": "valide",
-      "verrouille": true,
-      "commentaire": null,
-      "dateDecision": "2026-08-16T09:05:00.000Z",
-      "createdAt": "2026-08-16T09:05:00.000Z",
-      "updatedAt": "2026-08-16T09:05:00.000Z"
-    },
-    {
-      "id": "vc3",
-      "documentId": "doc1",
-      "chapitreId": "chap3",
-      "statut": "valide",
-      "verrouille": true,
-      "commentaire": null,
-      "dateDecision": "2026-08-21T19:06:32.013Z",
-      "createdAt": "2026-08-16T09:10:00.000Z",
-      "updatedAt": "2026-08-21T19:06:32.013Z"
-    }
-  ],
-  "grilles-evaluation": [
-    {
-      "id": "pe1",
-      "profilEncadrantId": "pe1",
-      "criteres": [
-        {
-          "id": "cg1",
-          "libelle": "Problématique",
-          "poids": 14,
-          "ordre": 0
-        },
-        {
-          "id": "cg2",
-          "libelle": "Revue de littérature",
-          "poids": 16,
-          "ordre": 1
-        },
-        {
-          "id": "cg3",
-          "libelle": "Méthodologie",
-          "poids": 20,
-          "ordre": 2
-        },
-        {
-          "id": "cg4",
-          "libelle": "Analyse",
-          "poids": 20,
-          "ordre": 3
-        },
-        {
-          "id": "cg5",
-          "libelle": "Discussion",
-          "poids": 15,
-          "ordre": 4
-        },
-        {
-          "id": "cg6",
-          "libelle": "Conclusion",
-          "poids": 5,
-          "ordre": 5
-        },
-        {
-          "id": "cg7",
-          "libelle": "Forme",
-          "poids": 10,
-          "ordre": 6
-        }
-      ],
-      "updatedAt": "2026-08-21T19:21:30.162Z"
-    },
-    {
-      "id": "pe2",
-      "profilEncadrantId": "pe2",
-      "criteres": [
-        {
-          "id": "34288bae-2383-42e7-8c03-9ed0286e8592",
-          "libelle": "Problématique",
-          "poids": 15,
-          "ordre": 0
-        },
-        {
-          "id": "af341332-dc14-488b-82de-400ea19d6d3b",
-          "libelle": "Revue de littérature",
-          "poids": 15,
-          "ordre": 1
-        },
-        {
-          "id": "5e00c050-0c10-49cb-94a7-e83de371461a",
-          "libelle": "Méthodologie",
-          "poids": 20,
-          "ordre": 2
-        },
-        {
-          "id": "881eb1e9-4879-47e6-b486-090eee72f494",
-          "libelle": "Analyse",
-          "poids": 20,
-          "ordre": 3
-        },
-        {
-          "id": "f352369d-e4ed-4fce-ab9f-9ad73441526f",
-          "libelle": "Discussion",
-          "poids": 15,
-          "ordre": 4
-        },
-        {
-          "id": "b5ed367f-1e86-41ec-8c7d-6a0ff6da573a",
-          "libelle": "Conclusion",
-          "poids": 5,
-          "ordre": 5
-        },
-        {
-          "id": "a83947fb-83cf-4520-a7ae-6fa041fe1c31",
-          "libelle": "Forme",
-          "poids": 10,
-          "ordre": 6
-        }
-      ],
-      "updatedAt": "2026-08-21T19:22:13.908Z"
-    }
-  ],
-  "disponibilites-encadrant": [
-    {
-      "id": "dispo1",
-      "encadrantId": "u2",
-      "jourSemaine": 1,
-      "heureDebut": "18:00",
-      "heureFin": "21:00"
-    },
-    {
-      "id": "dispo2",
-      "encadrantId": "u2",
-      "jourSemaine": 3,
-      "heureDebut": "18:00",
-      "heureFin": "20:00"
-    }
-  ],
-  "seances": [
-    {
-      "id": "seance1",
-      "encadrantId": "u2",
-      "etudiantId": "u5",
-      "documentId": "doc1",
-      "titre": "Séance 1",
-      "tache": "Cahier des charges",
-      "dateHeure": "2026-08-10T18:00:00.000Z",
-      "statut": "effectuee",
-      "notes": null,
-      "createdAt": "2026-08-01T09:00:00.000Z",
-      "updatedAt": "2026-08-10T19:00:00.000Z"
-    },
-    {
-      "id": "seance2",
-      "encadrantId": "u2",
-      "etudiantId": "u5",
-      "documentId": "doc1",
-      "titre": "Séance 2",
-      "tache": "Méthodologie",
-      "dateHeure": "2026-08-17T18:00:00.000Z",
-      "statut": "planifiee",
-      "notes": null,
-      "createdAt": "2026-08-01T09:00:00.000Z",
-      "updatedAt": "2026-08-01T09:00:00.000Z"
-    },
-    {
-      "id": "seance3",
-      "encadrantId": "u2",
-      "etudiantId": "u5",
-      "documentId": "doc1",
-      "titre": "Séance 3",
-      "tache": "Livrables",
-      "dateHeure": "2026-08-28T18:00:00.000Z",
-      "statut": "planifiee",
-      "notes": null,
-      "createdAt": "2026-08-01T09:00:00.000Z",
-      "updatedAt": "2026-08-01T09:00:00.000Z"
-    },
-    {
-      "id": "seance4",
-      "encadrantId": "u2",
-      "etudiantId": "u5",
-      "documentId": "doc1",
-      "titre": "Séance 4",
-      "tache": "Rédaction / relecture",
-      "dateHeure": "2026-09-10T18:00:00.000Z",
-      "statut": "planifiee",
-      "notes": null,
-      "createdAt": "2026-08-01T09:00:00.000Z",
-      "updatedAt": "2026-08-01T09:00:00.000Z"
-    },
-    {
-      "encadrantId": "u2",
-      "etudiantId": "u6",
-      "titre": "Séance 1",
-      "tache": "Définition du sujet",
-      "dateHeure": "2026-08-24T17:00:00.000Z",
-      "statut": "planifiee",
-      "createdAt": "2026-08-21T19:45:54.569Z",
-      "updatedAt": "2026-08-21T19:45:54.569Z",
-      "id": "Aeih3NU"
-    },
-    {
-      "encadrantId": "u2",
-      "etudiantId": "u6",
-      "titre": "Séance 2",
-      "tache": "Cahier des charges",
-      "dateHeure": "2026-09-14T17:00:00.000Z",
-      "statut": "planifiee",
-      "createdAt": "2026-08-21T19:45:54.569Z",
-      "updatedAt": "2026-08-21T19:45:54.569Z",
-      "id": "V7MTyhM"
-    },
-    {
-      "encadrantId": "u2",
-      "etudiantId": "u6",
-      "titre": "Séance 3",
-      "tache": "UX/UI",
-      "dateHeure": "2026-10-05T17:00:00.000Z",
-      "statut": "planifiee",
-      "createdAt": "2026-08-21T19:45:54.569Z",
-      "updatedAt": "2026-08-21T19:45:54.569Z",
-      "id": "SrSfOG0"
-    },
-    {
-      "encadrantId": "u2",
-      "etudiantId": "u6",
-      "titre": "Séance 4",
-      "tache": "Conception",
-      "dateHeure": "2026-10-26T17:00:00.000Z",
-      "statut": "planifiee",
-      "createdAt": "2026-08-21T19:45:54.569Z",
-      "updatedAt": "2026-08-21T19:45:54.569Z",
-      "id": "uqXRf8m"
-    },
-    {
-      "encadrantId": "u2",
-      "etudiantId": "u6",
-      "titre": "Séance 5",
-      "tache": "Rédaction / relecture",
-      "dateHeure": "2026-11-16T17:00:00.000Z",
-      "statut": "planifiee",
-      "createdAt": "2026-08-21T19:45:54.569Z",
-      "updatedAt": "2026-08-21T19:45:54.569Z",
-      "id": "VrVAdI0"
-    }
-  ],
-  "demandes-encadrement": [],
-  "reponses-commentaire": [
-    {
-      "id": "rc1",
-      "commentaireMargeId": "cm1",
-      "documentId": "doc7",
-      "auteur": "etudiant",
-      "texte": "Bonne remarque, j'ajoute la taille des deux cohortes (32 et 28 étudiants) dans la version suivante.",
-      "date": "2026-06-11T15:00:00.000Z"
-    },
-    {
-      "id": "rc2",
-      "commentaireMargeId": "cm1",
-      "documentId": "doc7",
-      "auteur": "encadrant",
-      "texte": "Parfait, merci.",
-      "date": "2026-06-11T16:00:00.000Z"
-    },
-    {
-      "commentaireMargeId": "cm1",
-      "documentId": "doc7",
-      "auteur": "etudiant",
-      "texte": "Merci, je corrige aussi la bibliographie en conséquence.",
-      "date": "2026-08-21T20:14:38.427Z",
-      "id": "WVWV-wn"
-    }
-  ],
-  "versions": [
-    {
-      "id": "vd1",
-      "documentId": "doc7",
-      "numero": 3,
-      "statut": "valide",
-      "scoreConformite": 95,
-      "scoreForme": 96,
-      "scoreFond": 94,
-      "scoreCoherence": 94,
-      "urlFichier": null,
-      "texteExtrait": "L'intelligence artificielle générative transforme en profondeur les pratiques pédagogiques dans l'enseignement supérieur.\nCette étude analyse les usages observés auprès de deux cohortes d'étudiants, sur une période de six mois.\nLes résultats apparaissent nuancés : si l'IA accélère certaines tâches, elle interroge la construction de l'esprit critique.",
-      "auteur": "encadrant",
-      "createdAt": "2026-06-10T09:00:00.000Z"
-    }
-  ],
-  "forfaits": [
-    {
-      "id": "forfait-gratuit",
-      "nom": "Découverte",
-      "description": "Pour découvrir la plateforme avec une petite promotion.",
-      "prixMensuel": 0,
-      "devise": "XOF",
-      "maxEtudiants": 20,
-      "maxEncadrants": 3,
-      "fonctionnalites": [
-        "Analyse IA de base",
-        "1 canevas par encadreur"
-      ],
-      "ordre": 0
-    },
-    {
-      "id": "forfait-independant",
-      "nom": "Encadreur indépendant",
-      "description": "Pour un encadreur qui suit ses étudiants hors établissement.",
-      "prixMensuel": 5000,
-      "devise": "XOF",
-      "maxEtudiants": 30,
-      "maxEncadrants": 1,
-      "fonctionnalites": [
-        "Analyse IA selon vos exigences",
-        "Canevas et grilles illimités",
-        "Paiement par mobile money"
-      ],
-      "ordre": 1
-    },
-    {
-      "id": "forfait-etablissement",
-      "nom": "Établissement",
-      "description": "Pour une école ou une UFR gérant plusieurs classes.",
-      "prixMensuel": 150000,
-      "devise": "XOF",
-      "maxEtudiants": 300,
-      "maxEncadrants": 30,
-      "fonctionnalites": [
-        "Classes et groupes illimités",
-        "Normes de l'établissement imposables",
-        "Statistiques d'encadrement",
-        "Support prioritaire"
-      ],
-      "ordre": 2
-    },
-    {
-      "id": "forfait-etablissement-pro",
-      "nom": "Établissement Pro",
-      "description": "Pour une université multi-filières et multi-sites.",
-      "prixMensuel": 350000,
-      "devise": "XOF",
-      "maxEtudiants": null,
-      "maxEncadrants": null,
-      "fonctionnalites": [
-        "Étudiants et encadreurs illimités",
-        "Statistiques avancées",
-        "Support dédié"
-      ],
-      "ordre": 3
-    }
-  ],
-  "abonnements": [
-    {
-      "id": "abo1",
-      "etablissementId": "etab1",
-      "forfaitId": "forfait-etablissement",
-      "statut": "actif",
-      "dateDebut": "2026-01-06T08:00:00.000Z",
-      "dateRenouvellement": "2026-12-06T08:00:00.000Z",
-      "moyenPaiement": "wave",
-      "referencePaiement": "DEMO-WAVE-0001"
-    }
-  ],
-  "public": {
-    "encadrants": [
-      {
-        "id": "u2",
-        "nom": "Kouassi",
-        "prenom": "Jean-Baptiste",
-        "filiere": null
-      },
-      {
-        "id": "u3",
-        "nom": "Sarr",
-        "prenom": "Fatou",
-        "filiere": null
-      },
-      {
-        "id": "u4",
-        "nom": "Fotso",
-        "prenom": "Emmanuel",
-        "filiere": null
-      },
-      {
-        "id": "u14",
-        "nom": "Traoré",
-        "prenom": "Awa",
-        "filiere": null
-      },
-      {
-        "id": "u15",
-        "nom": "Adjovi",
-        "prenom": "Serge",
-        "filiere": null
-      }
-    ],
-    "faq": [
-      {
-        "id": "faq1",
-        "ordre": 1,
-        "question": "Comment fonctionne le score de conformité ?",
-        "reponse": "Le score de conformité (0 à 100) mesure l'écart entre votre document et le profil méthodologique de votre encadreur. Il combine la forme (orthographe, grammaire, mise en page), la structure (canevas de votre encadreur), le fond (argumentation, méthodologie) et la cohérence entre les parties. L'envoi officiel à l'encadreur se débloque une fois le seuil requis atteint."
-      },
-      {
-        "id": "faq2",
-        "ordre": 2,
-        "question": "L'IA modifie-t-elle mon document sans mon accord ?",
-        "reponse": "Non. L'IA ne fait que proposer des suggestions : rien n'est modifié tant que vous n'appliquez pas une correction vous-même. La mise en page d'origine est intégralement conservée, l'IA n'agit que sur le texte."
-      },
-      {
-        "id": "faq3",
-        "ordre": 3,
-        "question": "Comment me rattacher à un encadreur ?",
-        "reponse": "Saisissez le code d'invitation transmis par votre encadreur, ou recherchez-le par nom / établissement s'il est déjà référencé sur la plateforme. Le rattachement se confirme en un clic."
-      },
-      {
-        "id": "faq4",
-        "ordre": 4,
-        "question": "Dans quels formats puis-je exporter mon mémoire ?",
-        "reponse": "À tout moment, vous pouvez exporter votre document au format PDF ou Word (.docx), avec la mise en forme d'origine préservée, pour un usage hors plateforme ou une sauvegarde personnelle."
-      },
-      {
-        "id": "faq5",
-        "ordre": 5,
-        "question": "Comment l'IA apprend-elle des corrections de mon encadreur ?",
-        "reponse": "Lorsqu'un encadreur corrige directement le texte, le système capture l'écart entre la version validée par l'IA et la version corrigée. Chaque correction devient une règle prioritaire appliquée aux analyses suivantes : plus l'encadreur utilise l'outil, plus l'IA se rapproche de ses attentes réelles."
-      }
-    ],
-    "temoignages": [
-      {
-        "id": "temoignage1",
-        "ordre": 1,
-        "nom": "Amina Diallo",
-        "role": "Étudiante en Master 2 Informatique - Université Atlantique de Dakar",
-        "citation": "Le score de conformité m'a évité plusieurs allers-retours inutiles avec mon encadreur : je corrige la forme avant même de lui envoyer mon document, même tard le soir depuis mon téléphone."
-      },
-      {
-        "id": "temoignage2",
-        "ordre": 2,
-        "nom": "Jean-Baptiste Kouassi",
-        "role": "Encadreur - Université Atlantique de Dakar",
-        "citation": "Avec quinze mémoires par promotion, je passe enfin mon temps de relecture sur le fond scientifique. Les corrections répétitives de forme sont déjà faites quand le document m'arrive."
-      },
-      {
-        "id": "temoignage3",
-        "ordre": 3,
-        "nom": "Junior Mbarga",
-        "role": "Étudiant en Master 2 Droit du numérique - Yaoundé",
-        "citation": "Le tuteur IA explique pourquoi une correction est suggérée, pas seulement quoi corriger. J'ai l'impression de progresser, pas juste de suivre des instructions."
-      },
-      {
-        "id": "temoignage4",
-        "ordre": 4,
-        "nom": "Fatou Sarr",
-        "role": "Encadreuse - Université Atlantique de Dakar",
-        "citation": "Configurer mes exigences une fois (normes, grille d'évaluation) puis les voir appliquées automatiquement à chaque étudiant m'a fait gagner un temps considérable."
-      }
-    ]
-  },
-  "sessions": [],
-  "demandes-support": [],
-  "surlignages": [],
-  "promotions": [
-    {
-      "id": "promo1",
-      "etablissementId": "etab1",
-      "libelle": "2026-2027",
-      "anneeDebut": 2026,
-      "anneeFin": 2027,
-      "statut": "active",
-      "filiereIds": [
-        "fil1",
-        "fil2"
-      ],
-      "niveaux": [
-        "licence",
-        "master"
-      ],
-      "dateDebut": "2026-11-01T00:00:00.000Z",
-      "dateFin": "2027-07-31T00:00:00.000Z",
-      "createdAt": "2026-06-15T08:00:00.000Z"
-    },
-    {
-      "id": "promo2",
-      "etablissementId": "etab1",
-      "libelle": "2025-2026",
-      "anneeDebut": 2025,
-      "anneeFin": 2026,
-      "statut": "archivee",
-      "filiereIds": [
-        "fil1",
-        "fil2"
-      ],
-      "niveaux": [
-        "licence",
-        "master"
-      ],
-      "dateDebut": "2025-11-01T00:00:00.000Z",
-      "dateFin": "2026-07-31T00:00:00.000Z",
-      "createdAt": "2025-06-15T08:00:00.000Z"
-    },
-    {
-      "id": "promo3",
-      "etablissementId": "etab1",
-      "libelle": "2024-2025",
-      "anneeDebut": 2024,
-      "anneeFin": 2025,
-      "statut": "archivee",
-      "filiereIds": [
-        "fil1"
-      ],
-      "niveaux": [
-        "master"
-      ],
-      "dateDebut": "2024-11-01T00:00:00.000Z",
-      "dateFin": "2025-07-31T00:00:00.000Z",
-      "createdAt": "2024-06-15T08:00:00.000Z"
-    }
-  ],
-  "normes-etablissement": [
-    {
-      "id": "normes1",
-      "etablissementId": "etab1",
-      "formatCitation": "APA 7",
-      "sourcesMinimum": 20,
-      "typesSourcesAcceptees": [
-        "Revues scientifiques",
-        "Ouvrages",
-        "Thèses et mémoires (dépôts CAMES et universitaires)",
-        "Rapports d'institutions africaines (BAD, CEDEAO, UEMOA)"
-      ],
-      "partiesIntroduction": 5,
-      "positionPagination": "bas_de_page",
-      "styleRedactionnel": "academique_formel",
-      "voix": "impersonnelle",
-      "police": "Times New Roman",
-      "taillePolice": "12pt",
-      "interligne": "1.5",
-      "margesCm": "2.5",
-      "updatedAt": "2026-08-28T10:00:00.000Z",
-      "champsImposes": [
-        "formatCitation",
-        "police"
-      ]
-    }
-  ],
-  "affectations-encadrant": [
-    {
-      "id": "aff1",
-      "etablissementId": "etab1",
-      "encadrantId": "u2",
-      "promotionId": "promo1",
-      "filiereId": "fil1",
-      "niveau": "master",
-      "classeId": "classe1",
-      "groupeId": "groupe1",
-      "createdAt": "2026-06-21T08:00:00.000Z"
-    },
-    {
-      "id": "aff2",
-      "etablissementId": "etab1",
-      "encadrantId": "u14",
-      "promotionId": "promo1",
-      "filiereId": "fil1",
-      "niveau": "licence",
-      "classeId": "classe4",
-      "groupeId": "groupe3",
-      "createdAt": "2026-06-21T08:05:00.000Z"
-    },
-    {
-      "id": "aff3",
-      "etablissementId": "etab1",
-      "encadrantId": "u3",
-      "promotionId": "promo1",
-      "filiereId": "fil2",
-      "niveau": "master",
-      "classeId": "classe2",
-      "groupeId": "groupe2",
-      "createdAt": "2026-06-21T08:10:00.000Z"
-    },
-    {
-      "id": "aff4",
-      "etablissementId": "etab1",
-      "encadrantId": "u15",
-      "promotionId": "promo1",
-      "filiereId": "fil2",
-      "niveau": "master",
-      "classeId": "classe2",
-      "groupeId": null,
-      "createdAt": "2026-06-21T08:12:00.000Z"
-    },
-    {
-      "id": "aff5",
-      "etablissementId": "etab1",
-      "encadrantId": "u14",
-      "promotionId": "promo1",
-      "filiereId": "fil1",
-      "niveau": "master",
-      "classeId": "classe1",
-      "groupeId": null,
-      "createdAt": "2026-06-21T08:15:00.000Z"
-    }
-  ],
-  "invitations-etablissement": [],
-  "departements": [
-    {
-      "id": "dep1",
-      "etablissementId": "etab1",
-      "nom": "UFR Sciences et Technologies",
-      "createdAt": "2026-01-06T08:02:00.000Z"
-    },
-    {
-      "id": "dep2",
-      "etablissementId": "etab1",
-      "nom": "UFR Sciences économiques et de gestion",
-      "createdAt": "2026-01-06T08:03:00.000Z"
-    }
-  ],
-  "disciplines": [
-    {
-      "id": "disc1",
-      "nom": "Informatique",
-      "etablissementId": null,
-      "departementId": null,
-      "createdAt": "2026-01-01T00:00:00.000Z"
-    },
-    {
-      "id": "disc2",
-      "nom": "Sciences de gestion",
-      "etablissementId": null,
-      "departementId": null,
-      "createdAt": "2026-01-01T00:00:00.000Z"
-    },
-    {
-      "id": "disc3",
-      "nom": "Droit",
-      "etablissementId": null,
-      "departementId": null,
-      "createdAt": "2026-01-01T00:00:00.000Z"
-    },
-    {
-      "id": "disc4",
-      "nom": "Droit du numérique",
-      "etablissementId": null,
-      "departementId": null,
-      "createdAt": "2026-01-01T00:00:00.000Z"
-    },
-    {
-      "id": "disc5",
-      "nom": "Économie",
-      "etablissementId": null,
-      "departementId": null,
-      "createdAt": "2026-01-01T00:00:00.000Z"
-    },
-    {
-      "id": "disc6",
-      "nom": "Sociologie",
-      "etablissementId": null,
-      "departementId": null,
-      "createdAt": "2026-01-01T00:00:00.000Z"
-    },
-    {
-      "id": "disc7",
-      "nom": "Santé publique",
-      "etablissementId": null,
-      "departementId": null,
-      "createdAt": "2026-01-01T00:00:00.000Z"
-    },
-    {
-      "id": "disc8",
-      "nom": "Agronomie",
-      "etablissementId": null,
-      "departementId": null,
-      "createdAt": "2026-01-01T00:00:00.000Z"
-    },
-    {
-      "id": "disc9",
-      "nom": "Génie civil",
-      "etablissementId": null,
-      "departementId": null,
-      "createdAt": "2026-01-01T00:00:00.000Z"
-    },
-    {
-      "id": "disc10",
-      "nom": "Sciences de l'éducation",
-      "etablissementId": null,
-      "departementId": null,
-      "createdAt": "2026-01-01T00:00:00.000Z"
-    },
-    {
-      "id": "disc11",
-      "nom": "Lettres modernes",
-      "etablissementId": null,
-      "departementId": null,
-      "createdAt": "2026-01-01T00:00:00.000Z"
-    },
-    {
-      "id": "disc12",
-      "nom": "Géographie",
-      "etablissementId": null,
-      "departementId": null,
-      "createdAt": "2026-01-01T00:00:00.000Z"
-    }
-  ],
-  "messages-projet": [
-    {
-      "id": "mp1",
-      "documentId": "doc1",
-      "auteurId": "u2",
-      "auteurRole": "encadrant",
-      "texte": "Bonjour Amina, pensez à importer votre chapitre méthodologie avant notre séance de jeudi.",
-      "date": "2026-10-20T09:15:00.000Z",
-      "lu": true
-    },
-    {
-      "id": "mp2",
-      "documentId": "doc1",
-      "auteurId": "u5",
-      "auteurRole": "etudiant",
-      "texte": "Bien reçu, je l'importe d'ici mercredi soir.",
-      "date": "2026-10-20T11:02:00.000Z",
-      "lu": true
-    }
-  ],
-  "contenus-documents": [
-    {
-      "id": "doc1",
-      "documentId": "doc1",
-      "texte": "## IMPACT DE L'IA GÉNÉRATIVE SUR LA PÉDAGOGIE UNIVERSITAIRE\nMémoire de Master 2 Informatique - Université Atlantique de Dakar\nPrésenté par Amina Diallo, sous la direction de Jean-Baptiste Kouassi\n\n## INTRODUCTION\nDepuis 2023, les outils d'intelligence artificielle générative se sont diffusés très rapidement dans les universités d'Afrique de l'Ouest. Au Sénégal, les étudiants les utilisent pour rédiger, traduire et réviser leurs travaux, souvent depuis leur téléphone, tandis que les enseignants s'interrogent sur la place à leur accorder dans l'évaluation.\nDans ce contexte, une question se pose : quel est l'impact de l'utilisation de l'IA générative sur les résultats académiques des étudiants de Master ?\nL'objectif de ce travail est d'analyser l'impact de ces outils sur la réussite des étudiants et de proposer des recommandations pour leur intégration pédagogique.\nPlus de 80 % des étudiants sénégalais utiliseraient déjà ChatGPT chaque semaine.\n\n## CHAPITRE 1 : ÉTAT DE L'ART\nLes travaux sur l'IA générative en éducation sont récents. Kasneci et al. (2023) identifient des opportunités pour l'apprentissage personnalisé mais aussi des risques liés à la fiabilité des contenus produits. L'UNESCO (2023) recommande d'encadrer leur usage dans l'enseignement supérieur et insiste sur la formation des enseignants.\nEn Afrique, peu d'études empiriques existent. Les rapports de l'Association des universités africaines soulignent surtout les inégalités d'accès à Internet et aux équipements, qui conditionnent l'usage de ces outils.\nCe chapitre montre que la littérature reste majoritairement produite dans les pays du Nord et que le contexte des universités ouest-africaines, marqué par des effectifs importants et des ressources limitées, est peu étudié.\n\n## CHAPITRE 2 : MÉTHODOLOGIE\nNous avons mené une enquête par questionnaire en ligne auprès de 120 étudiants de Master de trois facultés de Dakar, entre mars et mai 2026. Le questionnaire comportait 25 questions fermées sur la fréquence d'usage, les tâches réalisées avec l'IA et la perception de son utilité.\nNous avons également réalisé six entretiens semi-directifs avec des enseignants.\nLes données ont été analysées par statistiques descriptives (fréquences et pourcentages) avec le logiciel R.\n\n## CHAPITRE 3 : RÉSULTATS\n68 % des répondants déclarent utiliser un outil d'IA générative au moins une fois par semaine. Les usages les plus fréquents sont la reformulation de textes (54 %), la recherche d'explications sur un cours (47 %) et la traduction depuis l'anglais (39 %).\nLes étudiants qui utilisent souvent l'IA déclarent se sentir plus efficaces dans la rédaction de leurs devoirs. Les enseignants interrogés expriment des inquiétudes sur le plagiat et sur la difficulté d'évaluer le travail personnel des étudiants.\nCes résultats montrent que l'IA générative améliore les résultats académiques des étudiants.\n\n## CONCLUSION\nL'IA générative est désormais présente dans le quotidien des étudiants de Master à Dakar. Ce travail a montré son impact positif sur la réussite académique. Il est recommandé aux universités de former les enseignants et d'adopter une charte d'usage.\n\n## BIBLIOGRAPHIE\nKasneci, E. et al. (2023). ChatGPT for good? On opportunities and challenges of large language models for education. Learning and Individual Differences, 103.\nUNESCO (2023). Guidance for generative AI in education and research. Paris : UNESCO.",
-      "html": null,
-      "origine": "import",
-      "updatedAt": "2026-10-18T10:00:00.000Z"
-    }
-  ],
-  "journal-audit": []
+  ]
 }
