@@ -972,7 +972,8 @@
           "emplacement": null,
           "explication": "Les figures et tableaux doivent être numérotés en continu, sans saut ni doublon.",
           "recommandation": "Utilisez Références > Insérer une légende pour une numérotation automatique.",
-          "source": "locale"
+          "source": "locale",
+          "confirmation": "non_confirmee"
         },
         {
           "regleId": "PRE-VOLUME",
@@ -1004,7 +1005,8 @@
           "emplacement": null,
           "explication": "Le travail académique s'écrit avec le « nous » de modestie ou des tournures impersonnelles.",
           "recommandation": "Remplacez « je » par « nous » (et « mon, ma, mes » par « notre, nos »).",
-          "source": "locale"
+          "source": "locale",
+          "confirmation": "non_confirmee"
         },
         {
           "regleId": "LAN-NOUS",
@@ -1029,7 +1031,8 @@
           "emplacement": null,
           "explication": "Un sigle doit être développé à sa première occurrence ou figurer dans la liste des sigles.",
           "recommandation": "Développez le sigle à sa première occurrence, par exemple « nom complet (LMS) ».",
-          "source": "locale"
+          "source": "locale",
+          "confirmation": "non_confirmee"
         },
         {
           "regleId": "LAN-TYPO",
@@ -1103,7 +1106,8 @@
           "emplacement": null,
           "explication": "Chaque référence doit comporter au minimum un auteur, un titre et une année.",
           "recommandation": "Complétez la référence avec son année de publication (ou « s. d. » si elle est inconnue).",
-          "source": "locale"
+          "source": "locale",
+          "confirmation": "non_confirmee"
         },
         {
           "regleId": "CIT-SOURCES-FIGURES",
@@ -1114,7 +1118,8 @@
           "emplacement": null,
           "explication": "Chaque tableau, figure ou image doit indiquer sa source, y compris « Source : auteur ».",
           "recommandation": "Ajoutez sous l'élément une ligne « Source : ... ».",
-          "source": "locale"
+          "source": "locale",
+          "confirmation": "non_confirmee"
         },
         {
           "regleId": "PRE-CITATIONS-LONGUES",
@@ -1400,6 +1405,236 @@
       "source": "locale",
       "modele": null,
       "createdAt": "2026-11-20T14:00:00.000Z"
+    },
+    {
+      "id": "analyse-depot-moussa-1",
+      "depotId": "depot-moussa-1",
+      "etudiantId": "etu-moussa-diop",
+      "sections": [
+        {
+          "livrableId": "STR-INTRO",
+          "trouvee": true,
+          "debut": 0,
+          "fin": 228,
+          "titre": null
+        }
+      ],
+      "resultats": [
+        {
+          "regleId": "STR-INTRO",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-FORMAT",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-POLICE",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-INTERLIGNE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_respectee",
+          "erreur": "Interligne dominant de 1,15 au lieu de 1,5.",
+          "extrait": null,
+          "emplacement": "Corps du texte",
+          "explication": "Un interligne de 1,5 facilite la lecture et les annotations.",
+          "recommandation": "Paragraphe > Interligne : 1,5 ligne (sur le style « Normal »).",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-ALIGNEMENT",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-MARGES",
+          "livrableId": "STR-INTRO",
+          "statut": "non_respectee",
+          "erreur": "Marge gauche + reliure de 2,5 cm au lieu de 3,5 cm (2,5 cm + 1 cm de reliure).",
+          "extrait": null,
+          "emplacement": "Marge gauche",
+          "explication": "La marge gauche doit laisser 1 cm supplémentaire pour la reliure.",
+          "recommandation": "Mise en page > Marges personnalisées : gauche 2,5 cm et reliure 1 cm.",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-ESPACEMENT",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-RETRAIT",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-PAGINATION",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-TITRES",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-FIGURES",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": "Aucune légende de figure ou de tableau détectée.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-NOUS",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-SIGLES",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TYPO",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-DIRECTES",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-SOURCES-FIGURES",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": "Aucune figure ni tableau détecté.",
+          "source": "locale"
+        },
+        {
+          "regleId": "PRE-CITATIONS-LONGUES",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-PROBLEMATIQUE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Problématique détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-QUESTIONS",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Question de recherche détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-HYPOTHESES",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Hypothèse détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "RIG-OBJECTIFS",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Objectif détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-IMPERSONNEL",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TON",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-GRAMMAIRE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-SYNTAXE",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "LAN-TEMPS",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-REFERENCEMENT",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        },
+        {
+          "regleId": "CIT-PARAPHRASES",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale"
+        }
+      ],
+      "source": "locale",
+      "modele": null,
+      "createdAt": "2026-11-25T14:00:00.000Z"
     },
     {
       "id": "analyse-depot-awa-2",
@@ -1691,7 +1926,8 @@
           "emplacement": null,
           "explication": "Un sigle doit être développé à sa première occurrence ou figurer dans la liste des sigles.",
           "recommandation": "Développez le sigle à sa première occurrence, par exemple « nom complet (LMS) ».",
-          "source": "locale"
+          "source": "locale",
+          "confirmation": "non_confirmee"
         },
         {
           "regleId": "LAN-TYPO",
@@ -1765,7 +2001,8 @@
           "emplacement": null,
           "explication": "Chaque référence doit comporter au minimum un auteur, un titre et une année.",
           "recommandation": "Complétez la référence avec son année de publication (ou « s. d. » si elle est inconnue).",
-          "source": "locale"
+          "source": "locale",
+          "confirmation": "non_confirmee"
         },
         {
           "regleId": "CIT-SOURCES-FIGURES",
@@ -2058,236 +2295,6 @@
       "source": "locale",
       "modele": null,
       "createdAt": "2026-11-27T14:00:00.000Z"
-    },
-    {
-      "id": "analyse-depot-moussa-1",
-      "depotId": "depot-moussa-1",
-      "etudiantId": "etu-moussa-diop",
-      "sections": [
-        {
-          "livrableId": "STR-INTRO",
-          "trouvee": true,
-          "debut": 0,
-          "fin": 228,
-          "titre": null
-        }
-      ],
-      "resultats": [
-        {
-          "regleId": "STR-INTRO",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-FORMAT",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-POLICE",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-INTERLIGNE",
-          "livrableId": "STR-INTRO",
-          "statut": "non_respectee",
-          "erreur": "Interligne dominant de 1,15 au lieu de 1,5.",
-          "extrait": null,
-          "emplacement": "Corps du texte",
-          "explication": "Un interligne de 1,5 facilite la lecture et les annotations.",
-          "recommandation": "Paragraphe > Interligne : 1,5 ligne (sur le style « Normal »).",
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-ALIGNEMENT",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-MARGES",
-          "livrableId": "STR-INTRO",
-          "statut": "non_respectee",
-          "erreur": "Marge gauche + reliure de 2,5 cm au lieu de 3,5 cm (2,5 cm + 1 cm de reliure).",
-          "extrait": null,
-          "emplacement": "Marge gauche",
-          "explication": "La marge gauche doit laisser 1 cm supplémentaire pour la reliure.",
-          "recommandation": "Mise en page > Marges personnalisées : gauche 2,5 cm et reliure 1 cm.",
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-ESPACEMENT",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-RETRAIT",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-PAGINATION",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-TITRES",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-FIGURES",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": "Aucune légende de figure ou de tableau détectée.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-NOUS",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-SIGLES",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-TYPO",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-DIRECTES",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-SOURCES-FIGURES",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": "Aucune figure ni tableau détecté.",
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-CITATIONS-LONGUES",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "RIG-PROBLEMATIQUE",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Problématique détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
-        },
-        {
-          "regleId": "RIG-QUESTIONS",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Question de recherche détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
-        },
-        {
-          "regleId": "RIG-HYPOTHESES",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Hypothèse détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
-        },
-        {
-          "regleId": "RIG-OBJECTIFS",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Objectif détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-IMPERSONNEL",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-TON",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-ORTHOGRAPHE",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-GRAMMAIRE",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-SYNTAXE",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-TEMPS",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-REFERENCEMENT",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-PARAPHRASES",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        }
-      ],
-      "source": "locale",
-      "modele": null,
-      "createdAt": "2026-11-25T14:00:00.000Z"
     }
   ],
   "etats-livrables": [

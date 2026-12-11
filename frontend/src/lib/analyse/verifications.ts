@@ -46,6 +46,19 @@ const OK: Verdict = { statut: "respectee" };
 const ProblemeDocx = (explication: string): Verdict => ({ statut: "non_evaluee", explication });
 const SANS_DOCX =
   "Cette mise en forme ne peut pas être lue dans un PDF. Déposez la version .docx pour qu'elle soit contrôlée.";
+const SUFFIXE_ESTIMATION = " (mesure estimée sur le PDF)";
+
+/**
+ * Police acceptée : Times New Roman ou Arial, quelle que soit l'écriture du nom. Les clones
+ * métriquement identiques que LibreOffice substitue à ces polices quand elles ne sont pas
+ * installées (Liberation Serif / Tinos, Liberation Sans / Arimo) sont considérés comme équivalents :
+ * même dessin de caractères, même encombrement.
+ */
+export function policeAcceptee(nom: string): boolean {
+  return /timesnewroman|^times|arial|liberationserif|liberationsans|tinos|arimo/i.test(
+    nom.replace(/[\s_-]/g, "")
+  );
+}
 
 function nonRespectee(constats: Constat[]): Verdict {
   return constats.length === 0
@@ -196,10 +209,23 @@ function proche(valeur: number, cible: number, tolerance: number) {
 
 function verifierPresentation(e: EntreeVerification): Verdict {
   const mf = e.miseEnForme;
-  const docx = mf?.format === "docx";
+  // Sur un PDF, la mise en forme est mesurée (et non lue) : tolérances élargies et mention
+  // « estimée » dans les erreurs.
+  const estimee = mf?.estimee === true;
+  const suffixe = estimee ? SUFFIXE_ESTIMATION : "";
+  const tolerance = estimee
+    ? { marge: 0.5, interligne: 0.2, taille: 0.5, justifiee: 0.75, retrait: 0.5 }
+    : { marge: 0.3, interligne: 0.1, taille: 0, justifiee: 0.8, retrait: 0.6 };
+  const introuvable = (message: string): Verdict =>
+    ProblemeDocx(mf?.format === "pdf" ? `${message} ${SANS_DOCX}` : message);
+  // Règles qui ne dépendent pas (ou pas seulement) de la mise en forme du fichier.
+  if (e.regleId === "PRE-TITRES") return verifierTitres(e);
+  if (e.regleId === "PRE-FIGURES") return verifierFigures(e);
+  if (e.regleId === "PRE-VOLUME") return verifierVolume(e);
+  if (!mf) return ProblemeDocx("Mise en forme du fichier introuvable.");
   switch (e.regleId) {
     case "PRE-FORMAT": {
-      if (!mf?.largeurPageMm || !mf.hauteurPageMm)
+      if (!mf.largeurPageMm || !mf.hauteurPageMm)
         return ProblemeDocx("Dimensions de page introuvables.");
       const [l, h] = [
         Math.min(mf.largeurPageMm, mf.hauteurPageMm),
@@ -216,22 +242,21 @@ function verifierPresentation(e: EntreeVerification): Verdict {
       ]);
     }
     case "PRE-POLICE": {
-      if (!docx) return ProblemeDocx(SANS_DOCX);
       const police = mf.police;
       if (!police?.nom && !police?.tailleDominantePt)
-        return ProblemeDocx("Police du corps du texte introuvable.");
+        return introuvable("Police du corps du texte introuvable.");
       const constats: Constat[] = [];
-      if (police.nom && !/times new roman|arial/i.test(police.nom)) {
+      if (police.nom && !policeAcceptee(police.nom)) {
         constats.push({
-          erreur: `Police dominante « ${police.nom} » au lieu de Times New Roman ou Arial.`,
+          erreur: `Police dominante « ${police.nom} » au lieu de Times New Roman ou Arial${suffixe}.`,
           emplacement: "Corps du texte",
           explication: "La police du corps du texte doit être Times New Roman ou Arial.",
           recommandation: "Appliquez Times New Roman ou Arial au style « Normal ».",
         });
       }
-      if (police.tailleDominantePt && police.tailleDominantePt !== 12) {
+      if (police.tailleDominantePt && !proche(police.tailleDominantePt, 12, tolerance.taille)) {
         constats.push({
-          erreur: `Taille dominante ${police.tailleDominantePt} pt au lieu de 12 pt.`,
+          erreur: `Taille dominante ${String(police.tailleDominantePt).replace(".", ",")} pt au lieu de 12 pt${suffixe}.`,
           emplacement: "Corps du texte",
           explication: "Le corps du texte doit être en 12 pt.",
           recommandation: "Réglez la taille du style « Normal » sur 12 pt.",
@@ -240,39 +265,38 @@ function verifierPresentation(e: EntreeVerification): Verdict {
       return nonRespectee(constats);
     }
     case "PRE-INTERLIGNE":
-      if (!docx) return ProblemeDocx(SANS_DOCX);
-      if (mf.interligneDominant === null) return ProblemeDocx("Interligne introuvable.");
-      if (proche(mf.interligneDominant, 1.5, 0.1)) return OK;
+      if (mf.interligneDominant === null) return introuvable("Interligne introuvable.");
+      if (proche(mf.interligneDominant, 1.5, tolerance.interligne)) return OK;
       return nonRespectee([
         {
-          erreur: `Interligne dominant de ${String(mf.interligneDominant).replace(".", ",")} au lieu de 1,5.`,
+          erreur: `Interligne dominant de ${String(mf.interligneDominant).replace(".", ",")} au lieu de 1,5${suffixe}.`,
           emplacement: "Corps du texte",
           explication: "Un interligne de 1,5 facilite la lecture et les annotations.",
           recommandation: "Paragraphe > Interligne : 1,5 ligne (sur le style « Normal »).",
         },
       ]);
     case "PRE-ALIGNEMENT":
-      if (!docx) return ProblemeDocx(SANS_DOCX);
       if (mf.partJustifiee === null)
-        return ProblemeDocx("Aucun paragraphe de corps de texte trouvé.");
-      if (mf.partJustifiee >= 0.8) return OK;
+        return introuvable("Pas assez de corps de texte pour mesurer l'alignement.");
+      if (mf.partJustifiee >= tolerance.justifiee) return OK;
       return nonRespectee([
         {
-          erreur: `${Math.round(mf.partJustifiee * 100)} % des paragraphes sont justifiés (80 % attendus).`,
+          erreur: estimee
+            ? `${Math.round(mf.partJustifiee * 100)} % des lignes pleines atteignent la marge droite : le texte ne semble pas justifié${suffixe}.`
+            : `${Math.round(mf.partJustifiee * 100)} % des paragraphes sont justifiés (80 % attendus).`,
           emplacement: "Corps du texte",
           explication: "Le corps du texte doit être justifié.",
           recommandation: "Sélectionnez le texte et appliquez l'alignement « Justifié » (Ctrl+J).",
         },
       ]);
     case "PRE-MARGES": {
-      if (!docx) return ProblemeDocx(SANS_DOCX);
       const m = mf.margesCm;
-      if (!m) return ProblemeDocx("Marges introuvables.");
+      if (!m) return introuvable("Marges introuvables.");
       const constats: Constat[] = [];
       const cote = (nom: string, valeur: number) => {
-        if (!proche(valeur, 2.5, 0.3)) {
+        if (!proche(valeur, 2.5, tolerance.marge)) {
           constats.push({
-            erreur: `Marge ${nom} de ${String(valeur).replace(".", ",")} cm au lieu de 2,5 cm.`,
+            erreur: `Marge ${nom} de ${String(valeur).replace(".", ",")} cm au lieu de 2,5 cm${suffixe}.`,
             emplacement: `Marge ${nom}`,
             explication: "Les marges doivent être de 2,5 cm.",
             recommandation: "Mise en page > Marges > Marges personnalisées.",
@@ -280,13 +304,21 @@ function verifierPresentation(e: EntreeVerification): Verdict {
         }
       };
       cote("haute", m.haut);
-      cote("basse", m.bas);
+      // Sur un PDF, le texte d'une page s'arrête rarement pile sur la marge basse : il peut
+      // manquer jusqu'à une ligne. Une marge mesurée plus grande d'au plus une ligne est admise.
+      const hauteurLigneCm =
+        estimee && mf.police?.tailleDominantePt
+          ? (mf.police.tailleDominantePt * 1.15 * (mf.interligneDominant ?? 1.5) * 2.54) / 72
+          : 0;
+      if (!(m.bas >= 2.5 - tolerance.marge && m.bas <= 2.5 + tolerance.marge + hauteurLigneCm)) {
+        cote("basse", m.bas);
+      }
       cote("droite", m.droite);
       // La reliure peut être réglée comme « marge de reliure » ou incluse dans la marge gauche.
       const gaucheTotale = m.gauche + m.reliure;
-      if (!proche(gaucheTotale, 3.5, 0.3)) {
+      if (!proche(gaucheTotale, 3.5, tolerance.marge)) {
         constats.push({
-          erreur: `Marge gauche + reliure de ${String(Math.round(gaucheTotale * 100) / 100).replace(".", ",")} cm au lieu de 3,5 cm (2,5 cm + 1 cm de reliure).`,
+          erreur: `Marge gauche + reliure de ${String(Math.round(gaucheTotale * 100) / 100).replace(".", ",")} cm au lieu de 3,5 cm (2,5 cm + 1 cm de reliure)${suffixe}.`,
           emplacement: "Marge gauche",
           explication: "La marge gauche doit laisser 1 cm supplémentaire pour la reliure.",
           recommandation: "Mise en page > Marges personnalisées : gauche 2,5 cm et reliure 1 cm.",
@@ -295,12 +327,11 @@ function verifierPresentation(e: EntreeVerification): Verdict {
       return nonRespectee(constats);
     }
     case "PRE-ESPACEMENT":
-      if (!docx) return ProblemeDocx(SANS_DOCX);
-      if (mf.espacementApresDominantPt === null) return ProblemeDocx("Espacement introuvable.");
+      if (mf.espacementApresDominantPt === null) return introuvable("Espacement introuvable.");
       if (mf.espacementApresDominantPt >= 0 && mf.espacementApresDominantPt <= 12) return OK;
       return nonRespectee([
         {
-          erreur: `Espacement après paragraphe de ${mf.espacementApresDominantPt} pt (12 pt maximum).`,
+          erreur: `Espacement après paragraphe de ${mf.espacementApresDominantPt} pt (12 pt maximum)${suffixe}.`,
           emplacement: "Corps du texte",
           explication:
             "Un espacement trop important entre paragraphes allonge artificiellement le document.",
@@ -308,13 +339,12 @@ function verifierPresentation(e: EntreeVerification): Verdict {
         },
       ]);
     case "PRE-RETRAIT":
-      if (!docx) return ProblemeDocx(SANS_DOCX);
       if (mf.partRetraitPremiereLigne === null)
-        return ProblemeDocx("Aucun paragraphe de corps de texte trouvé.");
-      if (mf.partRetraitPremiereLigne >= 0.6) return OK;
+        return introuvable("Pas assez de paragraphes pour mesurer le retrait de première ligne.");
+      if (mf.partRetraitPremiereLigne >= tolerance.retrait) return OK;
       return nonRespectee([
         {
-          erreur: `${Math.round(mf.partRetraitPremiereLigne * 100)} % des paragraphes ont un retrait de première ligne (60 % attendus).`,
+          erreur: `${Math.round(mf.partRetraitPremiereLigne * 100)} % des paragraphes ont un retrait de première ligne (${Math.round(tolerance.retrait * 100)} % attendus)${suffixe}.`,
           emplacement: "Corps du texte",
           explication: "Le retrait de première ligne signale le début de chaque paragraphe.",
           recommandation:
@@ -322,7 +352,7 @@ function verifierPresentation(e: EntreeVerification): Verdict {
         },
       ]);
     case "PRE-PAGINATION":
-      if (mf?.numerotationPages === null || mf?.numerotationPages === undefined) {
+      if (mf.numerotationPages === null || mf.numerotationPages === undefined) {
         return ProblemeDocx("Impossible de déterminer si les pages sont numérotées.");
       }
       if (mf.numerotationPages) return OK;
@@ -335,12 +365,6 @@ function verifierPresentation(e: EntreeVerification): Verdict {
           recommandation: "Insertion > Numéro de page > Bas de page.",
         },
       ]);
-    case "PRE-TITRES":
-      return verifierTitres(e);
-    case "PRE-FIGURES":
-      return verifierFigures(e);
-    case "PRE-VOLUME":
-      return verifierVolume(e);
     default:
       return { statut: "non_evaluee", explication: "Vérification non disponible." };
   }

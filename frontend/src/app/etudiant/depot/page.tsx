@@ -163,8 +163,8 @@ export default function DepotPage() {
             <CardTitle className="text-base">Fichier</CardTitle>
             <CardDescription>
               Formats .docx ou .pdf, {tailleMaxMo} Mo maximum ({LIBELLES_NIVEAU[profil.niveau]}).
-              Préférez le .docx : la mise en page (police, marges, interligne) ne peut être
-              contrôlée que sur ce format.
+              Préférez le .docx : sa mise en page est lue exactement, alors que sur un PDF elle est
+              estimée à partir de la position du texte.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">

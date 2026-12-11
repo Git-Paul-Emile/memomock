@@ -200,6 +200,9 @@ export interface MiseEnForme {
   espacementApresDominantPt: number | null;
   numerotationPages: boolean | null;
   partTitresStyles: number | null; // 0..1 des titres détectés qui utilisent un style de titre
+  // Vrai quand les valeurs sont mesurées à partir de la position du texte (PDF) et non lues dans
+  // les styles du document : ce sont alors des estimations.
+  estimee?: boolean;
 }
 
 /** Une version déposée par un étudiant. Chaque nouveau dépôt devient la version courante. */
@@ -241,6 +244,12 @@ export interface ResultatRegle {
   explication?: string | null;
   recommandation?: string | null;
   source: SourceAnalyse;
+  /**
+   * Pour une erreur issue d'un contrôle textuel automatique (motif, comptage) : l'IA l'a-t-elle
+   * confirmée au vu du contexte ? Absent pour les mesures exactes (marges, police...) et pour les
+   * résultats produits par l'IA elle-même.
+   */
+  confirmation?: "confirmee_ia" | "non_confirmee" | null;
 }
 
 /** Découpage du texte d'un dépôt en parties (livrables). Positions dans `ContenuDepot.texte`. */

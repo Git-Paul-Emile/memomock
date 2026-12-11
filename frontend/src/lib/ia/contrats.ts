@@ -22,12 +22,32 @@ export interface RegleAEvaluer {
   option?: string | null;
 }
 
+/**
+ * Erreur détectée par un contrôle textuel automatique, soumise à l'IA pour écarter les faux
+ * positifs (ex. « je » à l'intérieur d'une citation, sigle développé autrement).
+ */
+export interface ConstatAConfirmer {
+  id: string;
+  regle: string; // libellé et critère de la règle
+  erreur: string;
+  extrait: string | null;
+  // Texte autour de l'emplacement de l'erreur.
+  contexte: string;
+}
+
+export interface VerdictConstat {
+  constatId: string;
+  confirme: boolean;
+  justification: string | null;
+}
+
 export interface RequeteAnalyse {
   niveau: Niveau;
   filiere: string;
   type: TypeDepot;
   parties: PartieAnalysee[];
   regles: RegleAEvaluer[];
+  constats: ConstatAConfirmer[];
 }
 
 export interface EvaluationIA {
@@ -44,4 +64,5 @@ export interface ReponseAnalyse {
   source: "gemini";
   modele: string;
   evaluations: EvaluationIA[];
+  verdicts: VerdictConstat[];
 }

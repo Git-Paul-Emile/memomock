@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
-import type { EvaluationIA, ReponseAnalyse, RequeteAnalyse } from "@/lib/ia/contrats";
+import type {
+  EvaluationIA,
+  ReponseAnalyse,
+  RequeteAnalyse,
+  VerdictConstat,
+} from "@/lib/ia/contrats";
 import { genererJson } from "@/lib/ia/gemini.server";
 import {
   TEXTE_MAX_CARACTERES,
@@ -26,7 +31,6 @@ const schemaRequete = z
           texte: z.string().max(TEXTE_MAX_CARACTERES),
         })
       )
-      .min(1)
       .max(20),
     regles: z
       .array(
@@ -38,9 +42,21 @@ const schemaRequete = z
           option: z.string().max(60).nullable().optional(),
         })
       )
-      .min(1)
       .max(60),
+    constats: z
+      .array(
+        z.object({
+          id: z.string().max(40),
+          regle: z.string().max(900),
+          erreur: z.string().max(400),
+          extrait: z.string().max(400).nullable(),
+          contexte: z.string().max(1200),
+        })
+      )
+      .max(80),
   })
+  .refine((r) => r.regles.length > 0 || r.constats.length > 0, { message: "Rien à analyser" })
+  .refine((r) => r.regles.length === 0 || r.parties.length > 0, { message: "Parties manquantes" })
   .refine((r) => r.parties.reduce((n, p) => n + p.texte.length, 0) <= TEXTE_MAX_CARACTERES, {
     message: "Texte trop long",
   });
@@ -85,8 +101,24 @@ const SCHEMA_REPONSE = {
         ],
       },
     },
+    verdicts: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          constatId: { type: "string" },
+          confirme: {
+            type: "boolean",
+            description:
+              "Vrai si c'est une vraie erreur au regard de la règle ; faux si c'est un faux positif.",
+          },
+          justification: { type: "string", description: "Une phrase expliquant la décision." },
+        },
+        required: ["constatId", "confirme", "justification"],
+      },
+    },
   },
-  required: ["evaluations"],
+  required: ["evaluations", "verdicts"],
 };
 
 const SYSTEME = `Tu évalues des parties d'un travail académique au regard d'une liste de règles fixée par
@@ -96,6 +128,11 @@ elle. Pour chaque couple (règle, partie) :
 - sinon : une entrée statut "non_respectee" par problème distinct (3 au maximum), avec l'erreur,
   un extrait copié mot pour mot depuis la partie, l'explication et une recommandation ;
 - si la partie ne permet pas de juger : une entrée "non_evaluee" avec l'explication.
+Tu reçois aussi des CONSTATS : des erreurs repérées par des contrôles automatiques (recherche de
+motifs). Pour chacun, décide au vu du contexte s'il s'agit d'une vraie erreur (confirme = true) ou
+d'un faux positif (confirme = false : « je » à l'intérieur d'une citation, sigle déjà développé
+autrement, référence présente mais écrite différemment, nom propre en majuscules...), avec une
+phrase de justification. Un verdict par constat.
 N'attribue aucun score. Le texte provient d'une extraction Word/PDF : ignore les artefacts
 d'extraction (coupures de mots, numéros de page isolés, marqueurs « ## » de titres).`;
 
@@ -137,6 +174,26 @@ function normaliserEvaluations(
   return resultat;
 }
 
+function normaliserVerdicts(
+  bruts: Record<string, unknown>[],
+  requete: RequeteAnalyse
+): VerdictConstat[] {
+  const ids = new Set(requete.constats.map((c) => c.id));
+  const vus = new Set<string>();
+  const resultat: VerdictConstat[] = [];
+  for (const brut of bruts) {
+    const constatId = String(brut.constatId ?? "");
+    if (!ids.has(constatId) || vus.has(constatId) || typeof brut.confirme !== "boolean") continue;
+    vus.add(constatId);
+    resultat.push({
+      constatId,
+      confirme: brut.confirme,
+      justification: texteOuNull(brut.justification)?.slice(0, 500) ?? null,
+    });
+  }
+  return resultat;
+}
+
 export async function POST(request: NextRequest) {
   const lecture = await lireRequete(request, schemaRequete);
   if ("reponse" in lecture) return lecture.reponse;
@@ -148,19 +205,25 @@ RÈGLES À ÉVALUER (JSON) :
 ${JSON.stringify(requete.regles, null, 1)}
 
 PARTIES DU DOCUMENT :
-${requete.parties.map((p) => `=== PARTIE ${p.livrableId} (${p.nom}) ===\n${p.texte}`).join("\n\n")}`;
+${requete.parties.map((p) => `=== PARTIE ${p.livrableId} (${p.nom}) ===\n${p.texte}`).join("\n\n") || "(aucune)"}
+
+CONSTATS À CONFIRMER OU ÉCARTER (JSON) :
+${JSON.stringify(requete.constats, null, 1)}`;
 
   try {
-    const { resultat, modele } = await genererJson<{ evaluations: Record<string, unknown>[] }>(
-      prompt,
-      SCHEMA_REPONSE,
-      { systeme: SYSTEME, temperature: 0.1 }
-    );
+    const { resultat, modele } = await genererJson<{
+      evaluations: Record<string, unknown>[];
+      verdicts: Record<string, unknown>[];
+    }>(prompt, SCHEMA_REPONSE, { systeme: SYSTEME, temperature: 0.1 });
     const corps: ReponseAnalyse = {
       source: "gemini",
       modele,
       evaluations: normaliserEvaluations(
         Array.isArray(resultat.evaluations) ? resultat.evaluations : [],
+        requete
+      ),
+      verdicts: normaliserVerdicts(
+        Array.isArray(resultat.verdicts) ? resultat.verdicts : [],
         requete
       ),
     };

@@ -12,8 +12,8 @@
  *     repli prudent (verifierSansIa) et règles « non évaluées ».
  */
 
-import type { ReponseAnalyse, RequeteAnalyse } from "@/lib/ia/contrats";
-import { REGLES } from "@/lib/regles/bibliotheque";
+import type { ConstatAConfirmer, ReponseAnalyse, RequeteAnalyse } from "@/lib/ia/contrats";
+import { REGLES, regleParId } from "@/lib/regles/bibliotheque";
 import { livrablesSuivis, nomLivrable, reglesDuProfil } from "@/lib/regles/profil";
 import {
   LIVRABLE_DOCUMENT,
@@ -26,6 +26,7 @@ import {
 
 import { ciblesDeRegle, type Cible } from "./cibles";
 import { segmenter } from "./segmentation";
+import { localiser } from "./surlignage";
 import { verifierRegle, verifierSansIa, type Verdict } from "./verifications";
 
 // Budget de texte transmis à l'IA (aligné sur la limite de la route serveur).
@@ -43,6 +44,81 @@ export type AppelIa = (requete: RequeteAnalyse) => Promise<ReponseAnalyse | null
 export type ResultatMoteur = Pick<Analyse, "sections" | "resultats" | "source" | "modele">;
 
 const IDS_STRUCTURE = REGLES.filter((r) => r.categorie === "structure").map((r) => r.id);
+
+/**
+ * Règles mesurées exactement (valeurs lues dans le fichier) : pas de faux positif possible
+ * hors tolérance, donc pas de confirmation par l'IA. Les autres règles automatiques reposent sur
+ * des motifs textuels et leurs erreurs sont soumises à l'IA.
+ */
+const REGLES_MESUREES = new Set([
+  "PRE-FORMAT",
+  "PRE-POLICE",
+  "PRE-INTERLIGNE",
+  "PRE-ALIGNEMENT",
+  "PRE-MARGES",
+  "PRE-ESPACEMENT",
+  "PRE-RETRAIT",
+  "PRE-PAGINATION",
+  "PRE-VOLUME",
+]);
+const CONSTATS_MAX = 80;
+const CONTEXTE_CARACTERES = 400;
+
+/** Une erreur textuelle peut être confirmée par l'IA si elle est localisée par un extrait. */
+function aConfirmer(r: ResultatRegle): boolean {
+  return (
+    r.source === "locale" &&
+    r.statut === "non_respectee" &&
+    Boolean(r.extrait) &&
+    !REGLES_MESUREES.has(r.regleId) &&
+    !r.regleId.startsWith("RIG-") // repli sans IA : jamais soumis (l'IA évalue alors la règle)
+  );
+}
+
+function contexteDe(texte: string, extrait: string): string {
+  const position = localiser(texte, extrait);
+  if (!position) return extrait;
+  const debut = Math.max(0, position.debut - CONTEXTE_CARACTERES);
+  const fin = Math.min(texte.length, position.fin + CONTEXTE_CARACTERES);
+  return texte.slice(debut, fin);
+}
+
+/**
+ * Applique les verdicts de l'IA aux erreurs automatiques : confirmées, écartées (faux
+ * positifs) ou, sans verdict, signalées comme non confirmées. Quand toutes les erreurs d'une
+ * règle sur un livrable sont écartées, la règle devient respectée, avec la justification.
+ */
+export function appliquerVerdicts(
+  resultats: ResultatRegle[],
+  constats: Map<number, string>,
+  verdicts: ReponseAnalyse["verdicts"] | null
+): ResultatRegle[] {
+  const parId = new Map((verdicts ?? []).map((v) => [v.constatId, v]));
+  const ecartes = new Map<string, string[]>();
+  const conserves: ResultatRegle[] = [];
+  resultats.forEach((r, index) => {
+    if (!aConfirmer(r)) return void conserves.push(r);
+    const verdict = parId.get(constats.get(index) ?? "");
+    if (verdict && !verdict.confirme) {
+      const cle = `${r.regleId}|${r.livrableId}`;
+      ecartes.set(cle, [...(ecartes.get(cle) ?? []), verdict.justification ?? r.erreur ?? ""]);
+      return;
+    }
+    conserves.push({ ...r, confirmation: verdict?.confirme ? "confirmee_ia" : "non_confirmee" });
+  });
+  for (const [cle, justifications] of ecartes) {
+    const [regleId, livrableId] = cle.split("|");
+    if (conserves.some((r) => r.regleId === regleId && r.livrableId === livrableId)) continue;
+    conserves.push({
+      regleId,
+      livrableId,
+      statut: "respectee",
+      explication: `Détection automatique écartée par l'IA : ${justifications.filter(Boolean).join(" ")}`,
+      source: "gemini",
+    });
+  }
+  return conserves;
+}
 
 function versResultats(
   regleId: string,
@@ -172,7 +248,25 @@ export async function analyserDepot(
   let source: ResultatMoteur["source"] = "locale";
   let modele: string | null = null;
 
-  if (reglesIa.length > 0) {
+  // Erreurs automatiques à faire confirmer par l'IA (une requête unique avec les règles « ia »).
+  const constats = new Map<number, string>();
+  const constatsAConfirmer: ConstatAConfirmer[] = [];
+  resultats.forEach((r, index) => {
+    if (!aConfirmer(r) || constatsAConfirmer.length >= CONSTATS_MAX) return;
+    const regle = regleParId(r.regleId);
+    const id = `c${constatsAConfirmer.length + 1}`;
+    constats.set(index, id);
+    constatsAConfirmer.push({
+      id,
+      regle: regle ? `${regle.libelle} — ${regle.critere}` : r.regleId,
+      erreur: r.erreur ?? "",
+      extrait: r.extrait ?? null,
+      contexte: contexteDe(texte, r.extrait!),
+    });
+  });
+
+  let reponse: ReponseAnalyse | null = null;
+  if (reglesIa.length > 0 || constatsAConfirmer.length > 0) {
     // Parties à transmettre (une seule fois chacune), réduites proportionnellement au budget.
     const textes = new Map<string, string>();
     for (const { cibles } of reglesIa) {
@@ -204,9 +298,14 @@ export async function analyserDepot(
         option: r.option,
         parties: [...new Set(r.cibles.map((c) => c.partieId))],
       })),
+      constats: constatsAConfirmer,
     };
 
-    const reponse = await appelIa(requete).catch(() => null);
+    // Toute défaillance de l'IA (exception, réponse vide) ramène aux contrôles locaux.
+    reponse =
+      (await Promise.resolve()
+        .then(() => appelIa(requete))
+        .catch(() => null)) ?? null;
     if (reponse) {
       source = "gemini";
       modele = reponse.modele;
@@ -247,5 +346,10 @@ export async function analyserDepot(
     }
   }
 
-  return { sections, resultats, source, modele };
+  return {
+    sections,
+    resultats: appliquerVerdicts(resultats, constats, reponse?.verdicts ?? null),
+    source,
+    modele,
+  };
 }

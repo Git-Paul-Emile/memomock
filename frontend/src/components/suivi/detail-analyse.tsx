@@ -73,13 +73,15 @@ export function DetailAnalyse({
           <div className="space-y-1">
             {analyse.source === "locale" && nonEvaluees > 0 && (
               <p>
-                {`L'IA n'était pas disponible : ${nonEvaluees} règle${nonEvaluees > 1 ? "s n'ont" : " n'a"} pas pu être évaluée${nonEvaluees > 1 ? "s" : ""} (orthographe, rigueur…). Elles ne bloquent pas le livrable ; une nouvelle analyse pourra les évaluer.`}
+                {`L'IA n'était pas disponible : ${nonEvaluees} règle${nonEvaluees > 1 ? "s n'ont" : " n'a"} pas pu être évaluée${nonEvaluees > 1 ? "s" : ""} (orthographe, rigueur…). Elles ne bloquent pas le livrable ; une nouvelle analyse pourra les évaluer. Les détections automatiques n'ont pas pu être confirmées par l'IA : un faux positif reste possible.`}
               </p>
             )}
             {depot.format === "pdf" && (
               <p>
-                Fichier PDF : la mise en forme (police, marges, interligne) ne peut être contrôlée
-                que sur un .docx.
+                Fichier PDF : la mise en page (police, marges, interligne, alignement) est mesurée à
+                partir de la position du texte. Ce sont des estimations, contrôlées avec une
+                tolérance plus large ; la hiérarchie des titres n&apos;est contrôlée que sur un
+                .docx.
               </p>
             )}
           </div>

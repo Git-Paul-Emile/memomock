@@ -99,6 +99,46 @@ describe("vérifications de présentation", () => {
     ]);
   });
 
+  it("contrôle figures et volume même sans mise en forme lisible", () => {
+    expect(verifier("PRE-FIGURES", MEMOIRE, { miseEnForme: null }).statut).toBe("non_respectee");
+    expect(verifier("PRE-VOLUME", MEMOIRE, { miseEnForme: null }).statut).toBe("non_respectee");
+    expect(verifier("PRE-MARGES", MEMOIRE, { miseEnForme: null }).statut).toBe("non_evaluee");
+  });
+
+  it("applique les tolérances élargies et signale l'estimation sur un PDF", () => {
+    const pdf = {
+      ...MISE_EN_FORME,
+      format: "pdf" as const,
+      estimee: true,
+      police: { nom: "Times New Roman", tailleDominantePt: 12.5 },
+      margesCm: { haut: 2.9, bas: 2.2, gauche: 3.8, droite: 2.6, reliure: 0 },
+      interligneDominant: 1.35,
+    };
+    for (const id of ["PRE-POLICE", "PRE-MARGES", "PRE-INTERLIGNE"]) {
+      expect(verifier(id, MEMOIRE, { miseEnForme: pdf }).statut, id).toBe("respectee");
+    }
+    // Marge basse mesurée plus grande d'environ une ligne : admise sur un PDF.
+    const basHaute = { ...pdf, margesCm: { ...pdf.margesCm, bas: 3.02 } };
+    expect(verifier("PRE-MARGES", MEMOIRE, { miseEnForme: basHaute }).statut).toBe("respectee");
+    const hors = { ...pdf, margesCm: { ...pdf.margesCm, droite: 1.5 } };
+    expect(erreurs(verifier("PRE-MARGES", MEMOIRE, { miseEnForme: hors }))[0]).toContain(
+      "estimée sur le PDF"
+    );
+  });
+
+  it("reconnaît les noms de police tels qu'ils figurent dans un PDF", () => {
+    const mf = (nom: string) => ({ ...MISE_EN_FORME, police: { nom, tailleDominantePt: 12 } });
+    expect(verifier("PRE-POLICE", MEMOIRE, { miseEnForme: mf("TimesNewRomanPSMT") }).statut).toBe(
+      "respectee"
+    );
+    expect(verifier("PRE-POLICE", MEMOIRE, { miseEnForme: mf("Arial MT") }).statut).toBe(
+      "respectee"
+    );
+    expect(verifier("PRE-POLICE", MEMOIRE, { miseEnForme: mf("Calibri") }).statut).toBe(
+      "non_respectee"
+    );
+  });
+
   it("estime le volume quand le nombre de pages est inconnu", () => {
     const v = verifier("PRE-VOLUME", MEMOIRE, { miseEnForme: { ...MISE_EN_FORME, pages: null } });
     expect(erreurs(v)[0]).toContain("estimation");

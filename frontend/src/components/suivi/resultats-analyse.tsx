@@ -37,6 +37,35 @@ function texteDuLivrable(
   return s ? texte.slice(s.debut, s.fin) : texte;
 }
 
+/** D'où vient le résultat : mesure exacte, détection automatique (confirmée ou non) ou IA. */
+function OrigineResultat({ resultat }: { resultat: ResultatRegle }) {
+  if (resultat.statut !== "non_respectee") return null;
+  let libelle: string;
+  let aide: string;
+  if (resultat.confirmation === "confirmee_ia") {
+    libelle = "Détection automatique confirmée par l'IA";
+    aide = "Repérée par un contrôle automatique, puis confirmée par l'IA au vu du contexte.";
+  } else if (resultat.confirmation === "non_confirmee") {
+    libelle = "Détection automatique non confirmée";
+    aide =
+      "Repérée par un contrôle automatique ; l'IA n'a pas pu vérifier le contexte. Un faux positif est possible.";
+  } else if (resultat.source === "gemini") {
+    libelle = "Évaluée par l'IA";
+    aide = "Jugement porté par l'IA sur le contenu du texte.";
+  } else if (resultat.regleId.startsWith("PRE-") && !resultat.extrait) {
+    libelle = "Mesure du fichier";
+    aide = "Valeur lue ou mesurée dans le fichier déposé.";
+  } else {
+    libelle = "Contrôle automatique";
+    aide = "Vérification automatique de la présence ou du contenu attendu.";
+  }
+  return (
+    <p className="mt-1 text-xs text-muted-foreground" title={aide}>
+      {libelle}
+    </p>
+  );
+}
+
 function LigneResultat({ resultat, texte }: { resultat: ResultatRegle; texte: string | null }) {
   const [voir, setVoir] = React.useState(false);
   const regle = regleParId(resultat.regleId);
@@ -59,6 +88,7 @@ function LigneResultat({ resultat, texte }: { resultat: ResultatRegle; texte: st
             {regle && (
               <p className="text-xs text-muted-foreground">{LIBELLES_CATEGORIE[regle.categorie]}</p>
             )}
+            <OrigineResultat resultat={resultat} />
           </div>
         </div>
         <Badge variant={VARIANTE_STATUT_REGLE[resultat.statut]}>

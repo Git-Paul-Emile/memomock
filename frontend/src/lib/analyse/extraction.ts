@@ -1,19 +1,22 @@
 /**
  * Extraction du contenu d'un fichier déposé (.docx ou .pdf), dans le navigateur.
  *
- * Renvoie le texte (titres .docx préfixés par « ## ») et la mise en forme mesurable. Le PDF ne
- * conserve pas les styles : seuls le format de page, le nombre de pages et la présence d'une
- * numérotation peuvent y être mesurés ; les autres règles de présentation seront « non évaluées »
- * et l'interface invite à déposer le .docx.
+ * Renvoie le texte (titres .docx préfixés par « ## ») et la mise en forme. Pour un .docx, elle
+ * est lue dans les styles du document (valeurs exactes) ; pour un PDF, qui ne conserve pas les
+ * styles, elle est mesurée à partir de la position du texte (estimations, voir pdf-mesures.ts).
  */
 
 import { suivreOperation } from "@/lib/activite";
 import type { FormatFichier, MiseEnForme } from "@/types";
 
 import { analyserDocx } from "./docx";
+import { mesurerPdf, type LignePdf, type PagePdf } from "./pdf-mesures";
 
 export const TEXTE_MAX_CARACTERES = 400_000;
 const NB_PAGES_MAX_PDF = 500;
+// Le nom réel des polices n'est disponible qu'après lecture des opérations de dessin de la page,
+// plus coûteuse : on l'obtient sur un échantillon de pages, suffisant pour la police dominante.
+const NB_PAGES_POLICES_PDF = 12;
 const POINTS_PAR_MM = 72 / 25.4;
 
 export class ExtractionError extends Error {}
@@ -79,6 +82,7 @@ async function extrairePdf(fichier: File): Promise<ContenuExtrait> {
     throw new ExtractionError("Impossible de lire ce fichier PDF.");
   }
   const pages: string[] = [];
+  const pagesPositionnees: PagePdf[] = [];
   let pagesNumerotees = 0;
   let largeurMm: number | null = null;
   let hauteurMm: number | null = null;
@@ -91,11 +95,47 @@ async function extrairePdf(fichier: File): Promise<ContenuExtrait> {
       hauteurMm = Math.round(vue.height / POINTS_PAR_MM);
     }
     const { items } = await page.getTextContent();
+    const nomsPolices = new Map<string, string>();
+    if (n <= NB_PAGES_POLICES_PDF) {
+      try {
+        await page.getOperatorList();
+        for (const item of items) {
+          if (!("fontName" in item) || nomsPolices.has(item.fontName)) continue;
+          if (page.commonObjs.has(item.fontName)) {
+            const police = page.commonObjs.get(item.fontName) as { name?: string } | null;
+            if (police?.name) nomsPolices.set(item.fontName, police.name);
+          }
+        }
+      } catch {
+        // Polices illisibles : la mesure se fera sans le nom de police.
+      }
+    }
     let texte = "";
+    const lignesPositionnees: LignePdf[] = [];
     for (const item of items) {
       if (!("str" in item)) continue;
       texte += item.str + (item.hasEOL ? "\n" : "");
+      if (!item.str.trim()) continue;
+      const [, , c, d, x, y] = item.transform as number[];
+      const taille = Math.hypot(c, d);
+      const police = nomsPolices.get(item.fontName) ?? null;
+      // Regroupe les fragments de même ligne de base en une ligne.
+      const ligne = lignesPositionnees.find((l) => Math.abs(l.y - y) < 2);
+      if (ligne) {
+        const fin = Math.max(ligne.x + ligne.largeur, x + item.width);
+        ligne.x = Math.min(ligne.x, x);
+        ligne.largeur = fin - ligne.x;
+        ligne.texte += ` ${item.str}`;
+        if (item.str.length > ligne.texte.length / 2) {
+          ligne.taille = taille;
+          ligne.police = police ?? ligne.police;
+        }
+      } else {
+        lignesPositionnees.push({ x, y, largeur: item.width, taille, police, texte: item.str });
+      }
     }
+    const vue = page.getViewport({ scale: 1 });
+    pagesPositionnees.push({ largeur: vue.width, hauteur: vue.height, lignes: lignesPositionnees });
     const lignes = texte
       .split("\n")
       .map((l) => l.trim())
@@ -116,15 +156,11 @@ async function extrairePdf(fichier: File): Promise<ContenuExtrait> {
       pages: pdf.numPages,
       largeurPageMm: largeurMm,
       hauteurPageMm: hauteurMm,
-      margesCm: null,
-      police: null,
-      interligneDominant: null,
-      partJustifiee: null,
-      partRetraitPremiereLigne: null,
-      espacementApresDominantPt: null,
+      ...mesurerPdf(pagesPositionnees),
       // Au moins 60 % des pages (hors page de garde) portent un numéro.
       numerotationPages: total > 1 ? pagesNumerotees / (total - 1) >= 0.6 : null,
       partTitresStyles: null,
+      estimee: true,
     },
   };
 }

@@ -138,3 +138,62 @@ describe("moteur d'analyse", () => {
     expect(r.resultats.every((x) => x.livrableId === "STR-BIBLIO")).toBe(true);
   });
 });
+
+describe("confirmation des détections automatiques par l'IA", () => {
+  const profil = profilAvec([
+    "STR-INTRO",
+    "STR-DEVELOPPEMENT",
+    "STR-CONCLUSION",
+    "LAN-NOUS",
+    "PRE-FORMAT",
+  ]);
+  const depot = { ...depotComplet, miseEnForme: null };
+  const nousDev = (r: Awaited<ReturnType<typeof analyserDepot>>) =>
+    r.resultats.filter((x) => x.regleId === "LAN-NOUS" && x.livrableId === "STR-DEVELOPPEMENT");
+
+  function iaAvecVerdict(confirme: boolean) {
+    return vi.fn().mockImplementation(async (requete) => ({
+      source: "gemini",
+      modele: "test",
+      evaluations: [],
+      verdicts: requete.constats.map((c: { id: string }) => ({
+        constatId: c.id,
+        confirme,
+        justification: confirme
+          ? "Première personne dans le corps du texte."
+          : "Le « je » figure dans une citation.",
+      })),
+    }));
+  }
+
+  it("transmet l'erreur avec son contexte, sans les mesures exactes", async () => {
+    const appelIa = iaAvecVerdict(true);
+    await analyserDepot({ depot, texte: MEMOIRE, profil }, appelIa);
+    const { constats, regles } = appelIa.mock.calls[0][0];
+    expect(regles).toEqual([]);
+    expect(constats).toHaveLength(1);
+    expect(constats[0].contexte).toContain("Je propose une architecture");
+    expect(constats[0].regle).toContain("nous");
+  });
+
+  it("marque l'erreur confirmée", async () => {
+    const r = await analyserDepot({ depot, texte: MEMOIRE, profil }, iaAvecVerdict(true));
+    expect(nousDev(r)).toMatchObject([{ statut: "non_respectee", confirmation: "confirmee_ia" }]);
+  });
+
+  it("écarte un faux positif : la règle devient respectée, avec la justification", async () => {
+    const r = await analyserDepot({ depot, texte: MEMOIRE, profil }, iaAvecVerdict(false));
+    const [resultat] = nousDev(r);
+    expect(resultat.statut).toBe("respectee");
+    expect(resultat.explication).toContain("dans une citation");
+  });
+
+  it("sans IA, conserve l'erreur en la signalant non confirmée", async () => {
+    const r = await analyserDepot(
+      { depot, texte: MEMOIRE, profil },
+      vi.fn().mockResolvedValue(null)
+    );
+    expect(nousDev(r)).toMatchObject([{ statut: "non_respectee", confirmation: "non_confirmee" }]);
+    expect(r.resultats.find((x) => x.regleId === "PRE-FORMAT")?.confirmation).toBeUndefined();
+  });
+});
