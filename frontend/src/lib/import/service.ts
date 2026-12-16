@@ -1,7 +1,8 @@
 /**
- * Intégration d'un import validé : création des classes manquantes, des comptes étudiants
- * (identifiants générés) et envoi simulé des identifiants par e-mail (MVP, partie 3 : « pour
- * l'instant en simulation, afficher les identifiants générés »).
+ * Création des classes et des comptes étudiants, par import Excel ou manuellement (un par un) :
+ * identifiants générés et envoi simulé des identifiants par e-mail (MVP, partie 3 : « pour
+ * l'instant en simulation, afficher les identifiants générés »). Les deux voies partagent les
+ * mêmes contrôles et la même génération.
  *
  * En production, la génération des identifiants et la vérification d'unicité se feraient côté
  * serveur, dans une transaction, avec un envoi d'e-mails asynchrone (file de tâches).
@@ -11,7 +12,7 @@ import { apiFind, apiPost } from "@/lib/api";
 import { genererCodeClasse, genererIdentifiantEtudiant } from "@/lib/identifiants";
 import type { Classe, EmailSimule, Etudiant } from "@/types";
 
-import { cleClasse, type LigneImport } from "./validation";
+import { MOTIF_EMAIL, cleClasse, type LigneImport } from "./validation";
 
 export interface IdentifiantsGeneres {
   classe: string;
@@ -43,69 +44,158 @@ export function emailIdentifiants(
   };
 }
 
-export async function executerImport(
-  lignes: LigneImport[],
-  encadrantPrincipalId: string,
-  urlConnexion: string
-): Promise<{ identifiants: IdentifiantsGeneres[]; classesCreees: string[] }> {
-  const valides = lignes.filter((l) => l.statut === "valide");
+/** Données communes nécessaires à la création de classes et d'étudiants. */
+async function chargerContexte(encadrantId: string) {
   const [toutesClasses, tousEtudiants] = await Promise.all([
     apiFind<Classe>("classes"),
     apiFind<Etudiant>("users", { role: "etudiant" }),
   ]);
-  const codes = new Set(toutesClasses.map((c) => c.code));
-  const identifiantsExistants = new Set(tousEtudiants.map((e) => e.identifiant));
-  const emailsExistants = new Set(tousEtudiants.map((e) => e.email.toLowerCase()));
-  const mesClasses = new Map(
-    toutesClasses
-      .filter((c) => c.encadrantPrincipalId === encadrantPrincipalId)
-      .map((c) => [cleClasse(c.nom), c])
-  );
+  return {
+    codes: new Set(toutesClasses.map((c) => c.code)),
+    identifiants: new Set(tousEtudiants.map((e) => e.identifiant)),
+    classeParEmail: new Map(tousEtudiants.map((e) => [e.email.toLowerCase(), e.classeId])),
+    mesClasses: new Map(
+      toutesClasses.filter((c) => c.encadrantId === encadrantId).map((c) => [cleClasse(c.nom), c])
+    ),
+  };
+}
 
+type Contexte = Awaited<ReturnType<typeof chargerContexte>>;
+
+async function enregistrerClasse(
+  nom: string,
+  encadrantId: string,
+  contexte: Contexte
+): Promise<Classe> {
+  const classe = await apiPost<Classe>("classes", {
+    nom: nom.trim().replace(/\s+/g, " "),
+    code: genererCodeClasse(contexte.codes),
+    profilId: null,
+    encadrantId,
+  });
+  contexte.mesClasses.set(cleClasse(classe.nom), classe);
+  return classe;
+}
+
+/** Crée le compte, génère l'identifiant et envoie (en simulation) l'e-mail de bienvenue. */
+async function inscrireEtudiant(
+  classe: Classe,
+  donnees: { nom: string; prenom: string; email: string },
+  encadrantId: string,
+  urlConnexion: string,
+  contexte: Contexte
+): Promise<IdentifiantsGeneres> {
+  const email = donnees.email.trim().toLowerCase();
+  const identifiant = genererIdentifiantEtudiant(contexte.identifiants);
+  await apiPost<Etudiant>("users", {
+    role: "etudiant",
+    nom: donnees.nom.trim(),
+    prenom: donnees.prenom.trim(),
+    email,
+    identifiant,
+    classeId: classe.id,
+    groupeId: null,
+    encadrantId,
+  });
+  contexte.classeParEmail.set(email, classe.id);
+  const genere = {
+    classe: classe.nom,
+    codeClasse: classe.code,
+    nom: donnees.nom.trim(),
+    prenom: donnees.prenom.trim(),
+    email,
+    identifiant,
+  };
+  const { objet, corps } = emailIdentifiants(genere, urlConnexion);
+  await apiPost<EmailSimule>("emails", {
+    expediteurId: encadrantId,
+    destinataire: email,
+    objet,
+    corps,
+  });
+  return genere;
+}
+
+export class InscriptionError extends Error {
+  constructor(
+    message: string,
+    readonly champ: "nom" | "prenom" | "email" | "classe" | null = null
+  ) {
+    super(message);
+  }
+}
+
+const LONGUEUR_MAX_NOM_CLASSE = 100;
+
+/** Création manuelle d'une classe (nom unique parmi les classes de l'encadreur). */
+export async function creerClasse(nom: string, encadrantId: string): Promise<Classe> {
+  const propre = nom.trim().replace(/\s+/g, " ");
+  if (!propre) throw new InscriptionError("Donnez un nom à la classe.", "classe");
+  if (propre.length > LONGUEUR_MAX_NOM_CLASSE) {
+    throw new InscriptionError(`${LONGUEUR_MAX_NOM_CLASSE} caractères maximum.`, "classe");
+  }
+  const contexte = await chargerContexte(encadrantId);
+  if (contexte.mesClasses.has(cleClasse(propre))) {
+    throw new InscriptionError("Vous avez déjà une classe portant ce nom.", "classe");
+  }
+  return enregistrerClasse(propre, encadrantId, contexte);
+}
+
+/**
+ * Contrôle d'un étudiant saisi à la main : mêmes règles que l'import (champs obligatoires,
+ * e-mail valide, un étudiant n'appartient qu'à une seule classe). Fonction pure.
+ */
+export function verifierEtudiant(
+  donnees: { nom: string; prenom: string; email: string },
+  classeId: string,
+  classeParEmail: Map<string, string>
+): InscriptionError | null {
+  if (!donnees.prenom.trim()) return new InscriptionError("Prénom requis.", "prenom");
+  if (!donnees.nom.trim()) return new InscriptionError("Nom requis.", "nom");
+  const email = donnees.email.trim().toLowerCase();
+  if (!MOTIF_EMAIL.test(email)) return new InscriptionError("Adresse e-mail invalide.", "email");
+  const classeActuelle = classeParEmail.get(email);
+  if (classeActuelle === classeId) {
+    return new InscriptionError("Cet étudiant est déjà inscrit dans cette classe.", "email");
+  }
+  if (classeActuelle) {
+    return new InscriptionError("Cet e-mail est déjà inscrit dans une autre classe.", "email");
+  }
+  return null;
+}
+
+/** Ajout manuel d'un étudiant dans une classe de l'encadreur. */
+export async function ajouterEtudiant(
+  classe: Classe,
+  donnees: { nom: string; prenom: string; email: string },
+  encadrantId: string,
+  urlConnexion: string
+): Promise<IdentifiantsGeneres> {
+  if (classe.encadrantId !== encadrantId)
+    throw new InscriptionError("Cette classe ne vous appartient pas.");
+  const contexte = await chargerContexte(encadrantId);
+  const erreur = verifierEtudiant(donnees, classe.id, contexte.classeParEmail);
+  if (erreur) throw erreur;
+  return inscrireEtudiant(classe, donnees, encadrantId, urlConnexion, contexte);
+}
+
+export async function executerImport(
+  lignes: LigneImport[],
+  encadrantId: string,
+  urlConnexion: string
+): Promise<{ identifiants: IdentifiantsGeneres[]; classesCreees: string[] }> {
+  const contexte = await chargerContexte(encadrantId);
   const classesCreees: string[] = [];
   const identifiants: IdentifiantsGeneres[] = [];
-  for (const ligne of valides) {
+  for (const ligne of lignes.filter((l) => l.statut === "valide")) {
     // Contrôle défensif : un import concurrent a pu inscrire l'étudiant entre-temps.
-    if (emailsExistants.has(ligne.email)) continue;
-    let classe = mesClasses.get(cleClasse(ligne.classe));
+    if (contexte.classeParEmail.has(ligne.email)) continue;
+    let classe = contexte.mesClasses.get(cleClasse(ligne.classe));
     if (!classe) {
-      classe = await apiPost<Classe>("classes", {
-        nom: ligne.classe,
-        code: genererCodeClasse(codes),
-        profilId: null,
-        encadrantPrincipalId,
-      });
-      mesClasses.set(cleClasse(ligne.classe), classe);
+      classe = await enregistrerClasse(ligne.classe, encadrantId, contexte);
       classesCreees.push(classe.nom);
     }
-    const identifiant = genererIdentifiantEtudiant(identifiantsExistants);
-    await apiPost<Etudiant>("users", {
-      role: "etudiant",
-      nom: ligne.nom,
-      prenom: ligne.prenom,
-      email: ligne.email,
-      identifiant,
-      classeId: classe.id,
-      groupeId: null,
-      encadrantPrincipalId,
-    });
-    emailsExistants.add(ligne.email);
-    const genere = {
-      classe: classe.nom,
-      codeClasse: classe.code,
-      nom: ligne.nom,
-      prenom: ligne.prenom,
-      email: ligne.email,
-      identifiant,
-    };
-    const { objet, corps } = emailIdentifiants(genere, urlConnexion);
-    await apiPost<EmailSimule>("emails", {
-      expediteurId: encadrantPrincipalId,
-      destinataire: ligne.email,
-      objet,
-      corps,
-    });
-    identifiants.push(genere);
+    identifiants.push(await inscrireEtudiant(classe, ligne, encadrantId, urlConnexion, contexte));
   }
   return { identifiants, classesCreees };
 }

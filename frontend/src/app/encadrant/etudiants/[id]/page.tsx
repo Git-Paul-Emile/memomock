@@ -24,9 +24,7 @@ export default function DetailEtudiantPage({ params }: { params: Promise<{ id: s
   if (espace.isLoading || (autorise && suivi.isLoading)) return <Chargement />;
   if (!autorise) {
     return (
-      <p className="text-sm text-destructive">
-        Cet étudiant ne fait pas partie de vos affectations.
-      </p>
+      <p className="text-sm text-destructive">Cet étudiant ne fait pas partie de vos classes.</p>
     );
   }
   if (suivi.error || !suivi.data)

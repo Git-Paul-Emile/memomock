@@ -3,10 +3,9 @@
 import * as React from "react";
 import { use } from "react";
 import Link from "next/link";
-import { ArrowLeft, Lock, Shuffle, Trash2, UserPlus } from "lucide-react";
+import { ArrowLeft, Lock, Shuffle, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { RouteGuard } from "@/components/layout/route-guard";
 import { Chargement } from "@/components/shared/chargement";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -30,13 +29,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FormulaireEtudiant } from "@/components/classes/formulaire-etudiant";
 import { useEncadrant } from "@/context/auth-context";
 import { useEspaceEncadrant, useInvalidation, type EspaceEncadrant } from "@/hooks/use-donnees";
 import { apiDelete, apiPatch, apiPost } from "@/lib/api";
 import { proposerTailles, repartirAleatoirement, verifierTailles } from "@/lib/groupes";
-import { LIBELLES_NIVEAU, type Affectation, type Classe, type Groupe } from "@/types";
-
-const CLASSE_ENTIERE = "classe";
+import { LIBELLES_NIVEAU, type Classe, type Groupe } from "@/types";
 
 function OngletProfil({
   classe,
@@ -138,10 +136,6 @@ function OngletGroupes({
   }
 
   async function supprimerGroupes() {
-    const affectationsGroupes = espace.affectations.filter(
-      (a) => a.groupeId && groupes.some((g) => g.id === a.groupeId)
-    );
-    for (const a of affectationsGroupes) await apiDelete("affectations", a.id);
     for (const e of etudiants.filter((x) => x.groupeId))
       await apiPatch("users", e.id, { groupeId: null });
     for (const g of groupes) await apiDelete("groupes", g.id);
@@ -152,7 +146,7 @@ function OngletGroupes({
     if (
       groupes.length > 0 &&
       !window.confirm(
-        "Les groupes actuels et les affectations d'encadreurs à ces groupes seront remplacés. Continuer ?"
+        "Les groupes actuels seront remplacés par une nouvelle répartition. Continuer ?"
       )
     ) {
       return;
@@ -299,143 +293,6 @@ function OngletGroupes({
   );
 }
 
-function OngletEncadreurs({
-  classe,
-  espace,
-  onChange,
-}: {
-  classe: Classe;
-  espace: EspaceEncadrant;
-  onChange: () => Promise<unknown>;
-}) {
-  const groupes = espace.groupes
-    .filter((g) => g.classeId === classe.id)
-    .sort((a, b) => a.ordre - b.ordre);
-  const affectations = espace.affectations.filter((a) => a.classeId === classe.id);
-  const [encadrantId, setEncadrantId] = React.useState("");
-  const [portee, setPortee] = React.useState(CLASSE_ENTIERE);
-  const nom = (id: string) => {
-    const e = espace.encadrants.find((x) => x.id === id);
-    return e ? `${e.prenom} ${e.nom}` : "Encadreur";
-  };
-  const libellePortee = (a: Affectation) =>
-    a.groupeId ? (groupes.find((g) => g.id === a.groupeId)?.nom ?? "Groupe") : "Classe entière";
-  const doublon = affectations.some(
-    (a) => a.encadrantId === encadrantId && (a.groupeId ?? CLASSE_ENTIERE) === portee
-  );
-
-  async function ajouter() {
-    await apiPost<Affectation>("affectations", {
-      encadrantId,
-      classeId: classe.id,
-      groupeId: portee === CLASSE_ENTIERE ? null : portee,
-    });
-    toast.success("Encadreur affecté.");
-    setEncadrantId("");
-    await onChange();
-  }
-
-  async function retirer(id: string) {
-    await apiDelete("affectations", id);
-    toast.success("Affectation retirée.");
-    await onChange();
-  }
-
-  return (
-    <div className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Encadreurs affectés</CardTitle>
-          <CardDescription>
-            Facultatif. Un encadreur affecté consulte l&apos;avancement des étudiants de la classe
-            entière ou du groupe indiqué. Vous voyez toujours toute la classe.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {affectations.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aucun encadreur supplémentaire affecté.</p>
-          ) : (
-            <ul className="divide-y">
-              {affectations.map((a) => (
-                <li key={a.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                  <span>
-                    <span className="font-medium">{nom(a.encadrantId)}</span> — {libellePortee(a)}
-                  </span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => retirer(a.id)}
-                    aria-label={`Retirer ${nom(a.encadrantId)}`}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Ajouter une affectation</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {espace.encadrants.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Créez d&apos;abord un compte encadreur dans{" "}
-              <Link href="/encadrant/encadreurs" className="underline">
-                Encadreurs
-              </Link>
-              .
-            </p>
-          ) : (
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-              <div className="space-y-2 sm:w-64">
-                <Label htmlFor="affectation-encadreur">Encadreur</Label>
-                <Select value={encadrantId} onValueChange={setEncadrantId}>
-                  <SelectTrigger id="affectation-encadreur" className="w-full">
-                    <SelectValue placeholder="Choisir" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {espace.encadrants.map((e) => (
-                      <SelectItem key={e.id} value={e.id}>
-                        {e.prenom} {e.nom}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2 sm:w-56">
-                <Label htmlFor="affectation-portee">Portée</Label>
-                <Select value={portee} onValueChange={setPortee}>
-                  <SelectTrigger id="affectation-portee" className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={CLASSE_ENTIERE}>Classe entière</SelectItem>
-                    {groupes.map((g) => (
-                      <SelectItem key={g.id} value={g.id}>
-                        {g.nom}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <Button onClick={ajouter} disabled={!encadrantId || doublon}>
-                <UserPlus className="size-4" />
-                Affecter
-              </Button>
-            </div>
-          )}
-          {doublon && (
-            <p className="mt-2 text-sm text-muted-foreground">Cette affectation existe déjà.</p>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
 function DetailClasse({ id }: { id: string }) {
   const encadrant = useEncadrant();
   const { data, isLoading, error } = useEspaceEncadrant(encadrant);
@@ -443,7 +300,7 @@ function DetailClasse({ id }: { id: string }) {
   if (isLoading) return <Chargement />;
   if (error || !data)
     return <p className="text-sm text-destructive">{error ?? "Chargement impossible."}</p>;
-  const classe = data.classes.find((c) => c.id === id && c.encadrantPrincipalId === encadrant.id);
+  const classe = data.classes.find((c) => c.id === id);
   if (!classe) return <p className="text-sm text-destructive">Classe introuvable.</p>;
   const etudiants = data.etudiants.filter((e) => e.classeId === classe.id);
   const profil = data.profils.find((p) => p.id === classe.profilId);
@@ -460,53 +317,63 @@ function DetailClasse({ id }: { id: string }) {
         title={classe.nom}
         description={`Identifiant de classe : ${classe.code} · ${etudiants.length} étudiant(s) · ${profil ? `profil « ${profil.nom} »` : "aucun profil associé"}`}
       />
-      <Tabs defaultValue={profil ? "etudiants" : "profil"}>
+      <Tabs defaultValue={etudiants.length > 0 && !profil ? "profil" : "etudiants"}>
         <TabsList className="flex-wrap">
           <TabsTrigger value="etudiants">Étudiants</TabsTrigger>
           <TabsTrigger value="profil">Profil pédagogique</TabsTrigger>
           <TabsTrigger value="groupes">Groupes</TabsTrigger>
-          <TabsTrigger value="encadreurs">Encadreurs</TabsTrigger>
         </TabsList>
-        <TabsContent value="etudiants" className="mt-4">
-          <div className="overflow-x-auto rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Étudiant</TableHead>
-                  <TableHead>E-mail</TableHead>
-                  <TableHead>Groupe</TableHead>
-                  <TableHead>Identifiant personnel</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {etudiants.map((e) => (
-                  <TableRow key={e.id}>
-                    <TableCell>
-                      <Link
-                        href={`/encadrant/etudiants/${e.id}`}
-                        className="font-medium hover:underline"
-                      >
-                        {e.prenom} {e.nom}
-                      </Link>
-                    </TableCell>
-                    <TableCell>{e.email}</TableCell>
-                    <TableCell>
-                      {data.groupes.find((g) => g.id === e.groupeId)?.nom ?? (
-                        <Badge variant="outline">Aucun</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="font-mono text-sm">{e.identifiant}</TableCell>
+        <TabsContent value="etudiants" className="mt-4 space-y-4">
+          <FormulaireEtudiant classe={classe} encadrantId={encadrant.id} />
+          {etudiants.length === 0 ? (
+            <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
+              Aucun étudiant dans cette classe. Ajoutez-les ci-dessus un par un, ou{" "}
+              <Link href="/encadrant/classes/import" className="underline">
+                importez un fichier Excel
+              </Link>
+              .
+            </p>
+          ) : (
+            <div className="overflow-x-auto rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Étudiant</TableHead>
+                    <TableHead>E-mail</TableHead>
+                    <TableHead>Groupe</TableHead>
+                    <TableHead>Identifiant personnel</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Pour ajouter des étudiants, réimportez un fichier Excel :{" "}
+                </TableHeader>
+                <TableBody>
+                  {etudiants.map((e) => (
+                    <TableRow key={e.id}>
+                      <TableCell>
+                        <Link
+                          href={`/encadrant/etudiants/${e.id}`}
+                          className="font-medium hover:underline"
+                        >
+                          {e.prenom} {e.nom}
+                        </Link>
+                      </TableCell>
+                      <TableCell>{e.email}</TableCell>
+                      <TableCell>
+                        {data.groupes.find((g) => g.id === e.groupeId)?.nom ?? (
+                          <Badge variant="outline">Aucun</Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="font-mono text-sm">{e.identifiant}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+          <p className="text-xs text-muted-foreground">
+            Pour ajouter plusieurs étudiants d&apos;un coup, utilisez{" "}
             <Link href="/encadrant/classes/import" className="underline">
-              importer
-            </Link>
-            .
+              l&apos;import Excel
+            </Link>{" "}
+            : seuls les nouveaux sont ajoutés.
           </p>
         </TabsContent>
         <TabsContent value="profil" className="mt-4">
@@ -520,9 +387,6 @@ function DetailClasse({ id }: { id: string }) {
             onChange={invalider}
           />
         </TabsContent>
-        <TabsContent value="encadreurs" className="mt-4">
-          <OngletEncadreurs classe={classe} espace={data} onChange={invalider} />
-        </TabsContent>
       </Tabs>
     </div>
   );
@@ -530,9 +394,5 @@ function DetailClasse({ id }: { id: string }) {
 
 export default function ClassePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  return (
-    <RouteGuard allow={["encadrant"]} principalSeulement>
-      <DetailClasse id={id} />
-    </RouteGuard>
-  );
+  return <DetailClasse id={id} />;
 }

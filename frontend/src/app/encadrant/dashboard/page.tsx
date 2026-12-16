@@ -70,25 +70,23 @@ export default function TableauDeBordEncadrant() {
     return e ? `${e.prenom} ${e.nom}` : "Étudiant";
   };
 
-  const etapes = encadrant.principal
-    ? [
-        {
-          fait: data.profils.length > 0,
-          libelle: "Créer un profil pédagogique",
-          href: "/encadrant/profils",
-        },
-        {
-          fait: data.classes.length > 0,
-          libelle: "Importer une classe et ses étudiants",
-          href: "/encadrant/classes",
-        },
-        {
-          fait: data.classes.length > 0 && data.classes.every((c) => c.profilId),
-          libelle: "Associer un profil à chaque classe",
-          href: "/encadrant/classes",
-        },
-      ]
-    : [];
+  const etapes = [
+    {
+      fait: data.profils.length > 0,
+      libelle: "Créer un profil pédagogique",
+      href: "/encadrant/profils",
+    },
+    {
+      fait: data.classes.length > 0,
+      libelle: "Créer ou importer une classe et ses étudiants",
+      href: "/encadrant/classes",
+    },
+    {
+      fait: data.classes.length > 0 && data.classes.every((c) => c.profilId),
+      libelle: "Associer un profil à chaque classe",
+      href: "/encadrant/classes",
+    },
+  ];
   const resteAFaire = etapes.filter((e) => !e.fait);
 
   return (

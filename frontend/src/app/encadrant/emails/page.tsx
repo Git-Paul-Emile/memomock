@@ -3,7 +3,6 @@
 import * as React from "react";
 import { Mail, Search } from "lucide-react";
 
-import { RouteGuard } from "@/components/layout/route-guard";
 import { Chargement } from "@/components/shared/chargement";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -86,9 +85,5 @@ function Emails() {
 }
 
 export default function EmailsPage() {
-  return (
-    <RouteGuard allow={["encadrant"]} principalSeulement>
-      <Emails />
-    </RouteGuard>
-  );
+  return <Emails />;
 }

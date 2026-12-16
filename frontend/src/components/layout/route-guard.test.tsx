@@ -12,23 +12,21 @@ import { useRouter } from "next/navigation";
 
 const replace = vi.fn();
 
-const encadrant = (principal: boolean): UtilisateurConnecte => ({
+const encadrant: UtilisateurConnecte = {
   id: "e1",
   role: "encadrant",
-  principal,
-  creeParId: principal ? null : "e0",
   nom: "Ba",
   prenom: "Awa",
   email: "awa@exemple.org",
   createdAt: "",
-});
+};
 
 const etudiant: UtilisateurConnecte = {
   id: "s1",
   role: "etudiant",
   classeId: "c1",
   groupeId: null,
-  encadrantPrincipalId: "e1",
+  encadrantId: "e1",
   nom: "Diop",
   prenom: "Ali",
   email: "ali@exemple.org",
@@ -58,34 +56,18 @@ describe("RouteGuard", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/acces-refuse"));
   });
 
-  it("réserve les pages de configuration à l'encadreur principal", async () => {
-    authAvec(encadrant(false));
-    render(
-      <RouteGuard allow={["encadrant"]} principalSeulement>
-        Configuration
-      </RouteGuard>
-    );
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/acces-refuse"));
-    expect(screen.queryByText("Configuration")).not.toBeInTheDocument();
-  });
-
   it("affiche le contenu quand le rôle correspond", () => {
-    authAvec(encadrant(true));
-    render(
-      <RouteGuard allow={["encadrant"]} principalSeulement>
-        Configuration
-      </RouteGuard>
-    );
+    authAvec(encadrant);
+    render(<RouteGuard allow={["encadrant"]}>Configuration</RouteGuard>);
     expect(screen.getByText("Configuration")).toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
   });
 });
 
 describe("estAutorise / espaceParDefaut", () => {
-  it("applique rôle et statut principal", () => {
-    expect(estAutorise(encadrant(true), ["encadrant"], true)).toBe(true);
-    expect(estAutorise(encadrant(false), ["encadrant"], false)).toBe(true);
-    expect(estAutorise(etudiant, ["encadrant"], false)).toBe(false);
+  it("applique le rôle", () => {
+    expect(estAutorise(encadrant, ["encadrant"])).toBe(true);
+    expect(estAutorise(etudiant, ["encadrant"])).toBe(false);
   });
 
   it("oriente chaque rôle vers son espace", () => {

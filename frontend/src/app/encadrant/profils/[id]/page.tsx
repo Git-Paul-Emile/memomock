@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronDown, Lock, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { RouteGuard } from "@/components/layout/route-guard";
 import { BadgesRegle } from "@/components/regles/fiche-regle";
 import { Chargement } from "@/components/shared/chargement";
 import { PageHeader } from "@/components/shared/page-header";
@@ -470,9 +469,5 @@ function Editeur({ id }: { id: string }) {
 
 export default function ProfilPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  return (
-    <RouteGuard allow={["encadrant"]} principalSeulement>
-      <Editeur key={id} id={id} />
-    </RouteGuard>
-  );
+  return <Editeur key={id} id={id} />;
 }

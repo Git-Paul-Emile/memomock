@@ -6,7 +6,7 @@
  * (Node/Express + PostgreSQL).
  *
  * Les trois sous-systèmes décrits dans le MVP sont séparés :
- *  1. gestion pédagogique : Encadreur, ProfilPedagogique, Classe, Groupe, Affectation, Etudiant ;
+ *  1. gestion pédagogique : Encadreur, ProfilPedagogique, Classe, Groupe, Etudiant ;
  *  2. moteur d'analyse : Depot, Analyse, ResultatRegle ;
  *  3. suivi : EtatLivrable (Kanban), historique des versions.
  */
@@ -32,15 +32,11 @@ interface CompteBase {
 }
 
 /**
- * Encadreur. `principal` = a créé son compte lui-même (inscription) : il configure les profils,
- * importe les classes et crée les comptes des encadreurs supplémentaires. Un encadreur
- * supplémentaire (`principal: false`) est créé par un principal (`creeParId`) et ne voit que les
- * étudiants de ses affectations.
+ * Encadreur : crée son compte lui-même (inscription) et gère seul ses profils, ses classes, ses
+ * groupes et le suivi de ses étudiants (pas d'encadreur supplémentaire dans le MVP).
  */
 export interface Encadrant extends CompteBase {
   role: "encadrant";
-  principal: boolean;
-  creeParId: string | null;
   // Mock uniquement : en production, seul un hachage Argon2id serait stocké côté serveur.
   motDePasse?: string;
 }
@@ -55,8 +51,8 @@ export interface Etudiant extends CompteBase {
   identifiant: string;
   classeId: string;
   groupeId: string | null;
-  // Encadreur principal propriétaire de la classe : simplifie les contrôles d'accès.
-  encadrantPrincipalId: string;
+  // Encadreur propriétaire de la classe : simplifie les contrôles d'accès.
+  encadrantId: string;
 }
 
 export type Utilisateur = Encadrant | Etudiant;
@@ -139,7 +135,7 @@ export interface ProfilPedagogique {
   updatedAt: string;
 }
 
-// --- Classes, groupes, affectations --------------------------------------------------------
+// --- Classes et groupes ---------------------------------------------------------------------
 
 export interface Classe {
   id: string;
@@ -148,7 +144,7 @@ export interface Classe {
   code: string;
   // Une classe est associée à un seul profil (null tant qu'aucun n'est choisi).
   profilId: string | null;
-  encadrantPrincipalId: string;
+  encadrantId: string;
   createdAt: string;
 }
 
@@ -157,15 +153,6 @@ export interface Groupe {
   classeId: string;
   nom: string;
   ordre: number;
-  createdAt: string;
-}
-
-/** Affectation d'un encadreur à une classe entière (`groupeId` null) ou à un groupe. */
-export interface Affectation {
-  id: string;
-  encadrantId: string;
-  classeId: string;
-  groupeId: string | null;
   createdAt: string;
 }
 

@@ -1,26 +1,13 @@
 {
   "users": [
     {
-      "id": "enc-principal",
+      "id": "enc-sow",
       "role": "encadrant",
-      "principal": true,
-      "creeParId": null,
       "nom": "Sow",
       "prenom": "Mariama",
       "email": "encadreur@demo.memoai.app",
       "motDePasse": "Demo2026!",
       "createdAt": "2026-11-02T09:00:00.000Z"
-    },
-    {
-      "id": "enc-fall",
-      "role": "encadrant",
-      "principal": false,
-      "creeParId": "enc-principal",
-      "nom": "Fall",
-      "prenom": "Ibrahima",
-      "email": "co.encadreur@demo.memoai.app",
-      "motDePasse": "Demo2026!",
-      "createdAt": "2026-11-03T09:00:00.000Z"
     },
     {
       "id": "etu-awa-ba",
@@ -31,7 +18,7 @@
       "identifiant": "ET-AWABA26X7",
       "classeId": "classe-m2-gl",
       "groupeId": "groupe-m2-1",
-      "encadrantPrincipalId": "enc-principal",
+      "encadrantId": "enc-sow",
       "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
@@ -43,7 +30,7 @@
       "identifiant": "ET-MDP4K8RT2Q",
       "classeId": "classe-m2-gl",
       "groupeId": "groupe-m2-1",
-      "encadrantPrincipalId": "enc-principal",
+      "encadrantId": "enc-sow",
       "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
@@ -55,7 +42,7 @@
       "identifiant": "ET-FN7H3W9KZE",
       "classeId": "classe-m2-gl",
       "groupeId": "groupe-m2-1",
-      "encadrantPrincipalId": "enc-principal",
+      "encadrantId": "enc-sow",
       "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
@@ -67,7 +54,7 @@
       "identifiant": "ET-CK5V2MPX8N",
       "classeId": "classe-m2-gl",
       "groupeId": "groupe-m2-2",
-      "encadrantPrincipalId": "enc-principal",
+      "encadrantId": "enc-sow",
       "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
@@ -79,7 +66,7 @@
       "identifiant": "ET-BG9R4TQ6WA",
       "classeId": "classe-m2-gl",
       "groupeId": "groupe-m2-2",
-      "encadrantPrincipalId": "enc-principal",
+      "encadrantId": "enc-sow",
       "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
@@ -91,7 +78,7 @@
       "identifiant": "ET-OS3Z7KJ2HD",
       "classeId": "classe-m2-gl",
       "groupeId": "groupe-m2-2",
-      "encadrantPrincipalId": "enc-principal",
+      "encadrantId": "enc-sow",
       "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
@@ -103,7 +90,7 @@
       "identifiant": "ET-AF8E2NV5RC",
       "classeId": "classe-l3-gestion",
       "groupeId": null,
-      "encadrantPrincipalId": "enc-principal",
+      "encadrantId": "enc-sow",
       "createdAt": "2026-11-05T10:00:00.000Z"
     },
     {
@@ -115,14 +102,14 @@
       "identifiant": "ET-PS6Q9TB3XM",
       "classeId": "classe-l3-gestion",
       "groupeId": null,
-      "encadrantPrincipalId": "enc-principal",
+      "encadrantId": "enc-sow",
       "createdAt": "2026-11-05T10:00:00.000Z"
     }
   ],
   "profils": [
     {
       "id": "profil-m2-info",
-      "encadrantId": "enc-principal",
+      "encadrantId": "enc-sow",
       "nom": "Master Informatique 2026",
       "niveau": "master",
       "filiere": "Informatique",
@@ -396,7 +383,7 @@
     },
     {
       "id": "profil-l3-gestion",
-      "encadrantId": "enc-principal",
+      "encadrantId": "enc-sow",
       "nom": "Licence Gestion",
       "niveau": "licence",
       "filiere": "Gestion des entreprises",
@@ -497,7 +484,7 @@
       "nom": "Master 2 Génie logiciel",
       "code": "CL-M2GEN7",
       "profilId": "profil-m2-info",
-      "encadrantPrincipalId": "enc-principal",
+      "encadrantId": "enc-sow",
       "createdAt": "2026-11-05T09:00:00.000Z"
     },
     {
@@ -505,7 +492,7 @@
       "nom": "Licence 3 Gestion",
       "code": "CL-G3STN8",
       "profilId": null,
-      "encadrantPrincipalId": "enc-principal",
+      "encadrantId": "enc-sow",
       "createdAt": "2026-11-05T09:00:00.000Z"
     }
   ],
@@ -525,19 +512,10 @@
       "createdAt": "2026-11-06T09:00:00.000Z"
     }
   ],
-  "affectations": [
-    {
-      "id": "aff-fall-g1",
-      "encadrantId": "enc-fall",
-      "classeId": "classe-m2-gl",
-      "groupeId": "groupe-m2-1",
-      "createdAt": "2026-11-06T09:00:00.000Z"
-    }
-  ],
   "emails": [
     {
       "id": "email-1",
-      "expediteurId": "enc-principal",
+      "expediteurId": "enc-sow",
       "destinataire": "awa.ba@etu.demo.memoai.app",
       "objet": "Vos identifiants MemoAssistant AI",
       "corps": "Bonjour Awa,\n\nVotre encadreur vous a inscrit dans la classe « Master 2 Génie logiciel » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-M2GEN7\n- votre identifiant personnel : ET-AWABA26X7\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
@@ -545,7 +523,7 @@
     },
     {
       "id": "email-2",
-      "expediteurId": "enc-principal",
+      "expediteurId": "enc-sow",
       "destinataire": "moussa.diop@etu.demo.memoai.app",
       "objet": "Vos identifiants MemoAssistant AI",
       "corps": "Bonjour Moussa,\n\nVotre encadreur vous a inscrit dans la classe « Master 2 Génie logiciel » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-M2GEN7\n- votre identifiant personnel : ET-MDP4K8RT2Q\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
@@ -553,7 +531,7 @@
     },
     {
       "id": "email-3",
-      "expediteurId": "enc-principal",
+      "expediteurId": "enc-sow",
       "destinataire": "fatou.ndiaye@etu.demo.memoai.app",
       "objet": "Vos identifiants MemoAssistant AI",
       "corps": "Bonjour Fatou,\n\nVotre encadreur vous a inscrit dans la classe « Master 2 Génie logiciel » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-M2GEN7\n- votre identifiant personnel : ET-FN7H3W9KZE\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
@@ -561,7 +539,7 @@
     },
     {
       "id": "email-4",
-      "expediteurId": "enc-principal",
+      "expediteurId": "enc-sow",
       "destinataire": "cheikh.kane@etu.demo.memoai.app",
       "objet": "Vos identifiants MemoAssistant AI",
       "corps": "Bonjour Cheikh,\n\nVotre encadreur vous a inscrit dans la classe « Master 2 Génie logiciel » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-M2GEN7\n- votre identifiant personnel : ET-CK5V2MPX8N\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
@@ -569,7 +547,7 @@
     },
     {
       "id": "email-5",
-      "expediteurId": "enc-principal",
+      "expediteurId": "enc-sow",
       "destinataire": "binta.gueye@etu.demo.memoai.app",
       "objet": "Vos identifiants MemoAssistant AI",
       "corps": "Bonjour Binta,\n\nVotre encadreur vous a inscrit dans la classe « Master 2 Génie logiciel » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-M2GEN7\n- votre identifiant personnel : ET-BG9R4TQ6WA\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
@@ -577,7 +555,7 @@
     },
     {
       "id": "email-6",
-      "expediteurId": "enc-principal",
+      "expediteurId": "enc-sow",
       "destinataire": "ousmane.sy@etu.demo.memoai.app",
       "objet": "Vos identifiants MemoAssistant AI",
       "corps": "Bonjour Ousmane,\n\nVotre encadreur vous a inscrit dans la classe « Master 2 Génie logiciel » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-M2GEN7\n- votre identifiant personnel : ET-OS3Z7KJ2HD\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
@@ -585,7 +563,7 @@
     },
     {
       "id": "email-7",
-      "expediteurId": "enc-principal",
+      "expediteurId": "enc-sow",
       "destinataire": "aminata.faye@etu.demo.memoai.app",
       "objet": "Vos identifiants MemoAssistant AI",
       "corps": "Bonjour Aminata,\n\nVotre encadreur vous a inscrit dans la classe « Licence 3 Gestion » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-G3STN8\n- votre identifiant personnel : ET-AF8E2NV5RC\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
@@ -593,7 +571,7 @@
     },
     {
       "id": "email-8",
-      "expediteurId": "enc-principal",
+      "expediteurId": "enc-sow",
       "destinataire": "pape.sarr@etu.demo.memoai.app",
       "objet": "Vos identifiants MemoAssistant AI",
       "corps": "Bonjour Pape,\n\nVotre encadreur vous a inscrit dans la classe « Licence 3 Gestion » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-G3STN8\n- votre identifiant personnel : ET-PS6Q9TB3XM\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",

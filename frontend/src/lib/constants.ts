@@ -30,20 +30,13 @@ export interface ElementNavigation {
   icon: string;
 }
 
-export const NAV_ENCADRANT_PRINCIPAL: readonly ElementNavigation[] = [
+export const NAV_ENCADRANT: readonly ElementNavigation[] = [
   { href: "/encadrant/dashboard", label: "Tableau de bord", icon: "LayoutDashboard" },
   { href: "/encadrant/etudiants", label: "Suivi des étudiants", icon: "GraduationCap" },
   { href: "/encadrant/profils", label: "Profils pédagogiques", icon: "BookMarked" },
   { href: "/encadrant/regles", label: "Bibliothèque des règles", icon: "Library" },
   { href: "/encadrant/classes", label: "Classes et groupes", icon: "Users" },
-  { href: "/encadrant/encadreurs", label: "Encadreurs", icon: "UserCog" },
   { href: "/encadrant/emails", label: "E-mails envoyés", icon: "Mail" },
-];
-
-export const NAV_ENCADRANT_SECONDAIRE: readonly ElementNavigation[] = [
-  { href: "/encadrant/dashboard", label: "Tableau de bord", icon: "LayoutDashboard" },
-  { href: "/encadrant/etudiants", label: "Suivi des étudiants", icon: "GraduationCap" },
-  { href: "/encadrant/regles", label: "Bibliothèque des règles", icon: "Library" },
 ];
 
 export const NAV_ETUDIANT: readonly ElementNavigation[] = [

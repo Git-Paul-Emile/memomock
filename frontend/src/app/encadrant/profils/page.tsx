@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { BookMarked, Lock, Plus } from "lucide-react";
 
-import { RouteGuard } from "@/components/layout/route-guard";
 import { Chargement } from "@/components/shared/chargement";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -97,9 +96,5 @@ function ListeProfils() {
 }
 
 export default function ProfilsPage() {
-  return (
-    <RouteGuard allow={["encadrant"]} principalSeulement>
-      <ListeProfils />
-    </RouteGuard>
-  );
+  return <ListeProfils />;
 }

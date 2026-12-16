@@ -101,15 +101,13 @@ export interface DonneesInscription {
   motDePasse: string;
 }
 
-/** Inscription d'un encadreur (il devient encadreur principal de ses classes). */
+/** Inscription d'un encadreur. */
 export async function inscrireEncadrant(donnees: DonneesInscription): Promise<UtilisateurConnecte> {
   const email = donnees.email.trim().toLowerCase();
   const existants = await apiFind<Utilisateur>("users", { email });
   if (existants.length > 0) throw new AuthError("Cette adresse e-mail est déjà utilisée.");
   const compte = await apiPost<Encadrant>("users", {
     role: "encadrant",
-    principal: true,
-    creeParId: null,
     nom: donnees.nom.trim(),
     prenom: donnees.prenom.trim(),
     email,

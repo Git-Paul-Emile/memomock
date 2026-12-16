@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Download, FileSpreadsheet, Users } from "lucide-react";
 
-import { RouteGuard } from "@/components/layout/route-guard";
 import { Chargement } from "@/components/shared/chargement";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -19,6 +18,7 @@ import {
 } from "@/components/ui/table";
 import { useEncadrant } from "@/context/auth-context";
 import { useEspaceEncadrant } from "@/hooks/use-donnees";
+import { DialogueNouvelleClasse } from "@/components/classes/dialogue-nouvelle-classe";
 import { telechargerModele } from "@/lib/import/modele";
 
 function ListeClasses() {
@@ -33,12 +33,13 @@ function ListeClasses() {
         <Download className="size-4" />
         Modèle Excel
       </Button>
-      <Button asChild>
+      <Button variant="outline" asChild>
         <Link href="/encadrant/classes/import">
           <FileSpreadsheet className="size-4" />
           Importer un fichier Excel
         </Link>
       </Button>
+      <DialogueNouvelleClasse encadrantId={encadrant.id} />
     </>
   );
 
@@ -46,14 +47,14 @@ function ListeClasses() {
     <div>
       <PageHeader
         title="Classes et groupes"
-        description="Importez vos classes depuis Excel, associez-leur un profil, créez des groupes et affectez des encadreurs."
+        description="Créez vos classes une à une ou importez-les depuis Excel, puis associez-leur un profil et, si besoin, répartissez les étudiants en groupes."
         actions={actions}
       />
       {data.classes.length === 0 ? (
         <EmptyState
           icon={Users}
           title="Aucune classe"
-          description="Téléchargez le modèle Excel, complétez-le (une ligne par étudiant), puis importez-le."
+          description="Créez une classe et ajoutez vos étudiants un par un, ou importez-les tous en une fois depuis le modèle Excel (une ligne par étudiant)."
           action={<div className="flex flex-wrap justify-center gap-2">{actions}</div>}
         />
       ) : (
@@ -103,9 +104,5 @@ function ListeClasses() {
 }
 
 export default function ClassesPage() {
-  return (
-    <RouteGuard allow={["encadrant"]} principalSeulement>
-      <ListeClasses />
-    </RouteGuard>
-  );
+  return <ListeClasses />;
 }

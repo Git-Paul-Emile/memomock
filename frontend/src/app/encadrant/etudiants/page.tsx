@@ -74,14 +74,7 @@ export default function SuiviEtudiantsPage() {
 
   return (
     <div>
-      <PageHeader
-        title="Suivi des étudiants"
-        description={
-          encadrant.principal
-            ? "Étudiants de vos classes."
-            : "Étudiants des classes et groupes qui vous sont affectés."
-        }
-      />
+      <PageHeader title="Suivi des étudiants" description="Étudiants de vos classes." />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative sm:w-72">
           <Search
@@ -138,11 +131,7 @@ export default function SuiviEtudiantsPage() {
         <EmptyState
           icon={GraduationCap}
           title="Aucun étudiant suivi"
-          description={
-            encadrant.principal
-              ? "Importez une classe pour commencer le suivi."
-              : "L'encadreur principal ne vous a encore affecté à aucune classe ni groupe."
-          }
+          description="Importez une classe pour commencer le suivi."
         />
       ) : (
         <div className="overflow-x-auto rounded-md border">

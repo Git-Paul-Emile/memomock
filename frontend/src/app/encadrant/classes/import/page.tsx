@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Download, FileSpreadsheet, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 
-import { RouteGuard } from "@/components/layout/route-guard";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -71,7 +70,7 @@ function Import() {
       const lignes = await lireXlsx(await fichier.arrayBuffer());
       // Classes de l'encadreur et étudiants de toute la plateforme (unicité de classe par étudiant).
       const [classes, etudiants] = await Promise.all([
-        apiFind<Classe>("classes", { encadrantPrincipalId: encadrant.id }),
+        apiFind<Classe>("classes", { encadrantId: encadrant.id }),
         apiFind<Etudiant>("users", { role: "etudiant" }),
       ]);
       setAnalyse(
@@ -317,9 +316,5 @@ function Import() {
 }
 
 export default function ImportPage() {
-  return (
-    <RouteGuard allow={["encadrant"]} principalSeulement>
-      <Import />
-    </RouteGuard>
-  );
+  return <Import />;
 }

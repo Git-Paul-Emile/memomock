@@ -61,3 +61,65 @@ describe("analyserImport", () => {
     expect(r.nouvellesClasses).toEqual([]);
   });
 });
+
+describe("verifierEtudiant (ajout manuel)", async () => {
+  const { verifierEtudiant } = await import("./service");
+  const existants = new Map([
+    ["deja@ex.org", "c1"],
+    ["ailleurs@ex.org", "c9"],
+  ]);
+  const base = { prenom: "Léa", nom: "Camara", email: "lea@ex.org" };
+
+  it("accepte un nouvel étudiant valide", () => {
+    expect(verifierEtudiant(base, "c1", existants)).toBeNull();
+  });
+
+  it("applique les mêmes règles que l'import", () => {
+    expect(verifierEtudiant({ ...base, prenom: " " }, "c1", existants)?.champ).toBe("prenom");
+    expect(verifierEtudiant({ ...base, email: "pas-un-email" }, "c1", existants)?.champ).toBe(
+      "email"
+    );
+    expect(verifierEtudiant({ ...base, email: "DEJA@ex.org" }, "c1", existants)?.message).toContain(
+      "déjà inscrit dans cette classe"
+    );
+    expect(
+      verifierEtudiant({ ...base, email: "ailleurs@ex.org" }, "c1", existants)?.message
+    ).toContain("autre classe");
+  });
+});
+
+describe("homonymes", async () => {
+  const { verifierEtudiant } = await import("./service");
+
+  it("accepte deux étudiants de même nom et prénom si leurs e-mails diffèrent", () => {
+    const r = analyserImport(
+      [
+        ["Classe", "Nom", "Prénom", "E-mail"],
+        ["L3", "Diop", "Fatou", "fatou.diop1@ex.org"],
+        ["L3", "Diop", "Fatou", "fatou.diop2@ex.org"],
+      ],
+      { classesExistantes: [], etudiantsExistants: [] }
+    );
+    expect(r.lignes.map((l) => l.statut)).toEqual(["valide", "valide"]);
+    const existants = new Map([["fatou.diop1@ex.org", "c1"]]);
+    expect(
+      verifierEtudiant(
+        { prenom: "Fatou", nom: "Diop", email: "fatou.diop2@ex.org" },
+        "c1",
+        existants
+      )
+    ).toBeNull();
+  });
+
+  it("refuse le même e-mail, quels que soient le nom et la casse", () => {
+    const r = analyserImport(
+      [
+        ["Classe", "Nom", "Prénom", "E-mail"],
+        ["L3", "Diop", "Fatou", "fatou@ex.org"],
+        ["L3", "Sarr", "Pape", "FATOU@ex.org"],
+      ],
+      { classesExistantes: [], etudiantsExistants: [] }
+    );
+    expect(r.lignes.map((l) => l.statut)).toEqual(["valide", "doublon_fichier"]);
+  });
+});

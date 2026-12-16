@@ -9,24 +9,16 @@ import type { Role, UtilisateurConnecte } from "@/types";
 
 /**
  * Garde de route côté client : redirige vers /login sans session, et vers /acces-refuse si le
- * rôle ne correspond pas à l'espace (ou si la page est réservée à l'encadreur principal).
+ * rôle ne correspond pas à l'espace.
  *
  * Ce n'est pas une mesure de sécurité des données : en production, chaque requête serait
  * revérifiée par l'API (jeton + rôle + périmètre). Ici, elle évite d'afficher un espace qui ne
  * concerne pas l'utilisateur.
  */
-export function RouteGuard({
-  allow,
-  principalSeulement = false,
-  children,
-}: {
-  allow: Role[];
-  principalSeulement?: boolean;
-  children: React.ReactNode;
-}) {
+export function RouteGuard({ allow, children }: { allow: Role[]; children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
   const router = useRouter();
-  const autorise = user !== null && estAutorise(user, allow, principalSeulement);
+  const autorise = user !== null && estAutorise(user, allow);
 
   React.useEffect(() => {
     if (isLoading) return;
@@ -40,14 +32,8 @@ export function RouteGuard({
   return <>{children}</>;
 }
 
-export function estAutorise(
-  user: UtilisateurConnecte,
-  allow: Role[],
-  principalSeulement: boolean
-): boolean {
-  if (!allow.includes(user.role)) return false;
-  if (principalSeulement) return user.role === "encadrant" && user.principal;
-  return true;
+export function estAutorise(user: UtilisateurConnecte, allow: Role[]): boolean {
+  return allow.includes(user.role);
 }
 
 export function espaceParDefaut(role: Role): string {

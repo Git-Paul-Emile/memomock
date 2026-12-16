@@ -69,7 +69,7 @@ export function cleClasse(nom: string): string {
   return nom.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-const MOTIF_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const MOTIF_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function analyserImport(brut: string[][], contexte: ContexteImport): ResultatAnalyseImport {
   const compteurs: Record<StatutLigneImport, number> = {

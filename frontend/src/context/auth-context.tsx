@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
@@ -28,7 +27,6 @@ const AuthContext = React.createContext<AuthContextValue | undefined>(undefined)
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<UtilisateurConnecte | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
-  const router = useRouter();
   const queryClient = useQueryClient();
 
   React.useEffect(() => {
@@ -61,11 +59,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = React.useCallback(() => {
     deconnecter();
-    // Le cache contient les données du compte précédent : on le vide (poste partagé).
     queryClient.clear();
     setUser(null);
-    router.push("/login");
-  }, [queryClient, router]);
+    // Rechargement complet plutôt qu'une navigation interne : aucune donnée du compte précédent
+    // ne reste en mémoire (poste partagé), et le routeur ne réutilise pas une page en cache.
+    window.location.assign("/login");
+  }, [queryClient]);
 
   const value = React.useMemo(
     () => ({ user, isLoading, connexionEncadrant, connexionEtudiant, inscription, logout }),
