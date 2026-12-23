@@ -6,11 +6,12 @@ import { toast } from "sonner";
 
 import { DialoguePage } from "@/components/pages/dialogue-page";
 import { Chargement } from "@/components/shared/chargement";
+import { InfoBulle } from "@/components/shared/info-bulle";
 import { PageHeader } from "@/components/shared/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useEncadrant } from "@/context/auth-context";
+import { useConfirmation } from "@/context/confirmation-context";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useInvalidation } from "@/hooks/use-donnees";
 import { categoriesDePages, grouperParCategorie } from "@/lib/pages/bibliotheque";
@@ -20,6 +21,7 @@ import type { PageStandard } from "@/types";
 export default function PagesStandardPage() {
   const encadrant = useEncadrant();
   const invalider = useInvalidation();
+  const confirmer = useConfirmation();
   const {
     data: pages,
     isLoading,
@@ -33,12 +35,13 @@ export default function PagesStandardPage() {
   const groupes = grouperParCategorie(pages);
 
   async function supprimer(page: PageStandard) {
-    if (
-      !window.confirm(
-        `Supprimer la page « ${page.titre} » ? Les profils existants gardent leur livrable ; elle ne sera plus proposée dans les nouveaux profils.`
-      )
-    )
-      return;
+    const ok = await confirmer({
+      titre: "Supprimer cette page ?",
+      description: `« ${page.titre} » ne sera plus proposée dans les nouveaux profils. Les profils existants gardent leur livrable.`,
+      action: "Supprimer",
+      destructive: true,
+    });
+    if (!ok) return;
     await supprimerPage(page);
     await invalider();
     toast.success("Page supprimée.");
@@ -94,23 +97,22 @@ export default function PagesStandardPage() {
                       className="flex flex-wrap items-start justify-between gap-3 py-3"
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1">
                           <p className="font-medium">{page.titre}</p>
-                          <Badge variant="outline">
-                            {page.modele ? "Bibliothèque" : "Créée par vous"}
-                          </Badge>
-                          {!page.obligatoireParDefaut && (
-                            <Badge variant="secondary">Facultative</Badge>
-                          )}
+                          <InfoBulle sujet={page.titre}>
+                            <p className="font-semibold">
+                              {page.obligatoireParDefaut ? "Obligatoire" : "Facultative"} par défaut
+                            </p>
+                            <p className="mt-1">
+                              {page.modele
+                                ? "Page de la bibliothèque : présence et contenu attendu vérifiés automatiquement."
+                                : "Page créée par vous : présence vérifiée d'après son titre ; les règles de langue et vos options s'y appliquent."}
+                            </p>
+                          </InfoBulle>
                         </div>
                         {page.description && (
                           <p className="mt-1 text-sm text-muted-foreground">{page.description}</p>
                         )}
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {page.modele
-                            ? "Présence et contenu attendu vérifiés automatiquement."
-                            : "Présence vérifiée d'après son titre ; les règles de langue s'y appliquent."}
-                        </p>
                       </div>
                       <div className="flex gap-1">
                         <Button

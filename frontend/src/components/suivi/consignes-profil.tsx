@@ -3,12 +3,13 @@
 import * as React from "react";
 import { ChevronDown } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { DescriptionChoix } from "@/components/regles/fiche-regle";
+import { InfoBulle } from "@/components/shared/info-bulle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { optionParId } from "@/lib/regles/bibliotheque";
-import { consigneRegle } from "@/lib/regles/consignes";
+import { choixDecrits, consigneRegle } from "@/lib/regles/consignes";
+import { libelleRegle, optionEnregistree } from "@/lib/regles/profil";
 import { cn } from "@/lib/utils";
-import { LIBELLES_REGLE, type ProfilPedagogique } from "@/types";
+import type { ProfilPedagogique } from "@/types";
 
 /**
  * Ce qui est attendu de l'étudiant : les pages à rédiger et, pour chaque règle appliquée, les
@@ -46,10 +47,14 @@ export function ConsignesProfil({ profil }: { profil: ProfilPedagogique }) {
             <ul className="space-y-2">
               {livrables.map((l) => (
                 <li key={l.id}>
-                  <span className="font-medium">{l.nom}</span>{" "}
-                  <Badge variant={l.obligatoire ? "default" : "outline"}>
-                    {l.obligatoire ? "Obligatoire" : "Facultative"}
-                  </Badge>
+                  <span className="flex items-center gap-1">
+                    <span className="font-medium">{l.nom}</span>
+                    <InfoBulle sujet={l.nom}>
+                      {l.obligatoire
+                        ? "Obligatoire : compte dans votre avancement."
+                        : "Facultative : suivie, mais pas exigée."}
+                    </InfoBulle>
+                  </span>
                   {l.description && <p className="text-muted-foreground">{l.description}</p>}
                 </li>
               ))}
@@ -57,15 +62,20 @@ export function ConsignesProfil({ profil }: { profil: ProfilPedagogique }) {
           </section>
           {profil.regles.map((r) => (
             <section key={r.regleId}>
-              <h3 className="mb-2 font-semibold">{LIBELLES_REGLE[r.regleId]}</h3>
+              <h3 className="mb-2 font-semibold">{libelleRegle(r)}</h3>
               <ul className="list-inside list-disc space-y-1">
                 {r.options.map((s) => {
-                  const option = optionParId(s.optionId);
+                  const option = optionEnregistree(s, r.regleId);
                   if (!option) return null;
                   return (
                     <li key={s.optionId}>
                       <span className="font-medium">{option.libelle} : </span>
                       {consigneRegle(option, s.parametres, profil.niveau)}
+                      {choixDecrits(option, s.parametres, profil.niveau).map((c) => (
+                        <div key={c.valeur} className="mt-1 mb-2 ml-5">
+                          <DescriptionChoix choix={c} />
+                        </div>
+                      ))}
                     </li>
                   );
                 })}

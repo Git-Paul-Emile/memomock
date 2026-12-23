@@ -66,6 +66,34 @@ describe("analyserDocx", () => {
     });
   });
 
+  it("mesure la police des titres par niveau", () => {
+    const styles = STYLES.replace(
+      "</w:styles>",
+      `<w:style w:type="paragraph" w:styleId="Titre2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:rPr><w:rFonts w:asciiTheme="majorHAnsi"/><w:sz w:val="28"/></w:rPr></w:style></w:styles>`
+    );
+    const { miseEnForme } = analyserDocx({
+      documentXml: document(
+        p("Chapitre 1", '<w:pStyle w:val="Titre1"/>', '<w:sz w:val="32"/>') +
+          p("Section A", '<w:pStyle w:val="Titre2"/>') +
+          p("Section B", '<w:pStyle w:val="Titre2"/>') +
+          p(corps),
+        SECT_A4
+      ),
+      stylesXml: styles,
+      themeXml: THEME,
+    });
+    expect(miseEnForme.titres).toEqual([
+      {
+        niveau: 1,
+        police: "Times New Roman",
+        taillePt: 16,
+        nombre: 1,
+        exemple: "Chapitre 1",
+      },
+      { niveau: 2, police: "Calibri Light", taillePt: 14, nombre: 2, exemple: "Section A" },
+    ]);
+  });
+
   it("utilise la police du thème et les valeurs par défaut sans style Normal", () => {
     const { miseEnForme } = analyserDocx({
       documentXml: document(p(corps) + p(corps), "<w:sectPr/>"),

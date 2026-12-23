@@ -4,7 +4,8 @@
  * Les règles ne sont pas des pages : ce sont des exigences appliquées au contenu du document.
  * Il y en a quatre : présentation et mise en page, rigueur scientifique et méthodologie, langue
  * et style rédactionnel, citations et références. L'encadreur choisit celles qu'il applique, puis
- * leurs options (police, interligne, problématique, orthographe...) ; il ne les rédige pas.
+ * leurs options (police, interligne, problématique, orthographe...). Il peut les adapter et en
+ * créer d'autres depuis « Mes règles » (voir catalogue.ts) : ce fichier contient les originaux.
  *
  * Les options de présentation se configurent par des listes de choix, comme dans les boîtes de
  * dialogue de Microsoft Word : l'encadreur ne saisit aucune valeur librement. Chaque option porte
@@ -12,9 +13,47 @@
  * choisies (voir consignes.ts).
  */
 
-import type { Niveau, OptionRegle, ParametreRegle, RegleId } from "@/types";
+import {
+  LIBELLES_REGLE,
+  type ChoixParametre,
+  type Niveau,
+  type OptionRegle,
+  type ParametreRegle,
+  type RegleId,
+  type RegleStandardId,
+} from "@/types";
 
-export const NORMES_BIBLIOGRAPHIQUES = ["APA 7", "ISO 690", "Vancouver", "IEEE"] as const;
+/** Normes proposées, avec ce qui les distingue. Les références citées en exemple sont fictives. */
+export const NORMES_BIBLIOGRAPHIQUES: readonly ChoixParametre[] = [
+  {
+    valeur: "APA 7",
+    libelle: "APA 7",
+    description:
+      "7e édition de l'American Psychological Association. Citation auteur-date dans le texte, (Dupont, 2019), et bibliographie par ordre alphabétique. Courante en psychologie, éducation, gestion et sciences sociales.",
+    exemple: "Dupont, J. (2019). Gérer un projet numérique. Éditions du Savoir.",
+  },
+  {
+    valeur: "ISO 690",
+    libelle: "ISO 690",
+    description:
+      "Norme internationale, courante dans les universités francophones. Elle fixe les éléments d'une référence et leur ordre, mais laisse le choix de la ponctuation et du mode de citation (auteur-date, numéros ou notes) : gardez la même présentation partout.",
+    exemple: "DUPONT, Jean. Gérer un projet numérique. Paris : Éditions du Savoir, 2019.",
+  },
+  {
+    valeur: "Vancouver",
+    libelle: "Vancouver",
+    description:
+      "Norme des revues médicales. Les sources sont numérotées dans leur ordre d'apparition, (1), et la bibliographie suit cet ordre, pas l'ordre alphabétique. Courante en médecine et en santé.",
+    exemple: "1. Dupont J. Gérer un projet numérique. Paris: Éditions du Savoir; 2019.",
+  },
+  {
+    valeur: "IEEE",
+    libelle: "IEEE",
+    description:
+      "Norme de l'Institute of Electrical and Electronics Engineers. Numéros entre crochets, [1], dans l'ordre d'apparition ; la bibliographie suit cet ordre. Courante en informatique, électronique et ingénierie.",
+    exemple: "[1] J. Dupont, Gérer un projet numérique. Paris: Éditions du Savoir, 2019.",
+  },
+];
 
 /** Volume attendu (pages) proposé par défaut selon le niveau - règle PRE-VOLUME. */
 export const VOLUME_PAGES: Record<Niveau, { min: number; max: number }> = {
@@ -83,7 +122,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     critere:
       "Police dominante et taille dominante du corps du texte conformes aux valeurs choisies.",
     consigne:
-      "Écrivez le corps du texte en {police}, taille {taille} pt. Le plus simple : modifiez le style « Normal » (Accueil > Styles > clic droit sur Normal > Modifier) plutôt que de changer la police paragraphe par paragraphe. Les titres peuvent être plus grands.",
+      "Écrivez le corps du texte en {police}, taille {taille} pt. Le plus simple : modifiez le style « Normal » (Accueil > Styles > clic droit sur Normal > Modifier) plutôt que de changer la police paragraphe par paragraphe.",
     portee: "document",
     verification: "automatique",
     parametres: [
@@ -103,6 +142,35 @@ export const OPTIONS: readonly OptionRegle[] = [
         defaut: "12",
       },
     ],
+  },
+  {
+    id: "PRE-POLICE-TITRES",
+    regle: "presentation",
+    libelle: "Police et taille des titres",
+    description: "Police et taille de chaque niveau de titre (Titre 1, Titre 2, Titre 3).",
+    critere:
+      "Chaque titre utilisant les styles « Titre 1 » à « Titre 3 » a la police et la taille choisies pour son niveau (fichier .docx).",
+    consigne:
+      "Écrivez les titres de niveau 1 en {police1}, {taille1} pt ; de niveau 2 en {police2}, {taille2} pt ; de niveau 3 en {police3}, {taille3} pt. Dans Word : Accueil > Styles > clic droit sur « Titre 1 » (puis 2 et 3) > Modifier. Tous les titres du même niveau changent alors en une fois.",
+    portee: "document",
+    verification: "automatique",
+    parametres: [1, 2, 3].flatMap((niveau) => [
+      {
+        cle: `police${niveau}`,
+        libelle: `Titre ${niveau} : police`,
+        choix: POLICES.map((p) => ({ valeur: p, libelle: p })),
+        defaut: "Times New Roman",
+      },
+      {
+        cle: `taille${niveau}`,
+        libelle: `Titre ${niveau} : taille`,
+        choix: ["11", "12", "13", "14", "15", "16", "18", "20", "22", "24"].map((t) => ({
+          valeur: t,
+          libelle: `${t} pt`,
+        })),
+        defaut: ["16", "14", "13"][niveau - 1],
+      },
+    ]),
   },
   {
     id: "PRE-INTERLIGNE",
@@ -559,7 +627,7 @@ export const OPTIONS: readonly OptionRegle[] = [
       {
         cle: "norme",
         libelle: "Norme",
-        choix: NORMES_BIBLIOGRAPHIQUES.map((n) => ({ valeur: n, libelle: n })),
+        choix: [...NORMES_BIBLIOGRAPHIQUES],
         defaut: "APA 7",
       },
     ],
@@ -590,7 +658,7 @@ export const OPTIONS: readonly OptionRegle[] = [
 ];
 
 /** Les quatre règles, avec ce qu'elles couvrent. */
-export const REGLES_PRINCIPALES: readonly { id: RegleId; description: string }[] = [
+export const REGLES_PRINCIPALES: readonly { id: RegleStandardId; description: string }[] = [
   {
     id: "presentation",
     description:
@@ -619,10 +687,9 @@ export function optionParId(id: string): OptionRegle | undefined {
   return PAR_ID.get(id);
 }
 
-export const ORDRE_REGLES: RegleId[] = ["presentation", "rigueur", "langue", "citations"];
+export const ORDRE_REGLES: RegleStandardId[] = ["presentation", "rigueur", "langue", "citations"];
 
-export function optionsParRegle(): Record<RegleId, OptionRegle[]> {
-  const groupes = Object.fromEntries(ORDRE_REGLES.map((c) => [c, [] as OptionRegle[]]));
-  for (const option of OPTIONS) groupes[option.regle].push(option);
-  return groupes as Record<RegleId, OptionRegle[]>;
+/** Nom d'une règle standard (null pour une règle créée par un encadreur). */
+export function libelleRegleStandard(id: RegleId): string | null {
+  return id in LIBELLES_REGLE ? LIBELLES_REGLE[id as RegleStandardId] : null;
 }

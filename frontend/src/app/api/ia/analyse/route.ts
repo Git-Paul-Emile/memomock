@@ -31,18 +31,18 @@ const schemaRequete = z
           texte: z.string().max(TEXTE_MAX_CARACTERES),
         })
       )
-      .max(20),
+      .max(60),
     regles: z
       .array(
         z.object({
           id: z.string().max(60),
           libelle: z.string().max(300),
           critere: z.string().max(900),
-          parties: z.array(z.string().max(60)).min(1).max(20),
+          parties: z.array(z.string().max(60)).min(1).max(60),
           consigne: z.string().max(1200),
         })
       )
-      .max(60),
+      .max(150),
     constats: z
       .array(
         z.object({

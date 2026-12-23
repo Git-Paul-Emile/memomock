@@ -31,6 +31,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FormulaireEtudiant } from "@/components/classes/formulaire-etudiant";
 import { useEncadrant } from "@/context/auth-context";
+import { useConfirmation } from "@/context/confirmation-context";
 import { useEspaceEncadrant, useInvalidation, type EspaceEncadrant } from "@/hooks/use-donnees";
 import { apiDelete, apiPatch, apiPost } from "@/lib/api";
 import { proposerTailles, repartirAleatoirement, verifierTailles } from "@/lib/groupes";
@@ -122,6 +123,7 @@ function OngletGroupes({
   const groupes = espace.groupes
     .filter((g) => g.classeId === classe.id)
     .sort((a, b) => a.ordre - b.ordre);
+  const confirmer = useConfirmation();
   const [nbGroupes, setNbGroupes] = React.useState(2);
   const [tailles, setTailles] = React.useState<number[]>(() =>
     proposerTailles(etudiants.length, 2)
@@ -145,9 +147,12 @@ function OngletGroupes({
     if (erreur) return;
     if (
       groupes.length > 0 &&
-      !window.confirm(
-        "Les groupes actuels seront remplacés par une nouvelle répartition. Continuer ?"
-      )
+      !(await confirmer({
+        titre: "Refaire la répartition ?",
+        description: "Les groupes actuels seront remplacés par une nouvelle répartition aléatoire.",
+        action: "Remplacer les groupes",
+        destructive: true,
+      }))
     ) {
       return;
     }
@@ -171,12 +176,13 @@ function OngletGroupes({
   }
 
   async function retirerGroupes() {
-    if (
-      !window.confirm(
-        "Supprimer tous les groupes de la classe (les étudiants restent dans la classe) ?"
-      )
-    )
-      return;
+    const ok = await confirmer({
+      titre: "Supprimer tous les groupes ?",
+      description: "Les étudiants restent dans la classe, sans groupe.",
+      action: "Supprimer",
+      destructive: true,
+    });
+    if (!ok) return;
     setTravail(true);
     try {
       await supprimerGroupes();

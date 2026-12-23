@@ -7,7 +7,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { comparerAnalyses, type Ecart } from "@/lib/analyse/comparaison";
 import { optionParId } from "@/lib/regles/bibliotheque";
 import { nomLivrable } from "@/lib/regles/profil";
-import type { Analyse, ProfilPedagogique } from "@/types";
+import { REGLE_PAGE, type Analyse, type ProfilPedagogique } from "@/types";
+
+function nomOption(e: Ecart): string {
+  if (e.regleId === REGLE_PAGE) return "Page attendue";
+  return (e.apres[0] ?? e.avant[0])?.libelle ?? optionParId(e.regleId)?.libelle ?? e.regleId;
+}
 
 function Liste({
   titre,
@@ -31,7 +36,7 @@ function Liste({
         <ul className="space-y-1 text-sm">
           {ecarts.map((e) => (
             <li key={`${e.regleId}|${e.livrableId}`}>
-              <span className="font-medium">{optionParId(e.regleId)?.libelle ?? e.regleId}</span>
+              <span className="font-medium">{nomOption(e)}</span>
               <span className="text-muted-foreground"> — {nomLivrable(profil, e.livrableId)}</span>
             </li>
           ))}

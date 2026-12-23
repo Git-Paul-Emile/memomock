@@ -104,50 +104,6 @@
       "groupeId": null,
       "encadrantId": "enc-sow",
       "createdAt": "2026-11-05T10:00:00.000Z"
-    },
-    {
-      "role": "etudiant",
-      "nom": "Camara",
-      "prenom": "Léa",
-      "email": "lea.camara@exemple.org",
-      "identifiant": "ET-ASG388SU6S",
-      "classeId": "hLZ3DhP",
-      "groupeId": "D5tkc5l",
-      "encadrantId": "enc-sow",
-      "id": "LnJnFir"
-    },
-    {
-      "role": "etudiant",
-      "nom": "Traoré",
-      "prenom": "Issa",
-      "email": "issa.traore@exemple.org",
-      "identifiant": "ET-E2NS52T99M",
-      "classeId": "hLZ3DhP",
-      "groupeId": "hw_1Fqb",
-      "encadrantId": "enc-sow",
-      "id": "blnryaf"
-    },
-    {
-      "role": "etudiant",
-      "nom": "Keita",
-      "prenom": "Salif",
-      "email": "salif.keita@exemple.org",
-      "identifiant": "ET-3CTEC9X2YU",
-      "classeId": "hLZ3DhP",
-      "groupeId": "hw_1Fqb",
-      "encadrantId": "enc-sow",
-      "id": "81u6zH_"
-    },
-    {
-      "role": "etudiant",
-      "nom": "Touré",
-      "prenom": "Yaya",
-      "email": "yaya.toure@exemple.org",
-      "identifiant": "ET-NRBS3NKE9T",
-      "classeId": "NCHZkf0",
-      "groupeId": null,
-      "encadrantId": "enc-sow",
-      "id": "Vd0V2vR"
     }
   ],
   "profils": [
@@ -166,6 +122,9 @@
             },
             {
               "optionId": "PRE-POLICE"
+            },
+            {
+              "optionId": "PRE-POLICE-TITRES"
             },
             {
               "optionId": "PRE-INTERLIGNE",
@@ -513,276 +472,6 @@
       ],
       "createdAt": "2026-11-04T09:00:00.000Z",
       "updatedAt": "2026-11-04T09:00:00.000Z"
-    },
-    {
-      "nom": "Master Data 2026",
-      "niveau": "master",
-      "filiere": "Science des données",
-      "regles": [
-        {
-          "regleId": "presentation",
-          "options": [
-            {
-              "optionId": "PRE-FORMAT"
-            },
-            {
-              "optionId": "PRE-POLICE"
-            },
-            {
-              "optionId": "PRE-INTERLIGNE",
-              "parametres": {
-                "interligne": "2"
-              }
-            },
-            {
-              "optionId": "PRE-ALIGNEMENT"
-            },
-            {
-              "optionId": "PRE-MARGES"
-            },
-            {
-              "optionId": "PRE-ESPACEMENT"
-            },
-            {
-              "optionId": "PRE-RETRAIT"
-            },
-            {
-              "optionId": "PRE-PAGINATION"
-            },
-            {
-              "optionId": "PRE-TITRES"
-            },
-            {
-              "optionId": "PRE-CITATIONS-LONGUES"
-            },
-            {
-              "optionId": "PRE-FIGURES"
-            },
-            {
-              "optionId": "PRE-VOLUME"
-            }
-          ]
-        },
-        {
-          "regleId": "rigueur",
-          "options": [
-            {
-              "optionId": "RIG-PROBLEMATIQUE"
-            },
-            {
-              "optionId": "RIG-QUESTIONS"
-            },
-            {
-              "optionId": "RIG-HYPOTHESES"
-            },
-            {
-              "optionId": "RIG-OBJECTIFS"
-            },
-            {
-              "optionId": "RIG-PLAN"
-            },
-            {
-              "optionId": "RIG-EQUILIBRE"
-            },
-            {
-              "optionId": "RIG-COHERENCE"
-            }
-          ]
-        },
-        {
-          "regleId": "langue",
-          "options": [
-            {
-              "optionId": "LAN-NOUS"
-            },
-            {
-              "optionId": "LAN-IMPERSONNEL"
-            },
-            {
-              "optionId": "LAN-TON"
-            },
-            {
-              "optionId": "LAN-ORTHOGRAPHE"
-            },
-            {
-              "optionId": "LAN-GRAMMAIRE"
-            },
-            {
-              "optionId": "LAN-SYNTAXE"
-            },
-            {
-              "optionId": "LAN-TEMPS"
-            },
-            {
-              "optionId": "LAN-SIGLES"
-            },
-            {
-              "optionId": "LAN-TYPO"
-            }
-          ]
-        },
-        {
-          "regleId": "citations",
-          "options": [
-            {
-              "optionId": "CIT-REFERENCEMENT"
-            },
-            {
-              "optionId": "CIT-DIRECTES"
-            },
-            {
-              "optionId": "CIT-PARAPHRASES"
-            },
-            {
-              "optionId": "CIT-CORRESPONDANCE"
-            },
-            {
-              "optionId": "CIT-NORME"
-            },
-            {
-              "optionId": "CIT-INFOS-BIBLIO"
-            },
-            {
-              "optionId": "CIT-SOURCES-FIGURES"
-            }
-          ]
-        }
-      ],
-      "livrables": [
-        {
-          "id": "STR-PAGE-GARDE",
-          "pageId": "page-enc-sow-page-garde",
-          "modele": "STR-PAGE-GARDE",
-          "nom": "Page de garde",
-          "description": "Première page du document : titre du travail, nom de l'auteur, établissement, nom de l'encadreur et année académique.",
-          "categorie": "Structure du document",
-          "obligatoire": true,
-          "ordre": 0
-        },
-        {
-          "id": "STR-DEDICACES",
-          "pageId": "page-enc-sow-dedicaces",
-          "modele": "STR-DEDICACES",
-          "nom": "Dédicaces et remerciements",
-          "description": "Pages de dédicace et de remerciements, placées avant le résumé.",
-          "categorie": "Structure du document",
-          "obligatoire": false,
-          "ordre": 1
-        },
-        {
-          "id": "STR-RESUME",
-          "pageId": "page-enc-sow-resume",
-          "modele": "STR-RESUME",
-          "nom": "Résumé et abstract",
-          "description": "Résumé du travail en français, suivi de sa traduction en anglais (abstract).",
-          "categorie": "Structure du document",
-          "obligatoire": true,
-          "ordre": 2
-        },
-        {
-          "id": "STR-MOTS-CLES",
-          "pageId": "page-enc-sow-mots-cles",
-          "modele": "STR-MOTS-CLES",
-          "nom": "Mots-clés",
-          "description": "Entre 3 et 8 mots-clés (et leur traduction, keywords), séparés par des virgules ou des points-virgules.",
-          "categorie": "Structure du document",
-          "obligatoire": true,
-          "ordre": 3
-        },
-        {
-          "id": "STR-SOMMAIRE",
-          "pageId": "page-enc-sow-sommaire",
-          "modele": "STR-SOMMAIRE",
-          "nom": "Sommaire",
-          "description": "Plan résumé du document (titres principaux et pages), placé en début de document.",
-          "categorie": "Structure du document",
-          "obligatoire": true,
-          "ordre": 4
-        },
-        {
-          "id": "STR-TDM",
-          "pageId": "page-enc-sow-tdm",
-          "modele": "STR-TDM",
-          "nom": "Table des matières",
-          "description": "Plan détaillé de tous les titres et sous-titres avec leurs pages.",
-          "categorie": "Structure du document",
-          "obligatoire": false,
-          "ordre": 5
-        },
-        {
-          "id": "STR-LISTES",
-          "pageId": "page-enc-sow-listes",
-          "modele": "STR-LISTES",
-          "nom": "Listes des figures, tableaux, sigles et abréviations",
-          "description": "Listes récapitulatives des illustrations et des sigles utilisés dans le document.",
-          "categorie": "Structure du document",
-          "obligatoire": false,
-          "ordre": 6
-        },
-        {
-          "id": "STR-INTRO",
-          "pageId": "page-enc-sow-intro",
-          "modele": "STR-INTRO",
-          "nom": "Introduction générale",
-          "description": "Présente le contexte, la problématique, les hypothèses, les objectifs et le plan du travail.",
-          "categorie": "Structure du document",
-          "obligatoire": true,
-          "ordre": 7
-        },
-        {
-          "id": "STR-DEVELOPPEMENT",
-          "pageId": "page-enc-sow-developpement",
-          "modele": "STR-DEVELOPPEMENT",
-          "nom": "Développement (corps du texte)",
-          "description": "Partie centrale du document, située entre l'introduction générale et la conclusion générale (parties, chapitres, sections).",
-          "categorie": "Structure du document",
-          "obligatoire": true,
-          "ordre": 8
-        },
-        {
-          "id": "STR-CONCLUSION",
-          "pageId": "page-enc-sow-conclusion",
-          "modele": "STR-CONCLUSION",
-          "nom": "Conclusion générale",
-          "description": "Rappelle les résultats, répond à la problématique et ouvre des perspectives.",
-          "categorie": "Structure du document",
-          "obligatoire": true,
-          "ordre": 9
-        },
-        {
-          "id": "STR-BIBLIO",
-          "pageId": "page-enc-sow-biblio",
-          "modele": "STR-BIBLIO",
-          "nom": "Bibliographie",
-          "description": "Liste des références citées dans le document, présentées selon une norme unique.",
-          "categorie": "Structure du document",
-          "obligatoire": true,
-          "ordre": 10
-        },
-        {
-          "id": "STR-ANNEXES",
-          "pageId": "page-enc-sow-annexes",
-          "modele": "STR-ANNEXES",
-          "nom": "Annexes",
-          "description": "Documents complémentaires placés en fin de travail.",
-          "categorie": "Structure du document",
-          "obligatoire": true,
-          "ordre": 11
-        },
-        {
-          "id": "x-j5vH1",
-          "pageId": "x-j5vH1",
-          "modele": null,
-          "nom": "Avant-propos",
-          "description": "Contexte personnel du travail.",
-          "categorie": "Pages liminaires",
-          "obligatoire": false,
-          "ordre": 12
-        }
-      ],
-      "updatedAt": "2026-12-22T06:42:52.548Z",
-      "encadrantId": "enc-sow",
-      "id": "xZRrsiq"
     }
   ],
   "classes": [
@@ -801,20 +490,6 @@
       "profilId": null,
       "encadrantId": "enc-sow",
       "createdAt": "2026-11-05T09:00:00.000Z"
-    },
-    {
-      "nom": "Master 1 Data",
-      "code": "CL-R8C4UV",
-      "profilId": "xZRrsiq",
-      "encadrantId": "enc-sow",
-      "id": "hLZ3DhP"
-    },
-    {
-      "nom": "Licence 2 Droit",
-      "code": "CL-AJ8QX9",
-      "profilId": null,
-      "encadrantId": "enc-sow",
-      "id": "NCHZkf0"
     }
   ],
   "groupes": [
@@ -831,18 +506,6 @@
       "nom": "Groupe 2",
       "ordre": 1,
       "createdAt": "2026-11-06T09:00:00.000Z"
-    },
-    {
-      "classeId": "hLZ3DhP",
-      "nom": "Groupe 1",
-      "ordre": 0,
-      "id": "hw_1Fqb"
-    },
-    {
-      "classeId": "hLZ3DhP",
-      "nom": "Groupe 2",
-      "ordre": 1,
-      "id": "D5tkc5l"
     }
   ],
   "emails": [
@@ -909,34 +572,6 @@
       "objet": "Vos identifiants MemoAssistant AI",
       "corps": "Bonjour Pape,\n\nVotre encadreur vous a inscrit dans la classe « Licence 3 Gestion » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-G3STN8\n- votre identifiant personnel : ET-PS6Q9TB3XM\n\nPage de connexion : https://memoai-assistant.vercel.app/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
       "createdAt": "2026-11-05T10:00:00.000Z"
-    },
-    {
-      "expediteurId": "enc-sow",
-      "destinataire": "lea.camara@exemple.org",
-      "objet": "Vos identifiants MemoAssistant AI",
-      "corps": "Bonjour Léa,\n\nVotre encadreur vous a inscrit dans la classe « Master 1 Data » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-R8C4UV\n- votre identifiant personnel : ET-ASG388SU6S\n\nPage de connexion : http://localhost:3000/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
-      "id": "ixZd_0l"
-    },
-    {
-      "expediteurId": "enc-sow",
-      "destinataire": "issa.traore@exemple.org",
-      "objet": "Vos identifiants MemoAssistant AI",
-      "corps": "Bonjour Issa,\n\nVotre encadreur vous a inscrit dans la classe « Master 1 Data » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-R8C4UV\n- votre identifiant personnel : ET-E2NS52T99M\n\nPage de connexion : http://localhost:3000/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
-      "id": "SVCdxmC"
-    },
-    {
-      "expediteurId": "enc-sow",
-      "destinataire": "salif.keita@exemple.org",
-      "objet": "Vos identifiants MemoAssistant AI",
-      "corps": "Bonjour Salif,\n\nVotre encadreur vous a inscrit dans la classe « Master 1 Data » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-R8C4UV\n- votre identifiant personnel : ET-3CTEC9X2YU\n\nPage de connexion : http://localhost:3000/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
-      "id": "UNgErVH"
-    },
-    {
-      "expediteurId": "enc-sow",
-      "destinataire": "yaya.toure@exemple.org",
-      "objet": "Vos identifiants MemoAssistant AI",
-      "corps": "Bonjour Yaya,\n\nVotre encadreur vous a inscrit dans la classe « Licence 2 Droit » sur MemoAssistant AI.\nPour vous connecter, choisissez « Étudiant » sur la page de connexion puis saisissez :\n- l'identifiant de votre classe : CL-AJ8QX9\n- votre identifiant personnel : ET-NRBS3NKE9T\n\nPage de connexion : http://localhost:3000/login\n\nVotre identifiant personnel est confidentiel : ne le communiquez à personne.",
-      "id": "vlb1LPR"
     }
   ],
   "depots": [
@@ -974,7 +609,16 @@
         "numerotationPages": true,
         "partTitresStyles": 0.9,
         "retraitDominantCm": 1.25,
-        "positionNumerotation": "pied"
+        "positionNumerotation": "pied",
+        "titres": [
+          {
+            "niveau": 1,
+            "police": "Times New Roman",
+            "taillePt": 16,
+            "nombre": 5,
+            "exemple": "Introduction générale"
+          }
+        ]
       },
       "statutAnalyse": "terminee",
       "analyseId": "analyse-depot-awa-1",
@@ -1014,7 +658,16 @@
         "numerotationPages": true,
         "partTitresStyles": 0.9,
         "retraitDominantCm": 1.25,
-        "positionNumerotation": "pied"
+        "positionNumerotation": "pied",
+        "titres": [
+          {
+            "niveau": 1,
+            "police": "Times New Roman",
+            "taillePt": 16,
+            "nombre": 5,
+            "exemple": "Introduction générale"
+          }
+        ]
       },
       "statutAnalyse": "terminee",
       "analyseId": "analyse-depot-awa-2",
@@ -1054,50 +707,20 @@
         "numerotationPages": true,
         "partTitresStyles": 0.9,
         "retraitDominantCm": 1.25,
-        "positionNumerotation": "pied"
+        "positionNumerotation": "pied",
+        "titres": [
+          {
+            "niveau": 1,
+            "police": "Times New Roman",
+            "taillePt": 16,
+            "nombre": 5,
+            "exemple": "Introduction générale"
+          }
+        ]
       },
       "statutAnalyse": "terminee",
       "analyseId": "analyse-depot-moussa-1",
       "createdAt": "2026-11-25T14:00:00.000Z"
-    },
-    {
-      "etudiantId": "LnJnFir",
-      "classeId": "hLZ3DhP",
-      "profilId": "xZRrsiq",
-      "numero": 1,
-      "type": "complet",
-      "livrableId": null,
-      "nomFichier": "memoire-lea.docx",
-      "tailleOctets": 37086,
-      "format": "docx",
-      "miseEnForme": {
-        "format": "docx",
-        "pages": 1,
-        "largeurPageMm": 210,
-        "hauteurPageMm": 297,
-        "margesCm": {
-          "haut": 2.5,
-          "bas": 2.5,
-          "gauche": 2.5,
-          "droite": 2.5,
-          "reliure": 1
-        },
-        "police": {
-          "nom": "Arial",
-          "tailleDominantePt": 11
-        },
-        "interligneDominant": 1.5,
-        "partJustifiee": 0.86,
-        "partRetraitPremiereLigne": 0.86,
-        "espacementApresDominantPt": 10,
-        "numerotationPages": false,
-        "positionNumerotation": null,
-        "retraitDominantCm": 1.25,
-        "partTitresStyles": 1
-      },
-      "statutAnalyse": "terminee",
-      "analyseId": "AAffUDV",
-      "id": "fSTapPO"
     }
   ],
   "contenus-depots": [
@@ -1112,10 +735,6 @@
     {
       "id": "depot-moussa-1",
       "texte": "## Introduction générale\nLe suivi des mémoires reste difficile. Notre problématique est la suivante : comment assister l'encadreur ? Nous formulons l'hypothèse qu'un outil automatisé aide. L'objectif est de concevoir cet outil.\n"
-    },
-    {
-      "id": "fSTapPO",
-      "texte": "Université Cheikh Anta Diop\nMémoire de Master 1 Data\nLéa Camara — Année académique 2025-2026\n## Résumé\nCe mémoire étudie l'analyse de données éducatives. Cette phrase complète le paragraphe afin qu'il soit considéré comme du corps de texte par l'analyse de mise en forme.\nMots-clés : données, éducation\n## Introduction générale\nLe volume de données éducatives croît rapidement. Notre problématique : comment exploiter ces données ? L'objectif est de proposer une méthode. Cette phrase complète le paragraphe afin qu'il soit considéré comme du corps de texte par l'analyse de mise en forme.\n## Chapitre 1 : Contexte\nJe présente ici le contexte de l'étude et les travaux du MESR sur le sujet. Cette phrase complète le paragraphe afin qu'il soit considéré comme du corps de texte par l'analyse de mise en forme.\nSelon Kane (2021), « les données éducatives sont sous-exploitées dans la plupart des établissements » ce qui justifie ce travail. Cette phrase complète le paragraphe afin qu'il soit considéré comme du corps de texte par l'analyse de mise en forme.\n## Chapitre 2 : Méthode\nLa méthode retenue repose sur une analyse statistique descriptive des résultats. Cette phrase complète le paragraphe afin qu'il soit considéré comme du corps de texte par l'analyse de mise en forme.\n## Conclusion générale\nNous avons proposé une méthode qui répond à la problématique. Cette phrase complète le paragraphe afin qu'il soit considéré comme du corps de texte par l'analyse de mise en forme.\n## Bibliographie\nKane, M. (2021). Les données éducatives en Afrique de l'Ouest. Presses universitaires."
     }
   ],
   "analyses": [
@@ -1292,63 +911,90 @@
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Format de page",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-POLICE",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Police et taille des caractères",
+          "regle": "Présentation et mise en page"
+        },
+        {
+          "regleId": "PRE-POLICE-TITRES",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale",
+          "libelle": "Police et taille des titres",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-INTERLIGNE",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Interligne",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-ALIGNEMENT",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Alignement du texte",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-MARGES",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Marges et marge de reliure",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-ESPACEMENT",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Espacement des paragraphes",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-RETRAIT",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Retrait de première ligne",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-PAGINATION",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Pagination",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-TITRES",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Hiérarchie et numérotation des titres",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-FIGURES",
@@ -1360,28 +1006,36 @@
           "explication": "Les figures et tableaux doivent être numérotés sans saut ni doublon.",
           "recommandation": "Utilisez Références > Insérer une légende pour une numérotation automatique.",
           "source": "locale",
-          "confirmation": "non_confirmee"
+          "confirmation": "non_confirmee",
+          "libelle": "Numérotation et présentation des tableaux et figures",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-VOLUME",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Volume minimal et maximal du document",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "RIG-EQUILIBRE",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Équilibre des chapitres",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "LAN-NOUS",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Usage du « nous » de modestie",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-NOUS",
@@ -1393,21 +1047,27 @@
           "explication": "Le travail académique s'écrit avec le « nous » de modestie ou des tournures impersonnelles.",
           "recommandation": "Remplacez « je » par « nous » (et « mon, ma, mes » par « notre, nos »).",
           "source": "locale",
-          "confirmation": "non_confirmee"
+          "confirmation": "non_confirmee",
+          "libelle": "Usage du « nous » de modestie",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-NOUS",
           "livrableId": "STR-CONCLUSION",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Usage du « nous » de modestie",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-NOUS",
           "livrableId": "STR-RESUME",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Usage du « nous » de modestie",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-SIGLES",
@@ -1419,70 +1079,90 @@
           "explication": "Un sigle doit être développé à sa première occurrence ou figurer dans la liste des sigles.",
           "recommandation": "Développez le sigle à sa première occurrence, par exemple « nom complet (LMS) ».",
           "source": "locale",
-          "confirmation": "non_confirmee"
+          "confirmation": "non_confirmee",
+          "libelle": "Définition des sigles et abréviations",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TYPO",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Typographie française",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TYPO",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Typographie française",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TYPO",
           "livrableId": "STR-CONCLUSION",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Typographie française",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TYPO",
           "livrableId": "STR-DEDICACES",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Typographie française",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "CIT-DIRECTES",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présentation des citations directes",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-DIRECTES",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présentation des citations directes",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-DIRECTES",
           "livrableId": "STR-CONCLUSION",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présentation des citations directes",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-CORRESPONDANCE",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Correspondance entre citations et bibliographie",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-NORME",
           "livrableId": "STR-BIBLIO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Norme bibliographique",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-INFOS-BIBLIO",
@@ -1494,7 +1174,9 @@
           "explication": "Chaque référence doit comporter au minimum un auteur, un titre et une année.",
           "recommandation": "Complétez la référence avec son année de publication (ou « s. d. » si elle est inconnue).",
           "source": "locale",
-          "confirmation": "non_confirmee"
+          "confirmation": "non_confirmee",
+          "libelle": "Vérification des informations bibliographiques",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-SOURCES-FIGURES",
@@ -1506,287 +1188,369 @@
           "explication": "Chaque tableau, figure ou image doit indiquer sa source, y compris « Source : auteur ».",
           "recommandation": "Ajoutez sous l'élément une ligne « Source : ... ».",
           "source": "locale",
-          "confirmation": "non_confirmee"
+          "confirmation": "non_confirmee",
+          "libelle": "Sources des tableaux, figures et images",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "PRE-CITATIONS-LONGUES",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présentation des citations longues",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-CITATIONS-LONGUES",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présentation des citations longues",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-CITATIONS-LONGUES",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présentation des citations longues",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "RIG-PROBLEMATIQUE",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Problématique détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Clarté et pertinence de la problématique",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "RIG-QUESTIONS",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Question de recherche détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence des questions de recherche",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "RIG-HYPOTHESES",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Hypothèse détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présence et pertinence des hypothèses",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "RIG-OBJECTIFS",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Objectif détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence des objectifs",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "RIG-PLAN",
           "livrableId": "__document__",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Logique du plan",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "RIG-COHERENCE",
           "livrableId": "__document__",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence globale du travail",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "LAN-IMPERSONNEL",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Utilisation de tournures impersonnelles",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-IMPERSONNEL",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Utilisation de tournures impersonnelles",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-IMPERSONNEL",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Utilisation de tournures impersonnelles",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TON",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Ton objectif et neutre",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TON",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Ton objectif et neutre",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TON",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Ton objectif et neutre",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TON",
           "livrableId": "STR-RESUME",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Ton objectif et neutre",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-ORTHOGRAPHE",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Orthographe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-ORTHOGRAPHE",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Orthographe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-ORTHOGRAPHE",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Orthographe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-ORTHOGRAPHE",
           "livrableId": "STR-RESUME",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Orthographe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-ORTHOGRAPHE",
           "livrableId": "STR-DEDICACES",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Orthographe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-GRAMMAIRE",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Grammaire",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-GRAMMAIRE",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Grammaire",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-GRAMMAIRE",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Grammaire",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-GRAMMAIRE",
           "livrableId": "STR-RESUME",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Grammaire",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-GRAMMAIRE",
           "livrableId": "STR-DEDICACES",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Grammaire",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-SYNTAXE",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Syntaxe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-SYNTAXE",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Syntaxe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-SYNTAXE",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Syntaxe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-SYNTAXE",
           "livrableId": "STR-RESUME",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Syntaxe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TEMPS",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence des temps verbaux",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TEMPS",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence des temps verbaux",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TEMPS",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence des temps verbaux",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TEMPS",
           "livrableId": "STR-RESUME",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence des temps verbaux",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "CIT-REFERENCEMENT",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Référencement des idées et données empruntées",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-REFERENCEMENT",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Référencement des idées et données empruntées",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-REFERENCEMENT",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Référencement des idées et données empruntées",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-PARAPHRASES",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Référencement des paraphrases",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-PARAPHRASES",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Référencement des paraphrases",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-PARAPHRASES",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Référencement des paraphrases",
+          "regle": "Citations, références et intégrité académique"
         }
       ],
       "source": "locale",
@@ -1819,196 +1583,261 @@
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Format de page",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-POLICE",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Police et taille des caractères",
+          "regle": "Présentation et mise en page"
+        },
+        {
+          "regleId": "PRE-POLICE-TITRES",
+          "livrableId": "STR-INTRO",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale",
+          "libelle": "Police et taille des titres",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-INTERLIGNE",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Interligne",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-ALIGNEMENT",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Alignement du texte",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-MARGES",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Marges et marge de reliure",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-ESPACEMENT",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Espacement des paragraphes",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-RETRAIT",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Retrait de première ligne",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-PAGINATION",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Pagination",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-TITRES",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Hiérarchie et numérotation des titres",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-FIGURES",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": "Aucune légende de figure ou de tableau détectée.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Numérotation et présentation des tableaux et figures",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "LAN-NOUS",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Usage du « nous » de modestie",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-SIGLES",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Définition des sigles et abréviations",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TYPO",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Typographie française",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "CIT-DIRECTES",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présentation des citations directes",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-SOURCES-FIGURES",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": "Aucune figure ni tableau détecté.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Sources des tableaux, figures et images",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "PRE-CITATIONS-LONGUES",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présentation des citations longues",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "RIG-PROBLEMATIQUE",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Problématique détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Clarté et pertinence de la problématique",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "RIG-QUESTIONS",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Question de recherche détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence des questions de recherche",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "RIG-HYPOTHESES",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Hypothèse détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présence et pertinence des hypothèses",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "RIG-OBJECTIFS",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Objectif détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence des objectifs",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "LAN-IMPERSONNEL",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Utilisation de tournures impersonnelles",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TON",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Ton objectif et neutre",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-ORTHOGRAPHE",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Orthographe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-GRAMMAIRE",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Grammaire",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-SYNTAXE",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Syntaxe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TEMPS",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence des temps verbaux",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "CIT-REFERENCEMENT",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Référencement des idées et données empruntées",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-PARAPHRASES",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Référencement des paraphrases",
+          "regle": "Citations, références et intégrité académique"
         }
       ],
       "source": "locale",
@@ -2188,112 +2017,153 @@
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Format de page",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-POLICE",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Police et taille des caractères",
+          "regle": "Présentation et mise en page"
+        },
+        {
+          "regleId": "PRE-POLICE-TITRES",
+          "livrableId": "__document__",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale",
+          "libelle": "Police et taille des titres",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-INTERLIGNE",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Interligne",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-ALIGNEMENT",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Alignement du texte",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-MARGES",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Marges et marge de reliure",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-ESPACEMENT",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Espacement des paragraphes",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-RETRAIT",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Retrait de première ligne",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-PAGINATION",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Pagination",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-TITRES",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Hiérarchie et numérotation des titres",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-FIGURES",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Numérotation et présentation des tableaux et figures",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-VOLUME",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Volume minimal et maximal du document",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "RIG-EQUILIBRE",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Équilibre des chapitres",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "LAN-NOUS",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Usage du « nous » de modestie",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-NOUS",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Usage du « nous » de modestie",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-NOUS",
           "livrableId": "STR-CONCLUSION",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Usage du « nous » de modestie",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-NOUS",
           "livrableId": "STR-RESUME",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Usage du « nous » de modestie",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-SIGLES",
@@ -2305,70 +2175,90 @@
           "explication": "Un sigle doit être développé à sa première occurrence ou figurer dans la liste des sigles.",
           "recommandation": "Développez le sigle à sa première occurrence, par exemple « nom complet (LMS) ».",
           "source": "locale",
-          "confirmation": "non_confirmee"
+          "confirmation": "non_confirmee",
+          "libelle": "Définition des sigles et abréviations",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TYPO",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Typographie française",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TYPO",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Typographie française",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TYPO",
           "livrableId": "STR-CONCLUSION",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Typographie française",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TYPO",
           "livrableId": "STR-DEDICACES",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Typographie française",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "CIT-DIRECTES",
           "livrableId": "STR-INTRO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présentation des citations directes",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-DIRECTES",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présentation des citations directes",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-DIRECTES",
           "livrableId": "STR-CONCLUSION",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présentation des citations directes",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-CORRESPONDANCE",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Correspondance entre citations et bibliographie",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-NORME",
           "livrableId": "STR-BIBLIO",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Norme bibliographique",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-INFOS-BIBLIO",
@@ -2380,979 +2270,383 @@
           "explication": "Chaque référence doit comporter au minimum un auteur, un titre et une année.",
           "recommandation": "Complétez la référence avec son année de publication (ou « s. d. » si elle est inconnue).",
           "source": "locale",
-          "confirmation": "non_confirmee"
+          "confirmation": "non_confirmee",
+          "libelle": "Vérification des informations bibliographiques",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-SOURCES-FIGURES",
           "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Sources des tableaux, figures et images",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "PRE-CITATIONS-LONGUES",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présentation des citations longues",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-CITATIONS-LONGUES",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présentation des citations longues",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-CITATIONS-LONGUES",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présentation des citations longues",
+          "regle": "Présentation et mise en page"
         },
         {
           "regleId": "RIG-PROBLEMATIQUE",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Problématique détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Clarté et pertinence de la problématique",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "RIG-QUESTIONS",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Question de recherche détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence des questions de recherche",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "RIG-HYPOTHESES",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Hypothèse détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Présence et pertinence des hypothèses",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "RIG-OBJECTIFS",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Objectif détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence des objectifs",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "RIG-PLAN",
           "livrableId": "__document__",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Logique du plan",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "RIG-COHERENCE",
           "livrableId": "__document__",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence globale du travail",
+          "regle": "Rigueur scientifique et méthodologie"
         },
         {
           "regleId": "LAN-IMPERSONNEL",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Utilisation de tournures impersonnelles",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-IMPERSONNEL",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Utilisation de tournures impersonnelles",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-IMPERSONNEL",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Utilisation de tournures impersonnelles",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TON",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Ton objectif et neutre",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TON",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Ton objectif et neutre",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TON",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Ton objectif et neutre",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TON",
           "livrableId": "STR-RESUME",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Ton objectif et neutre",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-ORTHOGRAPHE",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Orthographe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-ORTHOGRAPHE",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Orthographe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-ORTHOGRAPHE",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Orthographe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-ORTHOGRAPHE",
           "livrableId": "STR-RESUME",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Orthographe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-ORTHOGRAPHE",
           "livrableId": "STR-DEDICACES",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Orthographe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-GRAMMAIRE",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Grammaire",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-GRAMMAIRE",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Grammaire",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-GRAMMAIRE",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Grammaire",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-GRAMMAIRE",
           "livrableId": "STR-RESUME",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Grammaire",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-GRAMMAIRE",
           "livrableId": "STR-DEDICACES",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Grammaire",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-SYNTAXE",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Syntaxe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-SYNTAXE",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Syntaxe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-SYNTAXE",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Syntaxe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-SYNTAXE",
           "livrableId": "STR-RESUME",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Syntaxe",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TEMPS",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence des temps verbaux",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TEMPS",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence des temps verbaux",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TEMPS",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence des temps verbaux",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TEMPS",
           "livrableId": "STR-RESUME",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Cohérence des temps verbaux",
+          "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "CIT-REFERENCEMENT",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Référencement des idées et données empruntées",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-REFERENCEMENT",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Référencement des idées et données empruntées",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-REFERENCEMENT",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Référencement des idées et données empruntées",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-PARAPHRASES",
           "livrableId": "STR-INTRO",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Référencement des paraphrases",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-PARAPHRASES",
           "livrableId": "STR-DEVELOPPEMENT",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Référencement des paraphrases",
+          "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-PARAPHRASES",
           "livrableId": "STR-CONCLUSION",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
+          "source": "locale",
+          "libelle": "Référencement des paraphrases",
+          "regle": "Citations, références et intégrité académique"
         }
       ],
       "source": "locale",
       "modele": null,
       "createdAt": "2026-11-27T14:00:00.000Z"
-    },
-    {
-      "depotId": "fSTapPO",
-      "etudiantId": "LnJnFir",
-      "sections": [
-        {
-          "livrableId": "STR-PAGE-GARDE",
-          "trouvee": true,
-          "debut": 0,
-          "fin": 93,
-          "titre": null
-        },
-        {
-          "livrableId": "STR-DEDICACES",
-          "trouvee": false,
-          "debut": 0,
-          "fin": 0,
-          "titre": null
-        },
-        {
-          "livrableId": "STR-RESUME",
-          "trouvee": true,
-          "debut": 93,
-          "fin": 303,
-          "titre": "Résumé"
-        },
-        {
-          "livrableId": "STR-MOTS-CLES",
-          "trouvee": true,
-          "debut": 272,
-          "fin": 302,
-          "titre": "Mots-clés : données, éducation"
-        },
-        {
-          "livrableId": "STR-SOMMAIRE",
-          "trouvee": false,
-          "debut": 0,
-          "fin": 0,
-          "titre": null
-        },
-        {
-          "livrableId": "STR-TDM",
-          "trouvee": false,
-          "debut": 0,
-          "fin": 0,
-          "titre": null
-        },
-        {
-          "livrableId": "STR-LISTES",
-          "trouvee": false,
-          "debut": 0,
-          "fin": 0,
-          "titre": null
-        },
-        {
-          "livrableId": "STR-INTRO",
-          "trouvee": true,
-          "debut": 303,
-          "fin": 590,
-          "titre": "Introduction générale"
-        },
-        {
-          "livrableId": "STR-DEVELOPPEMENT",
-          "trouvee": true,
-          "debut": 590,
-          "fin": 1280,
-          "titre": "Chapitre 1 : Contexte"
-        },
-        {
-          "livrableId": "STR-CONCLUSION",
-          "trouvee": true,
-          "debut": 1280,
-          "fin": 1483,
-          "titre": "Conclusion générale"
-        },
-        {
-          "livrableId": "STR-BIBLIO",
-          "trouvee": true,
-          "debut": 1483,
-          "fin": 1586,
-          "titre": "Bibliographie"
-        },
-        {
-          "livrableId": "STR-ANNEXES",
-          "trouvee": false,
-          "debut": 0,
-          "fin": 0,
-          "titre": null
-        },
-        {
-          "livrableId": "x-j5vH1",
-          "trouvee": false,
-          "debut": 0,
-          "fin": 0,
-          "titre": null
-        }
-      ],
-      "resultats": [
-        {
-          "regleId": "PAGE",
-          "livrableId": "STR-PAGE-GARDE",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PAGE",
-          "livrableId": "STR-RESUME",
-          "statut": "non_respectee",
-          "erreur": "Abstract (résumé en anglais) absent.",
-          "extrait": null,
-          "emplacement": "Section Résumé",
-          "explication": "Le résumé doit être accompagné de sa traduction en anglais.",
-          "recommandation": "Ajoutez une section « Abstract » traduisant le résumé.",
-          "source": "locale"
-        },
-        {
-          "regleId": "PAGE",
-          "livrableId": "STR-MOTS-CLES",
-          "statut": "non_respectee",
-          "erreur": "2 mot(s)-clé(s) trouvé(s), au lieu de 3 à 8.",
-          "extrait": "Mots-clés : données, éducation",
-          "emplacement": null,
-          "explication": "Les mots-clés doivent être assez nombreux pour indexer le travail, sans excès.",
-          "recommandation": "Indiquez entre 3 et 8 mots-clés séparés par des virgules ou des points-virgules.",
-          "source": "locale",
-          "confirmation": "non_confirmee"
-        },
-        {
-          "regleId": "PAGE",
-          "livrableId": "STR-SOMMAIRE",
-          "statut": "non_respectee",
-          "erreur": "Page « Sommaire » introuvable dans le document.",
-          "emplacement": "Document complet",
-          "explication": "Aucun titre correspondant à « Sommaire » n'a été repéré. Plan résumé du document (titres principaux et pages), placé en début de document.",
-          "recommandation": "Ajoutez cette page avec un titre explicite (« Sommaire »), ou déposez-la séparément.",
-          "source": "locale"
-        },
-        {
-          "regleId": "PAGE",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PAGE",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PAGE",
-          "livrableId": "STR-CONCLUSION",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PAGE",
-          "livrableId": "STR-BIBLIO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PAGE",
-          "livrableId": "STR-ANNEXES",
-          "statut": "non_respectee",
-          "erreur": "Page « Annexes » introuvable dans le document.",
-          "emplacement": "Document complet",
-          "explication": "Aucun titre correspondant à « Annexes » n'a été repéré. Documents complémentaires placés en fin de travail.",
-          "recommandation": "Ajoutez cette page avec un titre explicite (« Annexes »), ou déposez-la séparément.",
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-FORMAT",
-          "livrableId": "__document__",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-POLICE",
-          "livrableId": "__document__",
-          "statut": "non_respectee",
-          "erreur": "Police dominante « Arial » au lieu de Times New Roman.",
-          "extrait": null,
-          "emplacement": "Corps du texte",
-          "explication": "Le corps du texte doit être écrit en Times New Roman.",
-          "recommandation": "Appliquez Times New Roman au style « Normal » (Accueil > Styles > Normal > Modifier).",
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-POLICE",
-          "livrableId": "__document__",
-          "statut": "non_respectee",
-          "erreur": "Taille dominante 11 pt au lieu de 12 pt.",
-          "extrait": null,
-          "emplacement": "Corps du texte",
-          "explication": "Le corps du texte doit être en 12 pt.",
-          "recommandation": "Réglez la taille du style « Normal » sur 12 pt.",
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-INTERLIGNE",
-          "livrableId": "__document__",
-          "statut": "non_respectee",
-          "erreur": "Interligne dominant de 1,5 au lieu de 2.",
-          "extrait": null,
-          "emplacement": "Corps du texte",
-          "explication": "L'interligne attendu pour le corps du texte est 2.",
-          "recommandation": "Accueil > Paragraphe > Interligne : 2 (sur le style « Normal »).",
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-ALIGNEMENT",
-          "livrableId": "__document__",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-MARGES",
-          "livrableId": "__document__",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-ESPACEMENT",
-          "livrableId": "__document__",
-          "statut": "non_respectee",
-          "erreur": "Espacement après paragraphe de 10 pt au lieu de 6 pt.",
-          "extrait": null,
-          "emplacement": "Corps du texte",
-          "explication": "L'espacement attendu après chaque paragraphe est de 6 pt.",
-          "recommandation": "Paragraphe > Espacement > Après : 6 pt (sur le style « Normal »).",
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-RETRAIT",
-          "livrableId": "__document__",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-PAGINATION",
-          "livrableId": "__document__",
-          "statut": "non_respectee",
-          "erreur": "Aucune numérotation des pages détectée.",
-          "extrait": null,
-          "emplacement": "En-tête / pied de page",
-          "explication": "Les pages doivent être numérotées pour que le sommaire renvoie aux bonnes pages.",
-          "recommandation": "Insertion > Numéro de page > Bas de page.",
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-TITRES",
-          "livrableId": "__document__",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-FIGURES",
-          "livrableId": "__document__",
-          "statut": "respectee",
-          "explication": "Aucune légende de figure ou de tableau détectée.",
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-VOLUME",
-          "livrableId": "__document__",
-          "statut": "non_respectee",
-          "erreur": "1 page, hors de la fourchette attendue (60 à 120 pages).",
-          "extrait": null,
-          "emplacement": "Document complet",
-          "explication": "Le volume attendu est de 60 à 120 pages.",
-          "recommandation": "Développez les parties trop courtes.",
-          "source": "locale"
-        },
-        {
-          "regleId": "RIG-EQUILIBRE",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-NOUS",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-NOUS",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "non_respectee",
-          "erreur": "Emploi de « Je » (première personne du singulier).",
-          "extrait": "Je présente ici le contexte de l'étude et",
-          "emplacement": null,
-          "explication": "Le travail académique s'écrit avec le « nous » de modestie ou des tournures impersonnelles.",
-          "recommandation": "Remplacez « je » par « nous » (et « mon, ma, mes » par « notre, nos »).",
-          "source": "locale",
-          "confirmation": "non_confirmee"
-        },
-        {
-          "regleId": "LAN-NOUS",
-          "livrableId": "STR-CONCLUSION",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-NOUS",
-          "livrableId": "STR-RESUME",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-SIGLES",
-          "livrableId": "__document__",
-          "statut": "non_respectee",
-          "erreur": "Sigle « MESR » non défini.",
-          "extrait": "contexte de l'étude et les travaux du MESR sur le sujet. Cette phrase complète le",
-          "emplacement": null,
-          "explication": "Un sigle doit être développé à sa première occurrence ou figurer dans la liste des sigles.",
-          "recommandation": "Développez le sigle à sa première occurrence, par exemple « nom complet (MESR) ».",
-          "source": "locale",
-          "confirmation": "non_confirmee"
-        },
-        {
-          "regleId": "LAN-TYPO",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-TYPO",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-TYPO",
-          "livrableId": "STR-CONCLUSION",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-DIRECTES",
-          "livrableId": "STR-INTRO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-DIRECTES",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-DIRECTES",
-          "livrableId": "STR-CONCLUSION",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-CORRESPONDANCE",
-          "livrableId": "__document__",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-NORME",
-          "livrableId": "STR-BIBLIO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-INFOS-BIBLIO",
-          "livrableId": "STR-BIBLIO",
-          "statut": "respectee",
-          "explication": null,
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-SOURCES-FIGURES",
-          "livrableId": "__document__",
-          "statut": "respectee",
-          "explication": "Aucune figure ni tableau détecté.",
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-CITATIONS-LONGUES",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-CITATIONS-LONGUES",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "PRE-CITATIONS-LONGUES",
-          "livrableId": "STR-CONCLUSION",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "RIG-PROBLEMATIQUE",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Problématique détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
-        },
-        {
-          "regleId": "RIG-QUESTIONS",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Question de recherche détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
-        },
-        {
-          "regleId": "RIG-HYPOTHESES",
-          "livrableId": "STR-INTRO",
-          "statut": "non_respectee",
-          "erreur": "Hypothèse non trouvée dans l'introduction.",
-          "extrait": null,
-          "emplacement": "Introduction générale",
-          "explication": "Aucune formulation explicite de hypothèse n'a été trouvée.",
-          "recommandation": "Formulez une hypothèse pour chaque question de recherche.",
-          "source": "locale"
-        },
-        {
-          "regleId": "RIG-OBJECTIFS",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Objectif détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
-          "source": "locale"
-        },
-        {
-          "regleId": "RIG-PLAN",
-          "livrableId": "__document__",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "RIG-COHERENCE",
-          "livrableId": "__document__",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-IMPERSONNEL",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-IMPERSONNEL",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-IMPERSONNEL",
-          "livrableId": "STR-CONCLUSION",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-TON",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-TON",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-TON",
-          "livrableId": "STR-CONCLUSION",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-TON",
-          "livrableId": "STR-RESUME",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-ORTHOGRAPHE",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-ORTHOGRAPHE",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-ORTHOGRAPHE",
-          "livrableId": "STR-CONCLUSION",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-ORTHOGRAPHE",
-          "livrableId": "STR-RESUME",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-GRAMMAIRE",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-GRAMMAIRE",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-GRAMMAIRE",
-          "livrableId": "STR-CONCLUSION",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-GRAMMAIRE",
-          "livrableId": "STR-RESUME",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-SYNTAXE",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-SYNTAXE",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-SYNTAXE",
-          "livrableId": "STR-CONCLUSION",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-SYNTAXE",
-          "livrableId": "STR-RESUME",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-TEMPS",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-TEMPS",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-TEMPS",
-          "livrableId": "STR-CONCLUSION",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "LAN-TEMPS",
-          "livrableId": "STR-RESUME",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-REFERENCEMENT",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-REFERENCEMENT",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-REFERENCEMENT",
-          "livrableId": "STR-CONCLUSION",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-PARAPHRASES",
-          "livrableId": "STR-INTRO",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-PARAPHRASES",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        },
-        {
-          "regleId": "CIT-PARAPHRASES",
-          "livrableId": "STR-CONCLUSION",
-          "statut": "non_evaluee",
-          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
-          "source": "locale"
-        }
-      ],
-      "source": "locale",
-      "modele": null,
-      "id": "AAffUDV"
     }
   ],
   "etats-livrables": [
@@ -3472,132 +2766,6 @@
       "depotId": "depot-moussa-1",
       "analyseId": "analyse-depot-moussa-1",
       "updatedAt": "2026-11-25T14:00:00.000Z"
-    },
-    {
-      "id": "LnJnFir__STR-PAGE-GARDE",
-      "etudiantId": "LnJnFir",
-      "livrableId": "STR-PAGE-GARDE",
-      "etat": "conforme",
-      "depotId": "fSTapPO",
-      "analyseId": "AAffUDV",
-      "updatedAt": "2026-12-22T06:42:58.519Z"
-    },
-    {
-      "id": "LnJnFir__STR-DEDICACES",
-      "etudiantId": "LnJnFir",
-      "livrableId": "STR-DEDICACES",
-      "etat": "a_deposer",
-      "depotId": "fSTapPO",
-      "analyseId": "AAffUDV",
-      "updatedAt": "2026-12-22T06:42:58.519Z"
-    },
-    {
-      "id": "LnJnFir__STR-RESUME",
-      "etudiantId": "LnJnFir",
-      "livrableId": "STR-RESUME",
-      "etat": "a_revoir",
-      "depotId": "fSTapPO",
-      "analyseId": "AAffUDV",
-      "updatedAt": "2026-12-22T06:42:58.519Z"
-    },
-    {
-      "id": "LnJnFir__STR-MOTS-CLES",
-      "etudiantId": "LnJnFir",
-      "livrableId": "STR-MOTS-CLES",
-      "etat": "a_revoir",
-      "depotId": "fSTapPO",
-      "analyseId": "AAffUDV",
-      "updatedAt": "2026-12-22T06:42:58.519Z"
-    },
-    {
-      "id": "LnJnFir__STR-SOMMAIRE",
-      "etudiantId": "LnJnFir",
-      "livrableId": "STR-SOMMAIRE",
-      "etat": "a_deposer",
-      "depotId": "fSTapPO",
-      "analyseId": "AAffUDV",
-      "updatedAt": "2026-12-22T06:42:58.519Z"
-    },
-    {
-      "id": "LnJnFir__STR-TDM",
-      "etudiantId": "LnJnFir",
-      "livrableId": "STR-TDM",
-      "etat": "a_deposer",
-      "depotId": "fSTapPO",
-      "analyseId": "AAffUDV",
-      "updatedAt": "2026-12-22T06:42:58.519Z"
-    },
-    {
-      "id": "LnJnFir__STR-LISTES",
-      "etudiantId": "LnJnFir",
-      "livrableId": "STR-LISTES",
-      "etat": "a_deposer",
-      "depotId": "fSTapPO",
-      "analyseId": "AAffUDV",
-      "updatedAt": "2026-12-22T06:42:58.519Z"
-    },
-    {
-      "id": "LnJnFir__STR-INTRO",
-      "etudiantId": "LnJnFir",
-      "livrableId": "STR-INTRO",
-      "etat": "a_revoir",
-      "depotId": "fSTapPO",
-      "analyseId": "AAffUDV",
-      "updatedAt": "2026-12-22T06:42:58.519Z"
-    },
-    {
-      "id": "LnJnFir__STR-DEVELOPPEMENT",
-      "etudiantId": "LnJnFir",
-      "livrableId": "STR-DEVELOPPEMENT",
-      "etat": "a_revoir",
-      "depotId": "fSTapPO",
-      "analyseId": "AAffUDV",
-      "updatedAt": "2026-12-22T06:42:58.519Z"
-    },
-    {
-      "id": "LnJnFir__STR-CONCLUSION",
-      "etudiantId": "LnJnFir",
-      "livrableId": "STR-CONCLUSION",
-      "etat": "conforme",
-      "depotId": "fSTapPO",
-      "analyseId": "AAffUDV",
-      "updatedAt": "2026-12-22T06:42:58.519Z"
-    },
-    {
-      "id": "LnJnFir__STR-BIBLIO",
-      "etudiantId": "LnJnFir",
-      "livrableId": "STR-BIBLIO",
-      "etat": "conforme",
-      "depotId": "fSTapPO",
-      "analyseId": "AAffUDV",
-      "updatedAt": "2026-12-22T06:42:58.519Z"
-    },
-    {
-      "id": "LnJnFir__STR-ANNEXES",
-      "etudiantId": "LnJnFir",
-      "livrableId": "STR-ANNEXES",
-      "etat": "a_deposer",
-      "depotId": "fSTapPO",
-      "analyseId": "AAffUDV",
-      "updatedAt": "2026-12-22T06:42:58.519Z"
-    },
-    {
-      "id": "LnJnFir__x-j5vH1",
-      "etudiantId": "LnJnFir",
-      "livrableId": "x-j5vH1",
-      "etat": "a_deposer",
-      "depotId": "fSTapPO",
-      "analyseId": "AAffUDV",
-      "updatedAt": "2026-12-22T06:42:58.519Z"
-    },
-    {
-      "id": "LnJnFir____document__",
-      "etudiantId": "LnJnFir",
-      "livrableId": "__document__",
-      "etat": "a_revoir",
-      "depotId": "fSTapPO",
-      "analyseId": "AAffUDV",
-      "updatedAt": "2026-12-22T06:42:58.519Z"
     }
   ],
   "pages-standard": [
@@ -3744,18 +2912,9 @@
       "id": "page-enc-sow-annexes",
       "createdAt": "2026-11-01T09:00:00.000Z",
       "updatedAt": "2026-11-01T09:00:00.000Z"
-    },
-    {
-      "encadrantId": "enc-sow",
-      "categorie": "Pages liminaires",
-      "titre": "Avant-propos",
-      "description": "Contexte personnel du travail.",
-      "modele": null,
-      "obligatoireParDefaut": false,
-      "ordre": 12,
-      "createdAt": "2026-12-22T06:42:50.362Z",
-      "updatedAt": "2026-12-22T06:42:50.362Z",
-      "id": "x-j5vH1"
     }
-  ]
+  ],
+  "regles-encadrant": [],
+  "options-encadrant": [],
+  "reglages-options": []
 }

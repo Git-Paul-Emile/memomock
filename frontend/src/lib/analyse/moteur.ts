@@ -16,7 +16,6 @@
 
 import type { ConstatAConfirmer, ReponseAnalyse, RequeteAnalyse } from "@/lib/ia/contrats";
 import { PAGES_PAR_DEFAUT } from "@/lib/pages/bibliotheque";
-import { optionParId } from "@/lib/regles/bibliotheque";
 import { consigneRegle, critereRegle } from "@/lib/regles/consignes";
 import { livrablesSuivis, nomLivrable, reglesDuProfil } from "@/lib/regles/profil";
 import {
@@ -60,6 +59,7 @@ const MODELES_PAGES = PAGES_PAR_DEFAUT.map((p) => p.modele as string);
 const REGLES_MESUREES = new Set([
   "PRE-FORMAT",
   "PRE-POLICE",
+  "PRE-POLICE-TITRES",
   "PRE-INTERLIGNE",
   "PRE-ALIGNEMENT",
   "PRE-MARGES",
@@ -246,7 +246,10 @@ export async function analyserDepot(
     cibles: Cible[];
   }[] = [];
 
-  for (const { regle, parametres } of reglesDuProfil(profil)) {
+  const options = reglesDuProfil(profil);
+  const parOption = new Map(options.map((o) => [o.regle.id, o]));
+
+  for (const { regle, parametres } of options) {
     const cibles = ciblesDeRegle(regle, ctx);
     if (regle.verification === "automatique") {
       for (const cible of cibles) {
@@ -281,12 +284,12 @@ export async function analyserDepot(
   const constatsAConfirmer: ConstatAConfirmer[] = [];
   resultats.forEach((r, index) => {
     if (!aConfirmer(r) || constatsAConfirmer.length >= CONSTATS_MAX) return;
-    const regle = optionParId(r.regleId);
+    const regle = parOption.get(r.regleId)?.regle;
     const id = `c${constatsAConfirmer.length + 1}`;
     constats.set(index, id);
     constatsAConfirmer.push({
       id,
-      regle: regle ? `${regle.libelle} — ${regle.critere}` : r.regleId,
+      regle: (regle ? `${regle.libelle} — ${regle.critere}` : r.regleId).slice(0, 900),
       erreur: r.erreur ?? "",
       extrait: r.extrait ?? null,
       contexte: contexteDe(texte, r.extrait!),
@@ -376,7 +379,12 @@ export async function analyserDepot(
 
   return {
     sections,
-    resultats: appliquerVerdicts(resultats, constats, reponse?.verdicts ?? null),
+    // Les noms sont conservés avec le résultat : ils restent lisibles si l'encadreur modifie ou
+    // supprime ensuite l'option.
+    resultats: appliquerVerdicts(resultats, constats, reponse?.verdicts ?? null).map((r) => {
+      const option = parOption.get(r.regleId);
+      return option ? { ...r, libelle: option.regle.libelle, regle: option.nomRegle } : r;
+    }),
     source,
     modele,
   };

@@ -153,6 +153,32 @@ describe("vérifications de présentation", () => {
     ).toBe("respectee");
   });
 
+  it("contrôle la police des titres par niveau", () => {
+    const titre = (niveau: number, police: string, taillePt: number) => ({
+      niveau,
+      police,
+      taillePt,
+      nombre: 2,
+      exemple: "Chapitre 1",
+    });
+    const titres = (...t: ReturnType<typeof titre>[]) =>
+      verifier("PRE-POLICE-TITRES", MEMOIRE, { miseEnForme: { ...MISE_EN_FORME, titres: t } });
+    expect(titres(titre(1, "Times New Roman", 16), titre(2, "Times New Roman", 14)).statut).toBe(
+      "respectee"
+    );
+    const faux = titres(titre(1, "Times New Roman", 16), titre(2, "Arial", 14));
+    expect(faux.statut === "non_respectee" && faux.constats[0].erreur).toBe(
+      "2 titres de niveau 2 en Arial, 14 pt au lieu de Times New Roman, 14 pt."
+    );
+    expect(titres().statut).toBe("non_evaluee");
+    // PDF : les niveaux de titre n'y sont pas conservés.
+    expect(
+      verifier("PRE-POLICE-TITRES", MEMOIRE, {
+        miseEnForme: { ...MISE_EN_FORME, format: "pdf", titres: undefined },
+      }).statut
+    ).toBe("non_evaluee");
+  });
+
   it("applique les valeurs choisies par l'encadreur", () => {
     expect(verifier("PRE-INTERLIGNE", MEMOIRE, { parametres: { interligne: "1.15" } }).statut).toBe(
       "non_respectee"

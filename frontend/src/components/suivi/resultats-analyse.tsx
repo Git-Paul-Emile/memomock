@@ -7,11 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LIBELLES_STATUT_REGLE, VARIANTE_STATUT_REGLE } from "@/lib/constants";
-import { optionParId } from "@/lib/regles/bibliotheque";
+import { libelleRegleStandard, optionParId } from "@/lib/regles/bibliotheque";
 import { livrablesSuivis } from "@/lib/regles/profil";
 import { cn } from "@/lib/utils";
 import {
-  LIBELLES_REGLE,
   REGLE_PAGE,
   LIVRABLE_DOCUMENT,
   type Analyse,
@@ -69,7 +68,8 @@ function OrigineResultat({ resultat }: { resultat: ResultatRegle }) {
 
 function LigneResultat({ resultat, texte }: { resultat: ResultatRegle; texte: string | null }) {
   const [voir, setVoir] = React.useState(false);
-  const regle = optionParId(resultat.regleId);
+  const option = optionParId(resultat.regleId);
+  const nomRegle = resultat.regle ?? (option && libelleRegleStandard(option.regle));
   const Icone = ICONES[resultat.statut];
   return (
     <li className="rounded-md border p-3">
@@ -88,14 +88,12 @@ function LigneResultat({ resultat, texte }: { resultat: ResultatRegle; texte: st
             <p className="text-sm font-medium">
               {resultat.regleId === REGLE_PAGE
                 ? "Page attendue"
-                : (regle?.libelle ?? resultat.regleId)}
+                : (resultat.libelle ?? option?.libelle ?? resultat.regleId)}
             </p>
             <p className="text-xs text-muted-foreground">
               {resultat.regleId === REGLE_PAGE
                 ? "Pages standard"
-                : regle
-                  ? `Règle « ${LIBELLES_REGLE[regle.regle]} »`
-                  : null}
+                : nomRegle && `Règle « ${nomRegle} »`}
             </p>
             <OrigineResultat resultat={resultat} />
           </div>

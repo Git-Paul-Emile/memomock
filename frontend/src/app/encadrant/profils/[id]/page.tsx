@@ -4,13 +4,13 @@ import * as React from "react";
 import { use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ChevronDown, FileText, Lock, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, ChevronDown, FileText, Library, Lock, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { BadgesRegle } from "@/components/regles/fiche-regle";
+import { DescriptionChoix, InfoVerification } from "@/components/regles/fiche-regle";
 import { Chargement } from "@/components/shared/chargement";
+import { InfoBulle } from "@/components/shared/info-bulle";
 import { PageHeader } from "@/components/shared/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -25,22 +25,34 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useEncadrant } from "@/context/auth-context";
+import { useConfirmation } from "@/context/confirmation-context";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useInvalidation } from "@/hooks/use-donnees";
 import { apiDelete, apiFind, apiGet, apiPatch, apiPost } from "@/lib/api";
 import { profilVerrouille } from "@/lib/depots";
 import { grouperParCategorie } from "@/lib/pages/bibliotheque";
 import { chargerPages } from "@/lib/pages/service";
-import { ORDRE_REGLES, REGLES_PRINCIPALES, optionsParRegle } from "@/lib/regles/bibliotheque";
-import { consigneRegle, critereRegle, parametresEffectifs } from "@/lib/regles/consignes";
-import { construireLivrables, validerProfil } from "@/lib/regles/profil";
+import { selectionner, type RegleCatalogue } from "@/lib/regles/catalogue";
+import {
+  choixDecrits,
+  consigneRegle,
+  critereRegle,
+  parametresEffectifs,
+} from "@/lib/regles/consignes";
+import {
+  construireLivrables,
+  libelleRegle,
+  optionEnregistree,
+  validerProfil,
+} from "@/lib/regles/profil";
+import { chargerCatalogue } from "@/lib/regles/service";
 import { cn } from "@/lib/utils";
 import {
-  LIBELLES_REGLE,
   LIBELLES_NIVEAU,
   type Classe,
   type LivrableProfil,
   type Niveau,
+  type OptionRegle,
   type OptionSelectionnee,
   type PageStandard,
   type ProfilPedagogique,
@@ -60,21 +72,89 @@ interface Brouillon {
 
 const VIDE: Brouillon = { nom: "", niveau: "master", filiere: "", regles: [], livrables: [] };
 
+interface RegleAffichee {
+  id: RegleId;
+  libelle: string;
+  description: string;
+  options: OptionRegle[];
+}
+
+/**
+ * Règles et options proposées : celles de « Mes règles » (hors options masquées), plus celles
+ * que le profil contient déjà et qui ont été masquées ou supprimées depuis. Dans un profil
+ * verrouillé, les options retenues gardent les textes enregistrés.
+ */
+function reglesAffichees(
+  catalogue: RegleCatalogue[],
+  regles: RegleProfil[],
+  verrouille: boolean
+): RegleAffichee[] {
+  const duProfil = new Map(regles.map((r) => [r.regleId, r]));
+  const affichees: RegleAffichee[] = catalogue.map((regle) => {
+    const choisies = new Map(
+      (duProfil.get(regle.id)?.options ?? []).map((s) => [s.optionId, s] as const)
+    );
+    const options: OptionRegle[] = regle.options
+      .filter((o) => !o.masquee || choisies.has(o.id))
+      .map((o) => {
+        const choisie = choisies.get(o.id);
+        return (verrouille && choisie && optionEnregistree(choisie, regle.id)) || o;
+      });
+    const connues = new Set(regle.options.map((o) => o.id));
+    for (const s of choisies.values()) {
+      const option = connues.has(s.optionId) ? null : optionEnregistree(s, regle.id);
+      if (option) options.push(option);
+    }
+    return { id: regle.id, libelle: regle.libelle, description: regle.description, options };
+  });
+  for (const r of regles) {
+    if (catalogue.some((c) => c.id === r.regleId)) continue;
+    affichees.push({
+      id: r.regleId,
+      libelle: libelleRegle(r),
+      description: "Règle supprimée de « Mes règles », conservée dans ce profil.",
+      options: r.options.flatMap((s) => optionEnregistree(s, r.regleId) ?? []),
+    });
+  }
+  // Une règle sans option (vide, ou toutes masquées) n'a rien à appliquer.
+  return affichees.filter((r) => r.options.length > 0);
+}
+
+/** Recopie les textes à jour de « Mes règles » ; les valeurs choisies dans le profil restent. */
+function avecTextesActuels(regles: RegleProfil[], catalogue: RegleCatalogue[]): RegleProfil[] {
+  return regles.map((r) => {
+    const regle = catalogue.find((c) => c.id === r.regleId);
+    return {
+      ...r,
+      ...(regle?.creation ? { libelle: regle.libelle } : {}),
+      options: r.options.map((s) => {
+        const option = regle?.options.find((o) => o.id === s.optionId);
+        return option ? selectionner(option, s) : s;
+      }),
+    };
+  });
+}
+
 function Editeur({ id }: { id: string }) {
   const creation = id === "nouveau";
   const encadrant = useEncadrant();
   const router = useRouter();
   const invalider = useInvalidation();
+  const confirmer = useConfirmation();
   const { data, isLoading, error } = useApiResource(["profil", id], async () => {
-    const pages: PageStandard[] = await chargerPages(encadrant.id);
-    if (creation) return { profil: null, verrouille: false, classes: [] as Classe[], pages };
+    const [pages, catalogue]: [PageStandard[], RegleCatalogue[]] = await Promise.all([
+      chargerPages(encadrant.id),
+      chargerCatalogue(encadrant.id),
+    ]);
+    if (creation)
+      return { profil: null, verrouille: false, classes: [] as Classe[], pages, catalogue };
     const profil = await apiGet<ProfilPedagogique>("profils", id);
     if (profil.encadrantId !== encadrant.id) throw new Error("Ce profil ne vous appartient pas.");
     const [verrouille, classes] = await Promise.all([
       profilVerrouille(id),
       apiFind<Classe>("classes", { profilId: id }),
     ]);
-    return { profil, verrouille, classes, pages };
+    return { profil, verrouille, classes, pages, catalogue };
   });
   const [brouillon, setBrouillon] = React.useState<Brouillon | null>(null);
   const [ouvertes, setOuvertes] = React.useState<Set<string>>(new Set());
@@ -110,7 +190,8 @@ function Editeur({ id }: { id: string }) {
   // les retire pas.
   const orphelins = brouillon.livrables.filter((l) => !idsPages.has(l.pageId));
   const regles = new Map(brouillon.regles.map((r) => [r.regleId, r]));
-  const groupes = optionsParRegle();
+  const affichees = reglesAffichees(data.catalogue, brouillon.regles, verrouille);
+  const ordreRegles = affichees.map((r) => r.id);
 
   const majLivrables = (choisies: Set<string>, existants = brouillon.livrables) => {
     const nouveaux = [
@@ -135,30 +216,40 @@ function Editeur({ id }: { id: string }) {
       (b) =>
         b && {
           ...b,
-          regles: ORDRE_REGLES.flatMap((id) => nouvelles.filter((r) => r.regleId === id)),
+          regles: ordreRegles.flatMap((id) => nouvelles.filter((r) => r.regleId === id)),
         }
     );
 
-  const basculerRegle = (regleId: RegleId, active: boolean) =>
+  const basculerRegle = (regleId: RegleId, active: boolean) => {
+    const regle = data.catalogue.find((r) => r.id === regleId);
+    const autres = brouillon.regles.filter((r) => r.regleId !== regleId);
     majRegles(
-      active
+      active && regle
         ? [
-            ...brouillon.regles,
-            { regleId, options: groupes[regleId].map((o) => ({ optionId: o.id })) },
+            ...autres,
+            {
+              regleId,
+              ...(regle.creation ? { libelle: regle.libelle } : {}),
+              options: regle.options.filter((o) => !o.masquee).map((o) => selectionner(o)),
+            },
           ]
-        : brouillon.regles.filter((r) => r.regleId !== regleId)
+        : autres
     );
+  };
 
   const majOptions = (regleId: RegleId, options: OptionSelectionnee[]) =>
     majRegles(brouillon.regles.map((r) => (r.regleId === regleId ? { ...r, options } : r)));
 
   const basculerOption = (regleId: RegleId, optionId: string, coche: boolean) => {
     const actuelles = regles.get(regleId)?.options ?? [];
-    const ordre = groupes[regleId].map((o) => o.id);
+    const ordre = affichees.find((r) => r.id === regleId)!.options.map((o) => o.id);
+    const option = data.catalogue
+      .find((r) => r.id === regleId)
+      ?.options.find((o) => o.id === optionId);
     majOptions(
       regleId,
-      coche
-        ? [...actuelles, { optionId }].sort(
+      coche && option
+        ? [...actuelles, selectionner(option)].sort(
             (a, b) => ordre.indexOf(a.optionId) - ordre.indexOf(b.optionId)
           )
         : actuelles.filter((o) => o.optionId !== optionId)
@@ -189,7 +280,7 @@ function Editeur({ id }: { id: string }) {
         nom: b.nom.trim(),
         niveau: b.niveau,
         filiere: b.filiere.trim(),
-        regles: b.regles,
+        regles: avecTextesActuels(b.regles, data!.catalogue),
         livrables: b.livrables,
         updatedAt: new Date().toISOString(),
       };
@@ -212,7 +303,13 @@ function Editeur({ id }: { id: string }) {
   }
 
   async function supprimer() {
-    if (!window.confirm("Supprimer définitivement ce profil ?")) return;
+    const ok = await confirmer({
+      titre: "Supprimer ce profil ?",
+      description: `« ${brouillon!.nom || "Ce profil"} » sera supprimé définitivement.`,
+      action: "Supprimer",
+      destructive: true,
+    });
+    if (!ok) return;
     await apiDelete("profils", id);
     toast.success("Profil supprimé.");
     await invalider();
@@ -322,9 +419,8 @@ function Editeur({ id }: { id: string }) {
           <div>
             <CardTitle className="text-base">Pages standard (livrables)</CardTitle>
             <CardDescription>
-              Chaque page cochée devient un livrable suivi dans le Kanban. Un livrable obligatoire
-              compte dans l&apos;avancement de l&apos;étudiant ; un livrable facultatif est suivi
-              mais n&apos;est pas exigé. {brouillon.livrables.length} page
+              Chaque page cochée devient un livrable suivi dans le Kanban. L&apos;interrupteur la
+              rend obligatoire. {brouillon.livrables.length} page
               {brouillon.livrables.length > 1 ? "s" : ""} sélectionnée
               {brouillon.livrables.length > 1 ? "s" : ""}.
             </CardDescription>
@@ -381,9 +477,11 @@ function Editeur({ id }: { id: string }) {
                       </span>
                       {livrable && (
                         <span className="flex items-center gap-2">
-                          <Badge variant={livrable.obligatoire ? "default" : "outline"}>
-                            {livrable.obligatoire ? "Obligatoire" : "Facultatif"}
-                          </Badge>
+                          <InfoBulle sujet={livrable.nom}>
+                            {livrable.obligatoire
+                              ? "Obligatoire : compte dans l'avancement de l'étudiant."
+                              : "Facultatif : suivi dans le Kanban, mais pas exigé."}
+                          </InfoBulle>
                           <Switch
                             checked={livrable.obligatoire}
                             disabled={verrouille}
@@ -408,18 +506,25 @@ function Editeur({ id }: { id: string }) {
         </CardContent>
       </Card>
 
-      <div>
-        <h2 className="text-lg font-semibold">Règles appliquées</h2>
-        <p className="text-sm text-muted-foreground">
-          Les règles portent sur le contenu des pages. Activez celles que vous appliquez, puis
-          choisissez leurs options et leurs valeurs : chaque option devient une consigne détaillée
-          pour l&apos;étudiant.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-semibold">Règles appliquées</h2>
+          <p className="text-sm text-muted-foreground">
+            Les règles portent sur le contenu des pages. Activez celles que vous appliquez, puis
+            choisissez leurs options et leurs valeurs : chaque option devient une consigne détaillée
+            pour l&apos;étudiant.
+          </p>
+        </div>
+        <Button variant="outline" size="sm" asChild>
+          <Link href="/encadrant/regles">
+            <Library className="size-4" />
+            Gérer mes règles
+          </Link>
+        </Button>
       </div>
 
-      {REGLES_PRINCIPALES.map(({ id: regleId, description }) => {
+      {affichees.map(({ id: regleId, libelle, description, options }) => {
         const choisie = regles.get(regleId);
-        const options = groupes[regleId];
         const selection = new Map((choisie?.options ?? []).map((o) => [o.optionId, o]));
         return (
           <Card key={regleId}>
@@ -427,7 +532,7 @@ function Editeur({ id }: { id: string }) {
               <div className="min-w-0 flex-1">
                 <CardTitle className="text-base">
                   <Label htmlFor={`regle-${regleId}`} className="cursor-pointer text-base">
-                    {LIBELLES_REGLE[regleId]}
+                    {libelle}
                   </Label>
                 </CardTitle>
                 <CardDescription>
@@ -460,14 +565,14 @@ function Editeur({ id }: { id: string }) {
                             className="mt-0.5"
                           />
                           <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-1">
                               <Label
                                 htmlFor={`option-${option.id}`}
                                 className="cursor-pointer font-medium"
                               >
                                 {option.libelle}
                               </Label>
-                              <BadgesRegle regle={option} />
+                              <InfoVerification option={option} pages={pages} />
                             </div>
                             {choix && option.parametres && (
                               <div className="mt-2 flex flex-wrap gap-3">
@@ -516,6 +621,12 @@ function Editeur({ id }: { id: string }) {
                                 {consigneRegle(option, choix.parametres, brouillon.niveau)}
                               </p>
                             )}
+                            {choix &&
+                              choixDecrits(option, choix.parametres, brouillon.niveau).map((c) => (
+                                <div key={c.valeur} className="mt-2 rounded-md bg-muted/50 p-3">
+                                  <DescriptionChoix choix={c} />
+                                </div>
+                              ))}
                             <button
                               type="button"
                               className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
@@ -539,7 +650,7 @@ function Editeur({ id }: { id: string }) {
                             </button>
                             {ouverte && (
                               <div className="mt-2 space-y-1 text-sm">
-                                <p>{option.description}</p>
+                                {option.description && <p>{option.description}</p>}
                                 <p className="text-muted-foreground">
                                   <span className="font-medium">Contrôle : </span>
                                   {critereRegle(option, choix?.parametres, brouillon.niveau)}

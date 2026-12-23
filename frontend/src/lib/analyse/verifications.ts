@@ -299,6 +299,34 @@ function verifierPresentation(e: EntreeVerification): Verdict {
       }
       return nonRespectee(constats);
     }
+    case "PRE-POLICE-TITRES": {
+      if (!mf.titres)
+        return ProblemeDocx(
+          "Les niveaux de titre ne sont pas conservés dans un PDF. Déposez la version .docx pour que leur police soit contrôlée."
+        );
+      const titres = mf.titres.filter((t) => t.niveau <= 3);
+      if (titres.length === 0)
+        return ProblemeDocx(
+          "Aucun titre n'utilise les styles « Titre 1 », « Titre 2 » ou « Titre 3 » : leur police ne peut pas être contrôlée par niveau."
+        );
+      const constats = titres.flatMap((t): Constat[] => {
+        const police = p[`police${t.niveau}`];
+        const taille = Number(p[`taille${t.niveau}`]);
+        const policeOk = !t.police || policeConforme(t.police, police);
+        const tailleOk = t.taillePt === null || proche(t.taillePt, taille, 0.25);
+        if (policeOk && tailleOk) return [];
+        const mesure = `${t.police ?? "police inconnue"}, ${virgule(t.taillePt ?? 0)} pt`;
+        return [
+          {
+            erreur: `${t.nombre} titre${t.nombre > 1 ? "s" : ""} de niveau ${t.niveau} en ${mesure} au lieu de ${police}, ${virgule(taille)} pt.`,
+            emplacement: `Titre de niveau ${t.niveau} : « ${t.exemple} »${t.nombre > 1 ? " et autres" : ""}`,
+            explication: `Les titres de niveau ${t.niveau} doivent être en ${police}, ${virgule(taille)} pt.`,
+            recommandation: `Accueil > Styles > clic droit sur « Titre ${t.niveau} » > Modifier : ${police}, ${virgule(taille)} pt.`,
+          },
+        ];
+      });
+      return constats.length === 0 ? OK : nonRespectee(constats);
+    }
     case "PRE-INTERLIGNE": {
       const attendu = Number(p.interligne);
       if (mf.interligneDominant === null) return introuvable("Interligne introuvable.");

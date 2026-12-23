@@ -106,13 +106,16 @@ export interface PageStandard {
 // --- Règles et leurs options ------------------------------------------------------------------
 
 /**
- * Les quatre règles de la plateforme (MAJ.docx). L'encadreur choisit celles qu'il applique ;
- * chacune regroupe des options (ex. police, interligne pour la présentation) qu'il active et
- * paramètre.
+ * Les quatre règles standard de la plateforme (MAJ.docx). L'encadreur choisit celles qu'il
+ * applique ; chacune regroupe des options (ex. police, interligne pour la présentation) qu'il
+ * active et paramètre. Il peut aussi créer ses propres règles et options (« Mes règles »).
  */
-export type RegleId = "presentation" | "rigueur" | "langue" | "citations";
+export type RegleStandardId = "presentation" | "rigueur" | "langue" | "citations";
 
-export const LIBELLES_REGLE: Record<RegleId, string> = {
+/** Identifiant d'une règle : une règle standard, ou l'id d'une règle créée par l'encadreur. */
+export type RegleId = string;
+
+export const LIBELLES_REGLE: Record<RegleStandardId, string> = {
   presentation: "Présentation et mise en page",
   rigueur: "Rigueur scientifique et méthodologie",
   langue: "Langue et style rédactionnel",
@@ -134,11 +137,19 @@ export type ModeVerification = "automatique" | "ia";
  */
 export type PorteeRegle = "partie" | "document";
 
+export interface ChoixParametre {
+  valeur: string;
+  libelle: string;
+  // Explication du choix (ex. à quoi correspond une norme bibliographique) et exemple.
+  description?: string;
+  exemple?: string;
+}
+
 /** Paramètre d'une option, choisi dans une liste (comme dans les boîtes de dialogue de Word). */
 export interface ParametreRegle {
   cle: string;
   libelle: string;
-  choix: { valeur: string; libelle: string }[];
+  choix: ChoixParametre[];
   defaut: string;
 }
 
@@ -157,9 +168,53 @@ export interface OptionRegle {
   consigne: string;
   portee: PorteeRegle;
   verification: ModeVerification;
-  // Option évaluée sur une page précise (modèle de la page cible).
-  cible?: ModelePage;
+  // Option évaluée sur une page précise : identifiant du livrable (modèle de la page de la
+  // bibliothèque, ou id d'une page créée par l'encadreur).
+  cible?: string;
   parametres?: ParametreRegle[];
+  // Vrai pour une option créée par l'encadreur (toujours évaluée par l'IA).
+  personnelle?: boolean;
+}
+
+/** Textes d'une option que l'encadreur peut réécrire. Le contrôle, lui, ne change pas. */
+export interface TextesOption {
+  libelle: string;
+  description: string;
+  consigne: string;
+}
+
+/** Règle créée par l'encadreur, à côté des quatre règles standard. */
+export interface RegleEncadrant {
+  id: string;
+  encadrantId: string;
+  libelle: string;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Option créée par l'encadreur, dans une règle standard ou dans une de ses règles. */
+export interface OptionEncadrant extends TextesOption {
+  id: string;
+  encadrantId: string;
+  regleId: RegleId;
+  portee: PorteeRegle;
+  // Page précise à examiner (identifiant de livrable) ; null = chaque page rédigée.
+  cible: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Adaptation d'une option standard par un encadreur. Absente = option d'origine. */
+export interface ReglageOption {
+  id: string;
+  encadrantId: string;
+  optionId: string;
+  masquee: boolean;
+  textes: TextesOption | null;
+  // Valeurs par défaut proposées dans les nouveaux profils.
+  parametres: Record<string, string> | null;
+  updatedAt: string;
 }
 
 // --- Profils pédagogiques ------------------------------------------------------------------
@@ -168,11 +223,21 @@ export interface OptionSelectionnee {
   optionId: string;
   // Valeurs choisies pour les paramètres de l'option (absentes = valeurs par défaut).
   parametres?: Record<string, string> | null;
+  /**
+   * Copie des textes au moment de l'enregistrement, quand ils diffèrent de la bibliothèque
+   * (option réécrite ou créée par l'encadreur) : un profil verrouillé ne change pas si
+   * l'encadreur modifie ensuite « Mes règles ».
+   */
+  textes?: TextesOption | null;
+  // Où évaluer l'option ; renseigné uniquement pour une option créée par l'encadreur.
+  personnelle?: { portee: PorteeRegle; cible: string | null } | null;
 }
 
 /** Règle appliquée par le profil, avec ses options activées. */
 export interface RegleProfil {
   regleId: RegleId;
+  // Copie du nom, pour une règle créée par l'encadreur.
+  libelle?: string;
   options: OptionSelectionnee[];
 }
 
@@ -250,6 +315,15 @@ export type TypeDepot = "complet" | "partiel";
 export type StatutAnalyse = "en_cours" | "terminee" | "echec";
 export type SourceAnalyse = "gemini" | "locale";
 
+/** Titres d'un même niveau ayant la même police et la même taille. */
+export interface MesureTitre {
+  niveau: number;
+  police: string | null;
+  taillePt: number | null;
+  nombre: number;
+  exemple: string;
+}
+
 /** Mise en forme lue dans le fichier (absente si le format ne la fournit pas). */
 export interface MiseEnForme {
   format: FormatFichier;
@@ -266,6 +340,9 @@ export interface MiseEnForme {
   partTitresStyles: number | null; // 0..1 des titres détectés qui utilisent un style de titre
   retraitDominantCm?: number | null; // retrait de première ligne le plus fréquent
   positionNumerotation?: "pied" | "entete" | null; // emplacement du numéro de page
+  // Police et taille des titres par niveau (« Titre 1 », « Titre 2 »...) ; absent dans un PDF,
+  // qui ne conserve pas les niveaux de titre.
+  titres?: MesureTitre[];
   // Vrai quand les valeurs sont mesurées à partir de la position du texte (PDF) et non lues dans
   // les styles du document : ce sont alors des estimations.
   estimee?: boolean;
@@ -300,6 +377,9 @@ export type StatutRegleEvaluee = "respectee" | "non_respectee" | "non_evaluee";
 export interface ResultatRegle {
   // Option de règle évaluée (ex. « PRE-POLICE »), ou REGLE_PAGE pour la présence d'une page.
   regleId: string;
+  // Noms de l'option et de sa règle au moment de l'analyse (absents des anciennes analyses).
+  libelle?: string;
+  regle?: string;
   // Livrable concerné ; LIVRABLE_DOCUMENT pour une règle portant sur tout le document.
   livrableId: string;
   statut: StatutRegleEvaluee;

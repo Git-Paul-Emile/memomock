@@ -66,7 +66,11 @@ describe("profil pédagogique", () => {
   it("n'applique que les options des règles activées, avec leurs paramètres", () => {
     const profil = profilDeTest(["STR-INTRO", "CIT-NORME"], { "CIT-NORME": { norme: "IEEE" } });
     expect(reglesDuProfil(profil)).toEqual([
-      { regle: optionParId("CIT-NORME"), parametres: { norme: "IEEE" } },
+      {
+        regle: optionParId("CIT-NORME"),
+        nomRegle: "Citations, références et intégrité académique",
+        parametres: { norme: "IEEE" },
+      },
     ]);
   });
 

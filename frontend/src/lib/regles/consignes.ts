@@ -2,7 +2,7 @@
  * Paramètres effectifs d'une règle et consigne détaillée pour l'étudiant.
  */
 
-import type { Niveau, OptionRegle } from "@/types";
+import type { ChoixParametre, Niveau, OptionRegle } from "@/types";
 
 import { VOLUME_PAGES } from "./bibliotheque";
 
@@ -37,16 +37,33 @@ export function libelleValeur(regle: OptionRegle, cle: string, valeur: string): 
   );
 }
 
+const VALEURS_BRUTES = new Set(["police", "format", "norme"]);
+const NOMBRES = new Set([
+  ...["min", "max", "seuil", "apres", "taille"],
+  ...["haut", "bas", "gauche", "droite", "reliure", "retrait"],
+]);
+
+/** Choix retenu pour un paramètre, avec sa description éventuelle (normes bibliographiques). */
+export function choixDecrits(
+  regle: OptionRegle,
+  choisis: Record<string, string> | null | undefined,
+  niveau: Niveau
+): ChoixParametre[] {
+  const valeurs = parametresEffectifs(regle, choisis, niveau);
+  return (regle.parametres ?? []).flatMap((p) =>
+    p.choix.filter((c) => c.valeur === valeurs[p.cle] && c.description)
+  );
+}
+
 function completer(modele: string, regle: OptionRegle, valeurs: Record<string, string>): string {
   return modele.replace(/\{(\w+)\}/g, (_, cle: string) => {
     const valeur = valeurs[cle];
     if (valeur === undefined) return `{${cle}}`;
+    // « police2 » et « taille2 » suivent les mêmes conventions que « police » et « taille ».
+    const type = cle.replace(/\d+$/, "");
+    if (VALEURS_BRUTES.has(type)) return valeur;
     // Les nombres s'écrivent à la française dans les phrases (1,5 et non 1.5).
-    if (["police", "format", "norme", "min", "max", "seuil", "apres"].includes(cle)) {
-      return cle === "format" ? valeur : valeur.replace(".", ",");
-    }
-    if (["taille", "haut", "bas", "gauche", "droite", "reliure", "retrait"].includes(cle))
-      return valeur.replace(".", ",");
+    if (NOMBRES.has(type)) return valeur.replace(".", ",");
     return libelleValeur(regle, cle, valeur).toLowerCase();
   });
 }

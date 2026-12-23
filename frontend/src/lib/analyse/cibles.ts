@@ -9,6 +9,9 @@
  * - Autres options de portée « partie » : sur chaque page rédigée concernée (les pages créées
  *   par l'encadreur reçoivent les options de langue).
  *
+ * Options créées par l'encadreur : sur la page choisie, sur chaque page rédigée, ou sur
+ * l'ensemble du document (dépôt complet uniquement, car elles portent sur sa cohérence).
+ *
  * Si la partie visée n'est pas un livrable du profil, le résultat est rattaché à la carte
  * « Ensemble du document » : il reste visible sans créer de livrable non demandé.
  */
@@ -40,6 +43,9 @@ const PARTIES_PAR_REGLE: Record<string, string[]> = {
   "CIT-PARAPHRASES": PARTIES_REDIGEES,
 };
 
+/** Parties examinées par une option créée par l'encadreur sans page précise. */
+const PARTIES_OPTION_CREEE = [...PARTIES_REDIGEES, "STR-RESUME"];
+
 export interface Cible {
   // Livrable auquel le résultat est rattaché (Kanban).
   livrableId: string;
@@ -57,11 +63,20 @@ export interface ContexteCibles {
   livrableDepose: string | null;
   sections: SectionDetectee[];
   livrablesProfil: Set<string>;
-  // Pages créées par l'encadreur : rédigées, elles reçoivent les options de langue.
+  // Pages créées par l'encadreur (rédigées).
   pagesPersonnalisees: Set<string>;
 }
 
-const REGLE_LANGUE = (option: OptionRegle) => option.regle === "langue";
+/** Les pages créées par l'encadreur reçoivent les options de langue et ses propres options. */
+const surPagesCreees = (option: OptionRegle) =>
+  option.regle === "langue" || Boolean(option.personnelle);
+
+function partiesDe(option: OptionRegle, ctx: ContexteCibles): string[] {
+  return [
+    ...(option.personnelle ? PARTIES_OPTION_CREEE : (PARTIES_PAR_REGLE[option.id] ?? [])),
+    ...(surPagesCreees(option) ? ctx.pagesPersonnalisees : []),
+  ];
+}
 
 function rattacher(livrableId: string, ctx: ContexteCibles): string {
   return ctx.livrablesProfil.has(livrableId) ? livrableId : LIVRABLE_DOCUMENT;
@@ -78,16 +93,15 @@ export function ciblesDeRegle(regle: OptionRegle, ctx: ContexteCibles): Cible[] 
     const depose = ctx.livrableDepose;
     if (!depose) return [];
     if (regle.portee === "document") {
-      return REGLES_DOCUMENT_COMPLET.has(regle.id)
+      return regle.personnelle || REGLES_DOCUMENT_COMPLET.has(regle.id)
         ? []
         : [{ ...tout, livrableId: depose, partieId: depose }];
     }
     if (regle.cible)
       return regle.cible === depose ? [{ ...tout, livrableId: depose, partieId: depose }] : [];
-    const concernee =
-      (PARTIES_PAR_REGLE[regle.id] ?? []).includes(depose) ||
-      (REGLE_LANGUE(regle) && ctx.pagesPersonnalisees.has(depose));
-    return concernee ? [{ ...tout, livrableId: depose, partieId: depose }] : [];
+    return partiesDe(regle, ctx).includes(depose)
+      ? [{ ...tout, livrableId: depose, partieId: depose }]
+      : [];
   }
 
   if (regle.portee === "document")
@@ -105,11 +119,7 @@ export function ciblesDeRegle(regle: OptionRegle, ctx: ContexteCibles): Cible[] 
         ]
       : [];
   }
-  const parties = [
-    ...(PARTIES_PAR_REGLE[regle.id] ?? []),
-    ...(REGLE_LANGUE(regle) ? [...ctx.pagesPersonnalisees] : []),
-  ];
-  return parties.flatMap((id) => {
+  return partiesDe(regle, ctx).flatMap((id) => {
     const s = section(ctx, id);
     return s ? [{ livrableId: rattacher(id, ctx), partieId: id, debut: s.debut, fin: s.fin }] : [];
   });

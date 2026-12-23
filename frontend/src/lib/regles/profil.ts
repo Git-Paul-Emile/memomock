@@ -4,15 +4,17 @@
  */
 
 import {
-  LIBELLES_REGLE,
   LIVRABLE_DOCUMENT,
   type LivrableProfil,
+  type OptionSelectionnee,
   type PageStandard,
   type ProfilPedagogique,
   type OptionRegle,
+  type RegleProfil,
 } from "@/types";
 
-import { optionParId } from "./bibliotheque";
+import { libelleRegleStandard, optionParId } from "./bibliotheque";
+import { versOptionRegle } from "./catalogue";
 import { parametresEffectifs } from "./consignes";
 
 /** Identifiant du livrable d'une page : son modèle pour une page de la bibliothèque. */
@@ -52,18 +54,40 @@ export function construireLivrables(
     }));
 }
 
+/** Nom d'une règle du profil : standard, ou recopié à l'enregistrement pour une règle créée. */
+export function libelleRegle(regle: Pick<RegleProfil, "regleId" | "libelle">): string {
+  return regle.libelle ?? libelleRegleStandard(regle.regleId) ?? "Règle personnelle";
+}
+
+/**
+ * Option telle qu'elle a été enregistrée dans le profil : textes recopiés s'ils existent, sinon
+ * ceux de la bibliothèque. Null si l'option n'est plus connue.
+ */
+export function optionEnregistree(s: OptionSelectionnee, regleId: string): OptionRegle | null {
+  const standard = optionParId(s.optionId);
+  if (standard) return standard.regle === regleId ? { ...standard, ...(s.textes ?? {}) } : null;
+  if (!s.personnelle || !s.textes) return null;
+  return versOptionRegle(s.optionId, regleId, s.textes, s.personnelle.portee, s.personnelle.cible);
+}
+
 /**
  * Options actives du profil (toutes règles confondues), résolues dans la bibliothèque, avec
  * leurs paramètres effectifs. C'est sur ces options que travaille le moteur d'analyse.
  */
 export function reglesDuProfil(
   profil: Pick<ProfilPedagogique, "regles" | "niveau">
-): { regle: OptionRegle; parametres: Record<string, string> }[] {
+): { regle: OptionRegle; nomRegle: string; parametres: Record<string, string> }[] {
   return profil.regles.flatMap((r) =>
     r.options.flatMap((s) => {
-      const option = optionParId(s.optionId);
-      return option && option.regle === r.regleId
-        ? [{ regle: option, parametres: parametresEffectifs(option, s.parametres, profil.niveau) }]
+      const option = optionEnregistree(s, r.regleId);
+      return option
+        ? [
+            {
+              regle: option,
+              nomRegle: libelleRegle(r),
+              parametres: parametresEffectifs(option, s.parametres, profil.niveau),
+            },
+          ]
         : [];
     })
   );
@@ -115,7 +139,7 @@ export function validerProfil(
   for (const r of profil.regles) {
     if (r.options.length === 0) {
       erreurs.push(
-        `Règle « ${LIBELLES_REGLE[r.regleId]} » : activez au moins une option, ou désactivez la règle.`
+        `Règle « ${libelleRegle(r)} » : activez au moins une option, ou désactivez la règle.`
       );
     }
     for (const s of r.options) {

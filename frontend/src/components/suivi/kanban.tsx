@@ -24,13 +24,6 @@ const DESCRIPTIONS: Record<EtatKanban, string> = {
   conforme: "Respecte les règles évaluées par l'IA.",
 };
 
-const BORDURES: Record<EtatKanban, string> = {
-  a_deposer: "border-l-border",
-  depose: "border-l-primary",
-  a_revoir: "border-l-warning",
-  conforme: "border-l-success",
-};
-
 /**
  * Tableau Kanban des livrables d'un étudiant (lecture seule : les états sont fixés par l'IA).
  * `lienAnalyse` construit le lien vers le détail de l'analyse d'un livrable.
@@ -113,8 +106,7 @@ export function KanbanLivrables({
                   </>
                 );
                 const classes = cn(
-                  "block rounded-md border border-l-4 bg-card p-3",
-                  BORDURES[colonne],
+                  "block rounded-md border bg-card p-3",
                   copie && "border-dashed bg-muted/60 text-muted-foreground"
                 );
                 if (copie) {

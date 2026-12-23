@@ -10,7 +10,7 @@
  * Fonction pure sur des chaînes XML : testable sans fichier réel.
  */
 
-import type { MiseEnForme } from "@/types";
+import type { MesureTitre, MiseEnForme } from "@/types";
 
 export const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const A = "http://schemas.openxmlformats.org/drawingml/2006/main";
@@ -166,6 +166,13 @@ function estStyleDeTitre(style: Style | undefined): boolean {
   return /^(heading|titre|title)\s?\d/i.test(style.nom) || /^(heading|titre)\d/i.test(style.id);
 }
 
+/** Niveau d'un style de titre (« heading 2 », « Titre 2 » → 2). */
+function niveauDeTitre(style: Style | undefined): number | null {
+  const motif = /^(?:heading|titre|title)\s?(\d)/i;
+  const niveau = style && (motif.exec(style.nom) ?? motif.exec(style.id))?.[1];
+  return niveau ? Number(niveau) : null;
+}
+
 function estStyleSommaire(style: Style | undefined): boolean {
   if (!style) return false;
   return /^(toc|tm)\s?\d/i.test(style.nom) || /^(toc|tm)\d/i.test(style.id);
@@ -230,6 +237,7 @@ export function analyserDocx(fichiers: FichiersDocx): ResultatDocx {
   const espacesApres: number[] = [];
   const polices: { cle: string; poids: number }[] = [];
   const tailles: { cle: string; poids: number }[] = [];
+  const mesuresTitres = new Map<string, MesureTitre>();
   let titres = 0;
   let titresStyles = 0;
 
@@ -270,6 +278,17 @@ export function analyserDocx(fichiers: FichiersDocx): ResultatDocx {
     if (ressembleTitre && !estSommaire && !dansTableau) {
       titres += 1;
       if (titreParStyle) titresStyles += 1;
+      const niveau = niveauDeTitre(stylesP.find((s) => estStyleDeTitre(s)));
+      if (niveau !== null) {
+        // Police et taille du passage le plus long du titre.
+        const principal = [...proprietesRuns].sort((a, b) => b.longueur - a.longueur)[0]?.r ?? {};
+        const police = rEffectif(principal, stylesP, "police") ?? null;
+        const taillePt = (rEffectif(principal, stylesP, "taille") ?? 20) / 2;
+        const cle = `${niveau}|${police}|${taillePt}`;
+        const mesure = mesuresTitres.get(cle);
+        if (mesure) mesure.nombre += 1;
+        else mesuresTitres.set(cle, { niveau, police, taillePt, nombre: 1, exemple: texte });
+      }
       lignes.push(`## ${texte}`);
       continue;
     }
@@ -349,6 +368,7 @@ export function analyserDocx(fichiers: FichiersDocx): ResultatDocx {
       numerotationPages: numerotation,
       positionNumerotation: dansPied ? "pied" : dansEnTete ? "entete" : null,
       retraitDominantCm: dominant(valeursRetrait),
+      titres: [...mesuresTitres.values()].sort((a, b) => a.niveau - b.niveau),
       partTitresStyles: titres > 0 ? arrondi(titresStyles / titres) : null,
     },
   };

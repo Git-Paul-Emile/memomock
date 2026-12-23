@@ -215,3 +215,78 @@ describe("confirmation des détections automatiques par l'IA", () => {
     expect(r.resultats.find((x) => x.regleId === "PRE-FORMAT")?.confirmation).toBeUndefined();
   });
 });
+
+describe("options créées par l'encadreur", () => {
+  const avecOption = (portee: "partie" | "document", cible: string | null) => {
+    const profil = profilAvec(["STR-INTRO", "STR-CONCLUSION"]);
+    profil.regles = [
+      {
+        regleId: "r1",
+        libelle: "Mon style",
+        options: [
+          {
+            optionId: "o1",
+            textes: { libelle: "Phrases courtes", description: "", consigne: "30 mots maximum." },
+            personnelle: { portee, cible },
+          },
+        ],
+      },
+    ];
+    return profil;
+  };
+  const respectee = vi.fn(async (requete) => ({
+    source: "gemini" as const,
+    modele: "test",
+    evaluations: requete.regles.flatMap((r: { id: string; parties: string[] }) =>
+      r.parties.map((p) => ({
+        regleId: r.id,
+        livrableId: p,
+        statut: "respectee" as const,
+        erreur: null,
+        extrait: null,
+        explication: null,
+        recommandation: null,
+      }))
+    ),
+    verdicts: [],
+  }));
+
+  it("sont envoyées à l'IA avec leur consigne, sur chaque page rédigée", async () => {
+    respectee.mockClear();
+    const r = await analyserDepot(
+      { depot: depotComplet, texte: MEMOIRE, profil: avecOption("partie", null) },
+      respectee
+    );
+    const [envoyee] = respectee.mock.calls[0][0].regles;
+    expect(envoyee).toMatchObject({ id: "o1", consigne: "30 mots maximum." });
+    expect(envoyee.parties).toEqual(expect.arrayContaining(["STR-INTRO", "STR-CONCLUSION"]));
+    expect(r.resultats.find((x) => x.regleId === "o1")).toMatchObject({
+      libelle: "Phrases courtes",
+      regle: "Mon style",
+      statut: "respectee",
+    });
+  });
+
+  it("se limitent à la page choisie, et au document complet pour la cohérence d'ensemble", async () => {
+    respectee.mockClear();
+    await analyserDepot(
+      { depot: depotComplet, texte: MEMOIRE, profil: avecOption("partie", "STR-INTRO") },
+      respectee
+    );
+    expect(respectee.mock.calls[0][0].regles[0].parties).toEqual(["STR-INTRO"]);
+    const partiel = { type: "partiel" as const, livrableId: "STR-INTRO", miseEnForme: null };
+    const r = await analyserDepot(
+      { depot: partiel, texte: "## Introduction\nTexte.", profil: avecOption("document", null) },
+      respectee
+    );
+    expect(r.resultats.some((x) => x.regleId === "o1")).toBe(false);
+  });
+
+  it("restent « non évaluées » sans IA", async () => {
+    const r = await analyserDepot(
+      { depot: depotComplet, texte: MEMOIRE, profil: avecOption("partie", "STR-INTRO") },
+      async () => null
+    );
+    expect(r.resultats.find((x) => x.regleId === "o1")?.statut).toBe("non_evaluee");
+  });
+});
