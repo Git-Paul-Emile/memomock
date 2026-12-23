@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -14,8 +14,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useEnvoiRegle } from "@/hooks/use-envoi-regle";
-import { DESCRIPTION_MAX, LIBELLE_MAX, enregistrerRegle } from "@/lib/regles/service";
-import type { RegleEncadrant } from "@/types";
+import type { RegleCatalogue } from "@/lib/regles/catalogue";
+import {
+  DESCRIPTION_MAX,
+  LIBELLE_MAX,
+  adapterRegle,
+  enregistrerRegle,
+  reinitialiserStandard,
+} from "@/lib/regles/service";
 
 import { ChampTexte } from "./champ-texte";
 
@@ -27,14 +33,17 @@ export function DialogueRegle({
   onEnregistre,
 }: {
   encadrantId: string;
-  regle: RegleEncadrant | null;
+  // Règle modifiée, standard ou créée ; null pour une création.
+  regle: RegleCatalogue | null;
   onFermer: () => void;
   onEnregistre: () => Promise<void>;
 }) {
   const [libelle, setLibelle] = React.useState(regle?.libelle ?? "");
   const [description, setDescription] = React.useState(regle?.description ?? "");
   const { envoi, envoyer, erreurDe } = useEnvoiRegle(async () => {
-    await enregistrerRegle(encadrantId, regle, { libelle, description });
+    const donnees = { libelle, description };
+    if (regle && !regle.creation) await adapterRegle(encadrantId, regle.id, donnees);
+    else await enregistrerRegle(encadrantId, regle?.creation ?? null, donnees);
     await onEnregistre();
     toast.success(regle ? "Règle modifiée." : "Règle créée. Ajoutez-lui des options.");
     onFermer();
@@ -46,8 +55,7 @@ export function DialogueRegle({
           <DialogHeader>
             <DialogTitle>{regle ? "Modifier la règle" : "Nouvelle règle"}</DialogTitle>
             <DialogDescription>
-              Une règle regroupe des options. Créez-en une si vos exigences n&apos;entrent dans
-              aucune des quatre règles standard.
+              Une règle regroupe des options, que vous activez ensemble dans un profil.
             </DialogDescription>
           </DialogHeader>
           <ChampTexte
@@ -75,6 +83,22 @@ export function DialogueRegle({
             </p>
           )}
           <DialogFooter>
+            {regle?.modifiee && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={envoi}
+                onClick={async () => {
+                  await reinitialiserStandard(encadrantId, regle.id);
+                  await onEnregistre();
+                  toast.success("Règle d'origine rétablie.");
+                  onFermer();
+                }}
+              >
+                <RotateCcw className="size-4" />
+                Rétablir l&apos;origine
+              </Button>
+            )}
             <Button type="submit" disabled={envoi}>
               {envoi && <Loader2 className="size-4 animate-spin" />}
               {regle ? "Enregistrer" : "Créer la règle"}

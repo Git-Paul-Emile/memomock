@@ -162,7 +162,7 @@ export interface OptionRegle {
   // Ce qui est concrètement contrôlé (affiché à l'encadreur et transmis à l'IA).
   critere: string;
   /**
-   * Ce que l'étudiant doit faire, détaillé. Les {cle} sont remplacés par les valeurs des
+   * Ce qui est attendu de l'étudiant, sans explication sur la façon de faire. Les {cle} sont remplacés par les valeurs des
    * paramètres choisis par l'encadreur (voir lib/regles/consignes.ts).
    */
   consigne: string;
@@ -176,11 +176,11 @@ export interface OptionRegle {
   personnelle?: boolean;
 }
 
-/** Textes d'une option que l'encadreur peut réécrire. Le contrôle, lui, ne change pas. */
+/** Textes que l'encadreur peut réécrire. Le contrôle, lui, ne change pas. */
 export interface TextesOption {
   libelle: string;
+  // Pour une option créée par l'encadreur, la description est aussi ce que l'IA vérifie.
   description: string;
-  consigne: string;
 }
 
 /** Règle créée par l'encadreur, à côté des quatre règles standard. */
@@ -205,10 +205,15 @@ export interface OptionEncadrant extends TextesOption {
   updatedAt: string;
 }
 
-/** Adaptation d'une option standard par un encadreur. Absente = option d'origine. */
+/**
+ * Adaptation d'une règle ou d'une option standard par un encadreur. Absente = version d'origine.
+ * `masquee` : supprimée de « Mes règles » par l'encadreur (la bibliothèque étant dans le code,
+ * rien n'est réellement effacé, ce qui permet de la restaurer).
+ */
 export interface ReglageOption {
   id: string;
   encadrantId: string;
+  // Identifiant de l'option (« PRE-POLICE ») ou de la règle (« presentation »).
   optionId: string;
   masquee: boolean;
   textes: TextesOption | null;

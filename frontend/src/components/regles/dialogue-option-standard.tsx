@@ -24,11 +24,10 @@ import {
 import { useEnvoiRegle } from "@/hooks/use-envoi-regle";
 import type { OptionCatalogue } from "@/lib/regles/catalogue";
 import {
-  CONSIGNE_MAX,
   DESCRIPTION_MAX,
   LIBELLE_MAX,
   adapterOption,
-  reinitialiserOption,
+  reinitialiserStandard,
 } from "@/lib/regles/service";
 
 import { ChampTexte } from "./champ-texte";
@@ -51,7 +50,6 @@ export function DialogueOptionStandard({
   const parametres = option.parametres ?? [];
   const [libelle, setLibelle] = React.useState(option.libelle);
   const [description, setDescription] = React.useState(option.description);
-  const [consigne, setConsigne] = React.useState(option.consigne);
   const [valeurs, setValeurs] = React.useState<Record<string, string>>(() =>
     Object.fromEntries(parametres.map((p) => [p.cle, option.defauts[p.cle] ?? p.defaut]))
   );
@@ -61,7 +59,7 @@ export function DialogueOptionStandard({
     onFermer();
   };
   const { envoi, envoyer, erreurDe } = useEnvoiRegle(async () => {
-    await adapterOption(encadrantId, option.id, { libelle, description, consigne }, valeurs);
+    await adapterOption(encadrantId, option.id, { libelle, description }, valeurs);
     await terminer("Option modifiée.");
   });
   return (
@@ -69,7 +67,7 @@ export function DialogueOptionStandard({
       <DialogContent>
         <form onSubmit={envoyer} noValidate className="space-y-4">
           <DialogHeader>
-            <DialogTitle>Adapter l&apos;option</DialogTitle>
+            <DialogTitle>Modifier l&apos;option</DialogTitle>
             <DialogDescription>
               Vos textes et vos valeurs par défaut serviront dans vos profils. La façon de vérifier
               l&apos;option ne change pas.
@@ -89,22 +87,8 @@ export function DialogueOptionStandard({
             valeur={description}
             onChange={setDescription}
             max={DESCRIPTION_MAX}
-            lignes={2}
+            lignes={3}
             erreur={erreurDe("description")}
-          />
-          <ChampTexte
-            id="standard-consigne"
-            label="Consigne donnée à l'étudiant"
-            valeur={consigne}
-            onChange={setConsigne}
-            max={CONSIGNE_MAX}
-            lignes={5}
-            aide={
-              parametres.length > 0
-                ? `Gardez ${parametres.map((p) => `{${p.cle}}`).join(", ")} : la valeur choisie dans le profil s'affiche à cet endroit.`
-                : undefined
-            }
-            erreur={erreurDe("consigne")}
           />
           {parametres.length > 0 && (
             <fieldset className="space-y-2">
@@ -154,7 +138,7 @@ export function DialogueOptionStandard({
                 variant="outline"
                 disabled={envoi}
                 onClick={async () => {
-                  await reinitialiserOption(encadrantId, option.id);
+                  await reinitialiserStandard(encadrantId, option.id);
                   await terminer("Option d'origine rétablie.");
                 }}
               >

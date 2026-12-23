@@ -33,6 +33,9 @@ export interface RegleCatalogue {
   description: string;
   // Règle créée par l'encadreur ; null pour une règle standard.
   creation: RegleEncadrant | null;
+  // Règle standard supprimée de sa liste / dont l'encadreur a changé les textes.
+  masquee: boolean;
+  modifiee: boolean;
   options: OptionCatalogue[];
 }
 
@@ -54,8 +57,9 @@ export function versOptionRegle(
     id,
     regle: regleId,
     ...textes,
-    // La consigne écrite par l'encadreur est aussi le critère sur lequel l'IA juge.
-    critere: textes.consigne,
+    // La description écrite par l'encadreur est ce que l'étudiant doit faire et ce que l'IA juge.
+    consigne: textes.description,
+    critere: textes.description,
     portee,
     verification: "ia",
     ...(cible ? { cible } : {}),
@@ -85,7 +89,7 @@ export function construireCatalogue(donnees: DonneesCatalogue): RegleCatalogue[]
         ...versOptionRegle(
           o.id,
           regleId,
-          { libelle: o.libelle, description: o.description, consigne: o.consigne },
+          { libelle: o.libelle, description: o.description },
           o.portee,
           o.cible
         ),
@@ -99,7 +103,10 @@ export function construireCatalogue(donnees: DonneesCatalogue): RegleCatalogue[]
       id: r.id,
       libelle: libelleRegleStandard(r.id)!,
       description: r.description,
+      ...(reglages.get(r.id)?.textes ?? {}),
       creation: null,
+      masquee: reglages.get(r.id)?.masquee ?? false,
+      modifiee: Boolean(reglages.get(r.id)?.textes),
       options: [...standard(r.id), ...creees(r.id)],
     })),
     ...donnees.regles.map((r) => ({
@@ -107,6 +114,8 @@ export function construireCatalogue(donnees: DonneesCatalogue): RegleCatalogue[]
       libelle: r.libelle,
       description: r.description,
       creation: r,
+      masquee: false,
+      modifiee: false,
       options: creees(r.id),
     })),
   ];
@@ -115,12 +124,14 @@ export function construireCatalogue(donnees: DonneesCatalogue): RegleCatalogue[]
 /** Textes à recopier dans le profil : seulement s'ils diffèrent de la bibliothèque. */
 function textesACopier(option: OptionCatalogue): TextesOption | null {
   const origine = OPTIONS.find((o) => o.id === option.id);
-  const { libelle, description, consigne } = option;
-  const identiques =
-    origine?.libelle === libelle &&
-    origine.description === description &&
-    origine.consigne === consigne;
-  return identiques ? null : { libelle, description, consigne };
+  const { libelle, description } = option;
+  const identiques = origine?.libelle === libelle && origine.description === description;
+  return identiques ? null : { libelle, description };
+}
+
+/** Nom à recopier dans le profil : seulement s'il n'est pas celui d'une règle standard. */
+export function nomACopier(regle: RegleCatalogue): string | undefined {
+  return regle.creation || regle.modifiee ? regle.libelle : undefined;
 }
 
 /**

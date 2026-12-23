@@ -24,13 +24,7 @@ import {
 import { useEnvoiRegle } from "@/hooks/use-envoi-regle";
 import type { RegleCatalogue } from "@/lib/regles/catalogue";
 import { idLivrable } from "@/lib/regles/profil";
-import {
-  CONSIGNE_MAX,
-  DESCRIPTION_MAX,
-  LIBELLE_MAX,
-  RegleError,
-  enregistrerOption,
-} from "@/lib/regles/service";
+import { DESCRIPTION_MAX, LIBELLE_MAX, RegleError, enregistrerOption } from "@/lib/regles/service";
 import type { OptionEncadrant, PageStandard } from "@/types";
 
 import { ChampTexte } from "./champ-texte";
@@ -62,7 +56,6 @@ export function DialogueOption({
 }) {
   const [libelle, setLibelle] = React.useState(option?.libelle ?? "");
   const [description, setDescription] = React.useState(option?.description ?? "");
-  const [consigne, setConsigne] = React.useState(option?.consigne ?? "");
   const [lieu, setLieu] = React.useState<Lieu>(
     option?.portee === "document" ? "document" : option?.cible ? "page" : "pages"
   );
@@ -72,7 +65,6 @@ export function DialogueOption({
     await enregistrerOption(encadrantId, regle.id, option, {
       libelle,
       description,
-      consigne,
       portee: lieu === "document" ? "document" : "partie",
       cible: lieu === "page" ? cible : null,
     });
@@ -87,8 +79,7 @@ export function DialogueOption({
           <DialogHeader>
             <DialogTitle>{option ? "Modifier l'option" : "Nouvelle option"}</DialogTitle>
             <DialogDescription>
-              Dans la règle « {regle.libelle} ». L&apos;IA vérifiera que le document respecte votre
-              consigne.
+              Dans la règle « {regle.libelle} ». L&apos;IA vérifiera que le document la respecte.
             </DialogDescription>
           </DialogHeader>
           <ChampTexte
@@ -101,23 +92,14 @@ export function DialogueOption({
             erreur={erreurDe("libelle")}
           />
           <ChampTexte
-            id="option-consigne"
-            label="Consigne donnée à l'étudiant"
-            valeur={consigne}
-            onChange={setConsigne}
-            max={CONSIGNE_MAX}
-            lignes={4}
-            placeholder="Limitez vos phrases à 30 mots et découpez celles qui sont plus longues."
-            aide="Soyez précis : c'est aussi le critère sur lequel l'IA juge."
-            erreur={erreurDe("consigne")}
-          />
-          <ChampTexte
             id="option-description"
-            label="Description (facultative)"
+            label="Description"
             valeur={description}
             onChange={setDescription}
             max={DESCRIPTION_MAX}
-            lignes={2}
+            lignes={4}
+            placeholder="Les phrases ne dépassent pas 30 mots."
+            aide="Dites précisément ce qui est attendu : l'étudiant la lit et l'IA s'en sert pour vérifier."
             erreur={erreurDe("description")}
           />
           <div className="space-y-2">

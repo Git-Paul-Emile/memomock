@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { PageError, creerPage, modifierPage, type DonneesPage } from "@/lib/pages/service";
 import { CATEGORIE_PAGE_PAR_DEFAUT, type PageStandard } from "@/types";
@@ -143,14 +142,6 @@ export function DialoguePage({
               onChange={(e) => setDonnees({ ...donnees, description: e.target.value })}
             />
             {erreurChamp("description")}
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <Label htmlFor="page-obligatoire">Obligatoire par défaut dans un nouveau profil</Label>
-            <Switch
-              id="page-obligatoire"
-              checked={donnees.obligatoireParDefaut}
-              onCheckedChange={(v) => setDonnees({ ...donnees, obligatoireParDefaut: v })}
-            />
           </div>
           {erreur && erreur.champ === null && (
             <p role="alert" className="text-sm text-destructive">

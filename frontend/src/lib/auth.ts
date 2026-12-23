@@ -10,7 +10,7 @@
  * pour ne pas indiquer lequel des deux champs est faux.
  */
 
-import { apiFind, apiGet, apiPost } from "@/lib/api";
+import { ApiError, apiFind, apiGet, apiPost } from "@/lib/api";
 import { normaliserIdentifiant } from "@/lib/identifiants";
 import type { Classe, Encadrant, Etudiant, Utilisateur, UtilisateurConnecte } from "@/types";
 import { restaurerPagesParDefaut } from "@/lib/pages/service";
@@ -49,8 +49,10 @@ export async function chargerUtilisateurSession(): Promise<UtilisateurConnecte |
   if (!session) return null;
   try {
     return versUtilisateurConnecte(await apiGet<Utilisateur>("users", session.id));
-  } catch {
-    ecrireSession(null);
+  } catch (err) {
+    // Seul un compte qui n'existe plus met fin à la session. Une requête interrompue (changement
+    // de page, réseau coupé, serveur arrêté) ne doit pas déconnecter l'utilisateur.
+    if (err instanceof ApiError && err.status === 404) ecrireSession(null);
     return null;
   }
 }

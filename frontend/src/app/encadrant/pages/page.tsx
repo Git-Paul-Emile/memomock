@@ -10,12 +10,18 @@ import { InfoBulle } from "@/components/shared/info-bulle";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { useEncadrant } from "@/context/auth-context";
 import { useConfirmation } from "@/context/confirmation-context";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useInvalidation } from "@/hooks/use-donnees";
 import { categoriesDePages, grouperParCategorie } from "@/lib/pages/bibliotheque";
-import { chargerPages, restaurerPagesParDefaut, supprimerPage } from "@/lib/pages/service";
+import {
+  chargerPages,
+  modifierPage,
+  restaurerPagesParDefaut,
+  supprimerPage,
+} from "@/lib/pages/service";
 import type { PageStandard } from "@/types";
 
 export default function PagesStandardPage() {
@@ -47,6 +53,11 @@ export default function PagesStandardPage() {
     toast.success("Page supprimée.");
   }
 
+  async function basculerObligation(page: PageStandard, obligatoire: boolean) {
+    await modifierPage(page, { ...page, obligatoireParDefaut: obligatoire });
+    await invalider();
+  }
+
   async function restaurer() {
     const n = await restaurerPagesParDefaut(encadrant.id);
     await invalider();
@@ -61,7 +72,7 @@ export default function PagesStandardPage() {
     <div>
       <PageHeader
         title="Pages standard"
-        description="Les parties attendues d'un mémoire. Les pages de la bibliothèque sont déjà là ; vous pouvez les adapter, en supprimer et créer les vôtres. Dans un profil pédagogique, chaque page sélectionnée devient un livrable."
+        description="Les parties attendues d'un mémoire. Les pages de la bibliothèque sont déjà là ; vous pouvez les adapter, en supprimer et créer les vôtres. L'interrupteur rend une page obligatoire par défaut. Dans un profil pédagogique, chaque page sélectionnée devient un livrable."
         actions={
           <>
             <Button variant="outline" onClick={restaurer}>
@@ -114,7 +125,7 @@ export default function PagesStandardPage() {
                           <p className="mt-1 text-sm text-muted-foreground">{page.description}</p>
                         )}
                       </div>
-                      <div className="flex gap-1">
+                      <div className="flex items-center gap-1">
                         <Button
                           variant="ghost"
                           size="icon"
@@ -131,6 +142,13 @@ export default function PagesStandardPage() {
                         >
                           <Trash2 className="size-4" />
                         </Button>
+                        <Switch
+                          className="ml-2"
+                          checked={page.obligatoireParDefaut}
+                          aria-label={`${page.titre} obligatoire`}
+                          title={page.obligatoireParDefaut ? "Obligatoire" : "Facultative"}
+                          onCheckedChange={(v) => basculerObligation(page, v)}
+                        />
                       </div>
                     </li>
                   ))}

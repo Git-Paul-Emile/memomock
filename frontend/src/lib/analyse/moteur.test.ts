@@ -226,7 +226,7 @@ describe("options créées par l'encadreur", () => {
         options: [
           {
             optionId: "o1",
-            textes: { libelle: "Phrases courtes", description: "", consigne: "30 mots maximum." },
+            textes: { libelle: "Phrases courtes", description: "30 mots maximum." },
             personnelle: { portee, cible },
           },
         ],

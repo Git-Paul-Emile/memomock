@@ -9,8 +9,8 @@
  *
  * Les options de présentation se configurent par des listes de choix, comme dans les boîtes de
  * dialogue de Microsoft Word : l'encadreur ne saisit aucune valeur librement. Chaque option porte
- * une consigne détaillée qui dit à l'étudiant ce qu'il doit faire, complétée par les valeurs
- * choisies (voir consignes.ts).
+ * une consigne courte qui dit à l'étudiant ce qui est attendu, complétée par les valeurs choisies
+ * (voir consignes.ts). Le « comment faire » est donné par les recommandations de l'analyse.
  */
 
 import {
@@ -101,8 +101,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Format de page",
     description: "Format du papier utilisé pour toutes les pages.",
     critere: "Dimensions de page conformes au format choisi (tolérance 3 mm).",
-    consigne:
-      "Réglez le format de page sur {format}, pour tout le document. Dans Word : Mise en page > Taille > {format}. Vérifiez qu'aucune section n'utilise un autre format.",
+    consigne: "Format de page {format} dans tout le document.",
     portee: "document",
     verification: "automatique",
     parametres: [
@@ -121,8 +120,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     description: "Police et taille du corps du texte.",
     critere:
       "Police dominante et taille dominante du corps du texte conformes aux valeurs choisies.",
-    consigne:
-      "Écrivez le corps du texte en {police}, taille {taille} pt. Le plus simple : modifiez le style « Normal » (Accueil > Styles > clic droit sur Normal > Modifier) plutôt que de changer la police paragraphe par paragraphe.",
+    consigne: "Corps du texte en {police}, {taille} pt.",
     portee: "document",
     verification: "automatique",
     parametres: [
@@ -151,7 +149,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     critere:
       "Chaque titre utilisant les styles « Titre 1 » à « Titre 3 » a la police et la taille choisies pour son niveau (fichier .docx).",
     consigne:
-      "Écrivez les titres de niveau 1 en {police1}, {taille1} pt ; de niveau 2 en {police2}, {taille2} pt ; de niveau 3 en {police3}, {taille3} pt. Dans Word : Accueil > Styles > clic droit sur « Titre 1 » (puis 2 et 3) > Modifier. Tous les titres du même niveau changent alors en une fois.",
+      "Titres de niveau 1 en {police1}, {taille1} pt ; de niveau 2 en {police2}, {taille2} pt ; de niveau 3 en {police3}, {taille3} pt.",
     portee: "document",
     verification: "automatique",
     parametres: [1, 2, 3].flatMap((niveau) => [
@@ -178,8 +176,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Interligne",
     description: "Espace entre les lignes d'un même paragraphe.",
     critere: "Interligne dominant du corps du texte conforme à la valeur choisie (tolérance 0,1).",
-    consigne:
-      "Appliquez un interligne {interligne} au corps du texte : Accueil > Paragraphe > Interligne > {interligne}. Réglez-le dans le style « Normal » pour qu'il s'applique partout.",
+    consigne: "Interligne {interligne} dans le corps du texte.",
     portee: "document",
     verification: "automatique",
     parametres: [
@@ -202,8 +199,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Alignement du texte",
     description: "Alignement horizontal des paragraphes du corps du texte.",
     critere: "Au moins 80 % des paragraphes du corps du texte ont l'alignement choisi.",
-    consigne:
-      "Alignez les paragraphes du corps du texte : {alignement}. Dans Word : Accueil > Paragraphe > {alignement}. Les titres, légendes et listes ne sont pas concernés.",
+    consigne: "Alignement du corps du texte : {alignement}.",
     portee: "document",
     verification: "automatique",
     parametres: [
@@ -225,7 +221,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     description: "Marges de la page et espace réservé à la reliure (à gauche).",
     critere: "Marges conformes aux valeurs choisies (tolérance 0,3 cm).",
     consigne:
-      "Réglez les marges : haut {haut} cm, bas {bas} cm, gauche {gauche} cm, droite {droite} cm, reliure {reliure} cm à gauche. Dans Word : Mise en page > Marges > Marges personnalisées.",
+      "Marges : haut {haut} cm, bas {bas} cm, gauche {gauche} cm, droite {droite} cm, reliure {reliure} cm à gauche.",
     portee: "document",
     verification: "automatique",
     parametres: [
@@ -242,8 +238,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Espacement des paragraphes",
     description: "Espace laissé après chaque paragraphe.",
     critere: "Espacement après paragraphe dominant égal à la valeur choisie (tolérance 2 pt).",
-    consigne:
-      "Laissez un espacement de {apres} pt après chaque paragraphe, sans lignes vides ajoutées à la main. Dans Word : Paragraphe > Espacement > Après : {apres} pt.",
+    consigne: "Espacement de {apres} pt après chaque paragraphe.",
     portee: "document",
     verification: "automatique",
     parametres: [
@@ -265,8 +260,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     description: "Décalage de la première ligne de chaque paragraphe.",
     critere:
       "Au moins 60 % des paragraphes ont un retrait de première ligne proche de la valeur choisie (tolérance 0,2 cm).",
-    consigne:
-      "Commencez chaque paragraphe du corps du texte par un retrait de première ligne de {retrait} cm : Paragraphe > Retrait > Spécial : De 1re ligne, {retrait} cm. N'utilisez pas d'espaces ni de tabulations pour décaler.",
+    consigne: "Retrait de première ligne de {retrait} cm à chaque paragraphe.",
     portee: "document",
     verification: "automatique",
     parametres: [
@@ -279,8 +273,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Pagination",
     description: "Numérotation automatique des pages.",
     critere: "Présence d'une numérotation automatique des pages, à l'emplacement choisi.",
-    consigne:
-      "Numérotez les pages automatiquement ({position}) : Insertion > Numéro de page. N'écrivez pas les numéros à la main.",
+    consigne: "Pages numérotées automatiquement, {position}.",
     portee: "document",
     verification: "automatique",
     parametres: [
@@ -303,7 +296,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     description: "Titres hiérarchisés par des styles et numérotés de façon cohérente.",
     critere: "Les titres utilisent des styles de titre et suivent la numérotation choisie.",
     consigne:
-      "Appliquez les styles « Titre 1 », « Titre 2 », « Titre 3 » à vos titres (Accueil > Styles) et numérotez-les {numerotation}. Les titres liminaires (résumé, sommaire, introduction, conclusion, bibliographie) ne sont pas numérotés.",
+      "Titres hiérarchisés avec les styles de titre et numérotés {numerotation} ; résumé, sommaire, introduction, conclusion et bibliographie non numérotés.",
     portee: "document",
     verification: "automatique",
     parametres: [
@@ -327,7 +320,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     critere:
       "Toute citation de plus de {seuil} mots est isolée du texte, en retrait, sans guillemets, en interligne simple.",
     consigne:
-      "Présentez toute citation de plus de {seuil} mots dans un paragraphe à part, en retrait à gauche, sans guillemets, en interligne simple et dans une taille légèrement inférieure, suivie de sa référence.",
+      "Citations de plus de {seuil} mots dans un paragraphe à part, en retrait, sans guillemets, en interligne simple, suivies de leur référence.",
     portee: "partie",
     verification: "ia",
     parametres: [
@@ -347,7 +340,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     critere:
       "Chaque tableau et figure a une légende « Tableau n : titre » ou « Figure n : titre » numérotée sans saut ni doublon.",
     consigne:
-      "Donnez à chaque tableau et figure une légende numérotée {numerotation}, sous la forme « Figure 1 : titre » ou « Tableau 1 : titre ». Utilisez Références > Insérer une légende pour une numérotation automatique.",
+      "Légende numérotée {numerotation} pour chaque tableau et chaque figure, sous la forme « Figure 1 : titre » ou « Tableau 1 : titre ».",
     portee: "document",
     verification: "automatique",
     parametres: [
@@ -368,8 +361,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Volume minimal et maximal du document",
     description: "Nombre de pages attendu pour le document complet.",
     critere: "Nombre de pages compris entre {min} et {max}.",
-    consigne:
-      "Le document complet doit compter entre {min} et {max} pages, annexes comprises. Développez les parties trop courtes ou déplacez en annexe les éléments secondaires.",
+    consigne: "Document complet de {min} à {max} pages, annexes comprises.",
     portee: "document",
     verification: "automatique",
     parametres: [
@@ -385,8 +377,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Clarté et pertinence de la problématique",
     description: "La problématique est formulée explicitement et découle du contexte.",
     critere: "Une problématique claire est énoncée dans l'introduction.",
-    consigne:
-      "Formulez explicitement la problématique dans l'introduction générale, idéalement sous forme d'une question centrale, après avoir présenté le contexte qui la justifie.",
+    consigne: "Problématique formulée explicitement dans l'introduction générale.",
     portee: "partie",
     verification: "ia",
     cible: "STR-INTRO",
@@ -397,8 +388,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Cohérence des questions de recherche",
     description: "Les questions de recherche découlent de la problématique.",
     critere: "Des questions de recherche sont posées et sont cohérentes avec la problématique.",
-    consigne:
-      "Déclinez la problématique en questions de recherche précises (question principale et questions spécifiques), chacune en lien direct avec elle.",
+    consigne: "Questions de recherche posées et liées à la problématique.",
     portee: "partie",
     verification: "ia",
     cible: "STR-INTRO",
@@ -409,8 +399,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Présence et pertinence des hypothèses",
     description: "Des hypothèses répondent aux questions de recherche.",
     critere: "Des hypothèses sont formulées et répondent aux questions de recherche.",
-    consigne:
-      "Formulez une hypothèse, c'est-à-dire une réponse provisoire et vérifiable, pour chaque question de recherche, dans l'introduction générale.",
+    consigne: "Une hypothèse pour chaque question de recherche, dans l'introduction générale.",
     portee: "partie",
     verification: "ia",
     cible: "STR-INTRO",
@@ -421,8 +410,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Cohérence des objectifs",
     description: "Les objectifs (général et spécifiques) sont annoncés et cohérents.",
     critere: "Des objectifs sont annoncés et sont cohérents avec la problématique.",
-    consigne:
-      "Annoncez dans l'introduction l'objectif général du travail et ses objectifs spécifiques, formulés avec des verbes d'action (analyser, concevoir, évaluer...).",
+    consigne: "Objectif général et objectifs spécifiques annoncés dans l'introduction générale.",
     portee: "partie",
     verification: "ia",
     cible: "STR-INTRO",
@@ -434,8 +422,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     description: "Le plan annoncé est suivi et l'enchaînement des parties est logique.",
     critere:
       "Le plan annoncé en introduction correspond au développement et progresse logiquement.",
-    consigne:
-      "Annoncez le plan à la fin de l'introduction générale et respectez-le : les parties et chapitres doivent suivre cet ordre et s'enchaîner logiquement.",
+    consigne: "Plan annoncé à la fin de l'introduction générale et respecté dans le développement.",
     portee: "document",
     verification: "ia",
   },
@@ -446,7 +433,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     description: "Les chapitres ont des volumes comparables.",
     critere: "Le plus long chapitre ne dépasse pas trois fois le plus court.",
     consigne:
-      "Veillez à ce que les chapitres aient des volumes comparables : aucun ne doit dépasser trois fois la longueur du plus court.",
+      "Chapitres de longueur comparable : le plus long ne dépasse pas trois fois le plus court.",
     portee: "partie",
     verification: "automatique",
     cible: "STR-DEVELOPPEMENT",
@@ -458,7 +445,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     description: "Problématique, objectifs, résultats et conclusion se répondent.",
     critere: "La conclusion répond à la problématique et aux objectifs posés en introduction.",
     consigne:
-      "Dans la conclusion générale, répondez explicitement à la problématique et dites si les hypothèses sont confirmées ou infirmées, en vous appuyant sur les résultats obtenus.",
+      "Conclusion générale qui répond à la problématique et indique si les hypothèses sont confirmées ou infirmées.",
     portee: "document",
     verification: "ia",
   },
@@ -472,7 +459,7 @@ export const OPTIONS: readonly OptionRegle[] = [
       "L'auteur s'exprime avec le « nous » de modestie, pas à la première personne du singulier.",
     critere: "Absence de « je », « j' », « mon », « ma », « mes » hors dédicaces et remerciements.",
     consigne:
-      "Écrivez avec le « nous » de modestie (« nous avons analysé ») et non à la première personne du singulier. Remplacez « mon, ma, mes » par « notre, nos ». Seules les dédicaces et remerciements peuvent utiliser « je ».",
+      "Rédaction avec le « nous » de modestie, sans « je », sauf dans les dédicaces et remerciements.",
     portee: "partie",
     verification: "automatique",
   },
@@ -483,8 +470,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     description:
       "Les tournures impersonnelles sont privilégiées pour présenter faits et résultats.",
     critere: "Les constats et résultats sont formulés de manière impersonnelle.",
-    consigne:
-      "Présentez les faits et résultats de manière impersonnelle (« il apparaît que », « les résultats montrent que ») plutôt qu'en vous mettant en scène.",
+    consigne: "Faits et résultats présentés de manière impersonnelle.",
     portee: "partie",
     verification: "ia",
   },
@@ -494,8 +480,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Ton objectif et neutre",
     description: "Absence de jugements de valeur, d'exagérations et de familiarités.",
     critere: "Pas de termes subjectifs ou familiers, pas d'exclamations.",
-    consigne:
-      "Gardez un ton neutre et factuel : pas de points d'exclamation, de termes familiers ou emphatiques (« génial », « énorme »), ni de jugements de valeur non argumentés.",
+    consigne: "Ton neutre et factuel, sans exclamations, termes familiers ni jugements de valeur.",
     portee: "partie",
     verification: "ia",
   },
@@ -505,8 +490,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Orthographe",
     description: "Le texte ne comporte pas de fautes d'orthographe.",
     critere: "Absence de fautes d'orthographe d'usage et d'accord.",
-    consigne:
-      "Relisez le texte pour corriger les fautes d'orthographe d'usage et d'accord, en vous aidant d'un correcteur.",
+    consigne: "Texte sans fautes d'orthographe.",
     portee: "partie",
     verification: "ia",
   },
@@ -516,8 +500,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Grammaire",
     description: "Accords et constructions grammaticales corrects.",
     critere: "Absence d'erreurs grammaticales.",
-    consigne:
-      "Vérifiez les accords (sujet-verbe, participes passés, adjectifs) et les constructions grammaticales.",
+    consigne: "Accords et constructions grammaticales corrects.",
     portee: "partie",
     verification: "ia",
   },
@@ -527,8 +510,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Syntaxe",
     description: "Phrases complètes, correctement construites et lisibles.",
     critere: "Absence de phrases incomplètes, mal construites ou excessivement longues.",
-    consigne:
-      "Écrivez des phrases complètes et lisibles ; découpez les phrases trop longues (plus de 40 mots environ).",
+    consigne: "Phrases complètes et lisibles, de 40 mots environ au maximum.",
     portee: "partie",
     verification: "ia",
   },
@@ -538,8 +520,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Cohérence des temps verbaux",
     description: "Les temps verbaux restent cohérents au sein d'une même partie.",
     critere: "Pas d'alternance injustifiée de temps verbaux.",
-    consigne:
-      "Gardez un temps cohérent dans chaque partie : présent pour les constats généraux, passé composé pour la démarche réalisée, sans alterner sans raison.",
+    consigne: "Temps verbaux cohérents dans chaque partie.",
     portee: "partie",
     verification: "ia",
   },
@@ -551,7 +532,7 @@ export const OPTIONS: readonly OptionRegle[] = [
       "Chaque sigle est développé à sa première occurrence ou figure dans la liste des sigles.",
     critere: "Tout sigle est défini (développé entre parenthèses ou dans la liste des sigles).",
     consigne:
-      "Développez chaque sigle à sa première apparition, sous la forme « nom complet (SIGLE) », et reprenez-le dans la liste des sigles et abréviations.",
+      "Chaque sigle développé à sa première apparition ou présent dans la liste des sigles.",
     portee: "document",
     verification: "automatique",
   },
@@ -561,8 +542,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Typographie française",
     description: "Espaces avant « : ; ! ? », guillemets français, pas de doubles espaces.",
     critere: "Espace (insécable de préférence) avant les signes doubles ; guillemets français.",
-    consigne:
-      'Placez une espace insécable (Ctrl+Maj+Espace) avant « : ; ! ? » et utilisez les guillemets français « » plutôt que les guillemets droits "".',
+    consigne: "Typographie française : espace avant « : ; ! ? » et guillemets « ».",
     portee: "partie",
     verification: "automatique",
   },
@@ -574,8 +554,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Référencement des idées et données empruntées",
     description: "Toute idée, donnée ou statistique empruntée est accompagnée de sa source.",
     critere: "Les données chiffrées et idées empruntées sont référencées.",
-    consigne:
-      "Indiquez la source de chaque idée, donnée chiffrée ou statistique empruntée, immédiatement après celle-ci (auteur, année).",
+    consigne: "Source indiquée pour chaque idée, donnée chiffrée ou statistique empruntée.",
     portee: "partie",
     verification: "ia",
   },
@@ -585,8 +564,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Présentation des citations directes",
     description: "Une citation directe est placée entre guillemets et suivie de sa référence.",
     critere: "Chaque passage entre guillemets de plus de cinq mots est suivi d'une référence.",
-    consigne:
-      "Placez toute citation mot pour mot entre guillemets « » et faites-la suivre de sa référence avec la page, par exemple (Dupont, 2019, p. 12).",
+    consigne: "Citations mot pour mot entre guillemets et suivies de leur référence.",
     portee: "partie",
     verification: "automatique",
   },
@@ -596,8 +574,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Référencement des paraphrases",
     description: "Une idée reformulée reste attribuée à son auteur.",
     critere: "Les reformulations d'auteurs sont accompagnées d'une référence.",
-    consigne:
-      "Quand vous reformulez l'idée d'un auteur, citez-le quand même : « Selon Dupont (2019), ... ».",
+    consigne: "Auteur cité pour chaque idée reformulée.",
     portee: "partie",
     verification: "ia",
   },
@@ -607,8 +584,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Correspondance entre citations et bibliographie",
     description: "Chaque auteur cité dans le texte figure dans la bibliographie.",
     critere: "Les références du texte (Auteur, année) ou [n] se retrouvent dans la bibliographie.",
-    consigne:
-      "Vérifiez que chaque auteur cité dans le texte figure dans la bibliographie, et inversement que la bibliographie ne contient que des références citées.",
+    consigne: "Chaque auteur cité dans le texte figure dans la bibliographie.",
     portee: "document",
     verification: "automatique",
   },
@@ -618,8 +594,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Norme bibliographique",
     description: "La bibliographie suit une norme unique choisie par l'encadreur.",
     critere: "Au moins 70 % des entrées de la bibliographie respectent la norme {norme}.",
-    consigne:
-      "Rédigez toutes les références de la bibliographie selon la norme {norme}, de façon homogène, et classez-les par ordre alphabétique d'auteur (ou par numéro pour Vancouver et IEEE).",
+    consigne: "Bibliographie entièrement rédigée selon la norme {norme}.",
     portee: "partie",
     verification: "automatique",
     cible: "STR-BIBLIO",
@@ -638,8 +613,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Vérification des informations bibliographiques",
     description: "Chaque entrée comporte au minimum un auteur, un titre et une année.",
     critere: "Chaque entrée de la bibliographie comporte une année de publication.",
-    consigne:
-      "Complétez chaque référence : auteur, titre, éditeur ou revue et année de publication (« s. d. » si l'année est inconnue).",
+    consigne: "Auteur, titre et année de publication présents pour chaque référence.",
     portee: "partie",
     verification: "automatique",
     cible: "STR-BIBLIO",
@@ -650,8 +624,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Sources des tableaux, figures et images",
     description: "Chaque tableau, figure ou image indique sa source.",
     critere: "Chaque légende « Figure n » ou « Tableau n » est suivie d'une mention « Source : ».",
-    consigne:
-      "Indiquez sous chaque tableau, figure ou image sa source (« Source : auteur, année »), y compris « Source : auteur » pour vos propres réalisations.",
+    consigne: "Source indiquée sous chaque tableau, figure ou image.",
     portee: "document",
     verification: "automatique",
   },

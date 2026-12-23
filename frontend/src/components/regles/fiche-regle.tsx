@@ -18,7 +18,7 @@ export function InfoVerification({
       <p>
         {option.verification === "automatique"
           ? "Vérifié directement dans le fichier ou le texte déposé."
-          : "Jugé par l'IA d'après la consigne."}
+          : "Jugé par l'IA d'après la description."}
       </p>
       <p className="mt-1">Portée : {decrirePortee(option, pages)}.</p>
     </InfoBulle>

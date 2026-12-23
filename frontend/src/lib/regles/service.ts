@@ -7,7 +7,6 @@
 import { apiDelete, apiFind, apiPatch, apiPost } from "@/lib/api";
 import type {
   OptionEncadrant,
-  OptionRegle,
   PorteeRegle,
   ReglageOption,
   RegleEncadrant,
@@ -19,14 +18,13 @@ import { optionParId } from "./bibliotheque";
 import { construireCatalogue, type RegleCatalogue } from "./catalogue";
 
 export const LIBELLE_MAX = 120;
-export const DESCRIPTION_MAX = 400;
 // Transmise à l'IA comme critère : reste sous la limite de la route /api/ia/analyse.
-export const CONSIGNE_MAX = 800;
+export const DESCRIPTION_MAX = 800;
 
 export class RegleError extends Error {
   constructor(
     message: string,
-    readonly champ: "libelle" | "description" | "consigne" | "cible" | null = null
+    readonly champ: "libelle" | "description" | "cible" | null = null
   ) {
     super(message);
   }
@@ -66,40 +64,23 @@ export function verifierRegleSaisie(
   return null;
 }
 
-/**
- * Contrôles des textes d'une option, standard ou créée (fonction pure). `standard` : option
- * d'origine, dont la consigne ne peut utiliser que ses propres paramètres entre accolades.
- */
+/** Contrôles des textes d'une option, standard ou créée (fonction pure). */
 export function verifierTextes(
   textes: TextesOption,
   autres: { id: string; libelle: string }[],
-  id: string | null = null,
-  standard: OptionRegle | null = null
+  id: string | null = null
 ): RegleError | null {
   const erreur = verifierLibelle(textes.libelle, autres, id);
   if (erreur) return erreur;
+  if (!textes.description.trim()) return new RegleError("Écrivez une description.", "description");
   if (textes.description.length > DESCRIPTION_MAX)
     return new RegleError(`${DESCRIPTION_MAX} caractères maximum.`, "description");
-  if (!textes.consigne.trim())
-    return new RegleError("Écrivez la consigne donnée à l'étudiant.", "consigne");
-  if (textes.consigne.length > CONSIGNE_MAX)
-    return new RegleError(`${CONSIGNE_MAX} caractères maximum.`, "consigne");
-  if (standard) {
-    const connus = new Set((standard.parametres ?? []).map((p) => p.cle));
-    const inconnu = [...textes.consigne.matchAll(/\{(\w+)\}/g)].find((m) => !connus.has(m[1]));
-    if (inconnu)
-      return new RegleError(
-        `{${inconnu[1]}} ne correspond à aucune valeur de cette option.`,
-        "consigne"
-      );
-  }
   return null;
 }
 
 const nettoyer = (t: TextesOption): TextesOption => ({
   libelle: t.libelle.trim(),
   description: t.description.trim(),
-  consigne: t.consigne.trim(),
 });
 
 export async function chargerCatalogue(encadrantId: string): Promise<RegleCatalogue[]> {
@@ -196,8 +177,36 @@ async function regler(
   });
 }
 
-export function masquerOption(encadrantId: string, optionId: string, masquee: boolean) {
-  return regler(encadrantId, optionId, { masquee });
+/** Retire une règle ou une option standard de la liste de l'encadreur. */
+export function supprimerStandard(encadrantId: string, id: string) {
+  return regler(encadrantId, id, { masquee: true });
+}
+
+/** Remet les règles et options standard supprimées. Renvoie leur nombre. */
+export async function restaurerReglesParDefaut(encadrantId: string): Promise<number> {
+  const reglages = await apiFind<ReglageOption>("reglages-options", { encadrantId });
+  const supprimes = reglages.filter((r) => r.masquee);
+  const updatedAt = new Date().toISOString();
+  for (const r of supprimes) {
+    await apiPatch("reglages-options", r.id, { masquee: false, updatedAt });
+  }
+  return supprimes.length;
+}
+
+/** Change le nom et la description d'une règle standard, pour cet encadreur. */
+export async function adapterRegle(
+  encadrantId: string,
+  regleId: RegleId,
+  donnees: TextesOption
+): Promise<void> {
+  const erreur = verifierRegleSaisie(donnees, await chargerCatalogue(encadrantId), regleId);
+  if (erreur) throw erreur;
+  const [origine] = construireCatalogue({ regles: [], options: [], reglages: [] }).filter(
+    (r) => r.id === regleId
+  );
+  const propres = nettoyer(donnees);
+  const memes = propres.libelle === origine.libelle && propres.description === origine.description;
+  await regler(encadrantId, regleId, { textes: memes ? null : propres });
 }
 
 /** Enregistre les textes et valeurs par défaut ; ce qui est identique à l'origine est ignoré. */
@@ -210,12 +219,11 @@ export async function adapterOption(
   const origine = optionParId(optionId);
   if (!origine) throw new RegleError("Option inconnue.");
   const regle = (await chargerCatalogue(encadrantId)).find((r) => r.id === origine.regle)!;
-  const erreur = verifierTextes(textes, regle.options, optionId, origine);
+  const erreur = verifierTextes(textes, regle.options, optionId);
   if (erreur) throw erreur;
   const propres = nettoyer(textes);
-  const memesTextes = (["libelle", "description", "consigne"] as const).every(
-    (c) => propres[c] === origine[c]
-  );
+  const memesTextes =
+    propres.libelle === origine.libelle && propres.description === origine.description;
   const defauts: Record<string, string> = {};
   for (const p of origine.parametres ?? []) {
     const v = parametres[p.cle];
@@ -229,7 +237,7 @@ export async function adapterOption(
   });
 }
 
-/** Rétablit les textes et valeurs d'origine d'une option standard. */
-export function reinitialiserOption(encadrantId: string, optionId: string) {
-  return regler(encadrantId, optionId, { textes: null, parametres: null });
+/** Rétablit les textes et valeurs d'origine d'une règle ou d'une option standard. */
+export function reinitialiserStandard(encadrantId: string, id: string) {
+  return regler(encadrantId, id, { textes: null, parametres: null });
 }

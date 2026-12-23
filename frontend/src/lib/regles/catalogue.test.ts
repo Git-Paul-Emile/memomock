@@ -4,7 +4,7 @@ import { profilDeTest } from "@/lib/analyse/fixtures";
 import type { OptionEncadrant, ReglageOption, RegleEncadrant } from "@/types";
 
 import { NORMES_BIBLIOGRAPHIQUES, OPTIONS, optionParId } from "./bibliotheque";
-import { construireCatalogue, decrirePortee, selectionner } from "./catalogue";
+import { construireCatalogue, decrirePortee, nomACopier, selectionner } from "./catalogue";
 import { choixDecrits, consigneRegle, parametresEffectifs } from "./consignes";
 import { libelleRegle, optionEnregistree, reglesDuProfil } from "./profil";
 import { verifierRegleSaisie, verifierTextes } from "./service";
@@ -22,8 +22,7 @@ const option = (o: Partial<OptionEncadrant>): OptionEncadrant => ({
   encadrantId: "e1",
   regleId: "langue",
   libelle: "Phrases courtes",
-  description: "",
-  consigne: "Limitez vos phrases à 30 mots.",
+  description: "Les phrases ne dépassent pas 30 mots.",
   portee: "partie",
   cible: null,
   createdAt: "",
@@ -64,7 +63,7 @@ describe("catalogue « Mes règles »", () => {
       options: [],
       reglages: [
         reglage({
-          textes: { libelle: "Interligne maison", description: "", consigne: "Mets {interligne}." },
+          textes: { libelle: "Interligne maison", description: "Bien aéré." },
           parametres: { interligne: "2" },
         }),
         reglage({ optionId: "PRE-FORMAT", masquee: true }),
@@ -78,7 +77,8 @@ describe("catalogue « Mes règles »", () => {
     const choisie = selectionner(interligne);
     expect(choisie.parametres).toEqual({ interligne: "2" });
     const enregistree = optionEnregistree(choisie, "presentation")!;
-    expect(consigneRegle(enregistree, choisie.parametres, "master")).toBe("Mets double.");
+    expect(consigneRegle(enregistree, choisie.parametres, "master")).toMatch(/Interligne double/);
+    expect(enregistree.description).toBe("Bien aéré.");
     // Valeur changée dans le profil : conservée quand les textes sont remis à jour.
     expect(selectionner(interligne, { ...choisie, parametres: { interligne: "1" } })).toMatchObject(
       { parametres: { interligne: "1" }, textes: { libelle: "Interligne maison" } }
@@ -114,15 +114,24 @@ describe("catalogue « Mes règles »", () => {
       "libelle"
     );
     expect(verifierRegleSaisie({ libelle: "Éthique", description: "" }, c, "r1")).toBeNull();
-    const textes = { libelle: "A", description: "", consigne: " " };
-    expect(verifierTextes(textes, [])?.champ).toBe("consigne");
-    const standard = optionParId("PRE-INTERLIGNE")!;
-    expect(
-      verifierTextes({ ...textes, consigne: "Mets {interlinge}" }, [], null, standard)?.message
-    ).toContain("{interlinge}");
-    expect(
-      verifierTextes({ ...textes, consigne: "Mets {interligne}" }, [], null, standard)
-    ).toBeNull();
+    expect(verifierTextes({ libelle: "A", description: " " }, [])?.champ).toBe("description");
+    expect(verifierTextes({ libelle: "A", description: "B" }, [])).toBeNull();
+  });
+
+  it("renomme ou retire une règle standard, sans l'effacer", () => {
+    const c = construireCatalogue({
+      regles: [],
+      options: [],
+      reglages: [
+        reglage({ optionId: "langue", textes: { libelle: "Style", description: "" } }),
+        reglage({ optionId: "rigueur", masquee: true }),
+      ],
+    });
+    const langue = c.find((r) => r.id === "langue")!;
+    expect(langue).toMatchObject({ libelle: "Style", modifiee: true, masquee: false });
+    expect(nomACopier(langue)).toBe("Style");
+    expect(c.find((r) => r.id === "rigueur")!.masquee).toBe(true);
+    expect(nomACopier(c.find((r) => r.id === "citations")!)).toBeUndefined();
   });
 
   it("dit où l'option est vérifiée", () => {

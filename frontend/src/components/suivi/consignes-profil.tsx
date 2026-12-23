@@ -3,17 +3,18 @@
 import * as React from "react";
 import { ChevronDown } from "lucide-react";
 
-import { DescriptionChoix } from "@/components/regles/fiche-regle";
 import { InfoBulle } from "@/components/shared/info-bulle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { choixDecrits, consigneRegle } from "@/lib/regles/consignes";
+import { optionParId } from "@/lib/regles/bibliotheque";
+import { consigneRegle } from "@/lib/regles/consignes";
 import { libelleRegle, optionEnregistree } from "@/lib/regles/profil";
 import { cn } from "@/lib/utils";
 import type { ProfilPedagogique } from "@/types";
 
 /**
  * Ce qui est attendu de l'étudiant : les pages à rédiger et, pour chaque règle appliquée, les
- * consignes détaillées avec les valeurs choisies par l'encadreur.
+ * exigences avec les valeurs choisies par l'encadreur. Pas de mode d'emploi : il figure dans les
+ * recommandations de chaque analyse.
  */
 export function ConsignesProfil({ profil }: { profil: ProfilPedagogique }) {
   const [ouvert, setOuvert] = React.useState(false);
@@ -67,15 +68,17 @@ export function ConsignesProfil({ profil }: { profil: ProfilPedagogique }) {
                 {r.options.map((s) => {
                   const option = optionEnregistree(s, r.regleId);
                   if (!option) return null;
+                  // Description réécrite par l'encadreur : elle complète l'exigence standard.
+                  const standard = optionParId(s.optionId);
+                  const precision =
+                    standard && option.description !== standard.description
+                      ? `${option.description} `
+                      : null;
                   return (
                     <li key={s.optionId}>
-                      <span className="font-medium">{option.libelle} : </span>
+                      {!standard && <span className="font-medium">{option.libelle} : </span>}
+                      {precision}
                       {consigneRegle(option, s.parametres, profil.niveau)}
-                      {choixDecrits(option, s.parametres, profil.niveau).map((c) => (
-                        <div key={c.valeur} className="mt-1 mb-2 ml-5">
-                          <DescriptionChoix choix={c} />
-                        </div>
-                      ))}
                     </li>
                   );
                 })}

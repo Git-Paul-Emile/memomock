@@ -32,13 +32,8 @@ import { apiDelete, apiFind, apiGet, apiPatch, apiPost } from "@/lib/api";
 import { profilVerrouille } from "@/lib/depots";
 import { grouperParCategorie } from "@/lib/pages/bibliotheque";
 import { chargerPages } from "@/lib/pages/service";
-import { selectionner, type RegleCatalogue } from "@/lib/regles/catalogue";
-import {
-  choixDecrits,
-  consigneRegle,
-  critereRegle,
-  parametresEffectifs,
-} from "@/lib/regles/consignes";
+import { nomACopier, selectionner, type RegleCatalogue } from "@/lib/regles/catalogue";
+import { choixDecrits, critereRegle, parametresEffectifs } from "@/lib/regles/consignes";
 import {
   construireLivrables,
   libelleRegle,
@@ -80,8 +75,8 @@ interface RegleAffichee {
 }
 
 /**
- * Règles et options proposées : celles de « Mes règles » (hors options masquées), plus celles
- * que le profil contient déjà et qui ont été masquées ou supprimées depuis. Dans un profil
+ * Règles et options proposées : celles de « Mes règles » (hors éléments supprimés), plus celles
+ * que le profil contient déjà et qui ont été supprimées depuis. Dans un profil
  * verrouillé, les options retenues gardent les textes enregistrés.
  */
 function reglesAffichees(
@@ -95,7 +90,7 @@ function reglesAffichees(
       (duProfil.get(regle.id)?.options ?? []).map((s) => [s.optionId, s] as const)
     );
     const options: OptionRegle[] = regle.options
-      .filter((o) => !o.masquee || choisies.has(o.id))
+      .filter((o) => (!o.masquee && !regle.masquee) || choisies.has(o.id))
       .map((o) => {
         const choisie = choisies.get(o.id);
         return (verrouille && choisie && optionEnregistree(choisie, regle.id)) || o;
@@ -116,7 +111,7 @@ function reglesAffichees(
       options: r.options.flatMap((s) => optionEnregistree(s, r.regleId) ?? []),
     });
   }
-  // Une règle sans option (vide, ou toutes masquées) n'a rien à appliquer.
+  // Une règle sans option (vide, ou supprimée) n'a rien à appliquer.
   return affichees.filter((r) => r.options.length > 0);
 }
 
@@ -126,7 +121,7 @@ function avecTextesActuels(regles: RegleProfil[], catalogue: RegleCatalogue[]): 
     const regle = catalogue.find((c) => c.id === r.regleId);
     return {
       ...r,
-      ...(regle?.creation ? { libelle: regle.libelle } : {}),
+      ...(regle ? { libelle: nomACopier(regle) } : {}),
       options: r.options.map((s) => {
         const option = regle?.options.find((o) => o.id === s.optionId);
         return option ? selectionner(option, s) : s;
@@ -229,7 +224,7 @@ function Editeur({ id }: { id: string }) {
             ...autres,
             {
               regleId,
-              ...(regle.creation ? { libelle: regle.libelle } : {}),
+              libelle: nomACopier(regle),
               options: regle.options.filter((o) => !o.masquee).map((o) => selectionner(o)),
             },
           ]
@@ -511,8 +506,7 @@ function Editeur({ id }: { id: string }) {
           <h2 className="text-lg font-semibold">Règles appliquées</h2>
           <p className="text-sm text-muted-foreground">
             Les règles portent sur le contenu des pages. Activez celles que vous appliquez, puis
-            choisissez leurs options et leurs valeurs : chaque option devient une consigne détaillée
-            pour l&apos;étudiant.
+            choisissez leurs options et leurs valeurs.
           </p>
         </div>
         <Button variant="outline" size="sm" asChild>
@@ -614,12 +608,6 @@ function Editeur({ id }: { id: string }) {
                                   );
                                 })}
                               </div>
-                            )}
-                            {choix && (
-                              <p className="mt-2 text-sm">
-                                <span className="font-medium">Consigne : </span>
-                                {consigneRegle(option, choix.parametres, brouillon.niveau)}
-                              </p>
                             )}
                             {choix &&
                               choixDecrits(option, choix.parametres, brouillon.niveau).map((c) => (

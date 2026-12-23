@@ -40,7 +40,7 @@ describe("bibliothèque des règles", () => {
 
   it("complète la consigne avec les valeurs choisies et ignore une valeur inconnue", () => {
     const interligne = optionParId("PRE-INTERLIGNE")!;
-    expect(consigneRegle(interligne, { interligne: "2" }, "master")).toMatch(/interligne double/);
+    expect(consigneRegle(interligne, { interligne: "2" }, "master")).toMatch(/Interligne double/);
     expect(consigneRegle(interligne, {}, "master")).not.toMatch(/\{/);
     expect(parametresEffectifs(interligne, { interligne: "7" }, "master").interligne).toBe(
       interligne.parametres![0].defaut
