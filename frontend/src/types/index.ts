@@ -60,12 +60,59 @@ export type Utilisateur = Encadrant | Etudiant;
 /** Ce que l'interface garde en mémoire de l'utilisateur connecté (sans secret). */
 export type UtilisateurConnecte = Omit<Encadrant, "motDePasse"> | Omit<Etudiant, "identifiant">;
 
-// --- Bibliothèque des règles ---------------------------------------------------------------
+// --- Pages standard (livrables) --------------------------------------------------------------
 
-export type CategorieRegle = "structure" | "presentation" | "rigueur" | "langue" | "citations";
+/**
+ * Modèle d'une page de la bibliothèque par défaut (page de garde, introduction...). Il permet de
+ * reconnaître la page dans le document même si l'encadreur a modifié son titre, et d'appliquer
+ * les contrôles propres à cette page (ex. année sur la page de garde). Une page créée par
+ * l'encadreur n'a pas de modèle : elle est reconnue par son titre.
+ */
+export type ModelePage =
+  | "STR-PAGE-GARDE"
+  | "STR-DEDICACES"
+  | "STR-RESUME"
+  | "STR-MOTS-CLES"
+  | "STR-SOMMAIRE"
+  | "STR-TDM"
+  | "STR-LISTES"
+  | "STR-INTRO"
+  | "STR-DEVELOPPEMENT"
+  | "STR-CONCLUSION"
+  | "STR-BIBLIO"
+  | "STR-ANNEXES";
 
-export const LIBELLES_CATEGORIE: Record<CategorieRegle, string> = {
-  structure: "Structure du document",
+export const CATEGORIE_PAGE_PAR_DEFAUT = "Structure du document";
+
+/**
+ * Page standard : partie que l'on retrouve dans les documents (page de garde, introduction...).
+ * Chaque encadreur gère ses propres pages (création, modification, suppression) ; les pages de
+ * la bibliothèque lui sont fournies par défaut. Dans un profil, les pages sélectionnées
+ * deviennent les livrables suivis dans le Kanban.
+ */
+export interface PageStandard {
+  id: string;
+  encadrantId: string;
+  categorie: string;
+  titre: string;
+  description: string;
+  modele: ModelePage | null;
+  obligatoireParDefaut: boolean;
+  ordre: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// --- Règles et leurs options ------------------------------------------------------------------
+
+/**
+ * Les quatre règles de la plateforme (MAJ.docx). L'encadreur choisit celles qu'il applique ;
+ * chacune regroupe des options (ex. police, interligne pour la présentation) qu'il active et
+ * paramètre.
+ */
+export type RegleId = "presentation" | "rigueur" | "langue" | "citations";
+
+export const LIBELLES_REGLE: Record<RegleId, string> = {
   presentation: "Présentation et mise en page",
   rigueur: "Rigueur scientifique et méthodologie",
   langue: "Langue et style rédactionnel",
@@ -73,49 +120,76 @@ export const LIBELLES_CATEGORIE: Record<CategorieRegle, string> = {
 };
 
 /**
- * Comment la règle est vérifiée :
- *  - `automatique` : contrôle déterministe dans le navigateur (mise en forme lue dans le .docx,
- *    motifs textuels). Même résultat à chaque exécution ;
- *  - `ia` : jugement confié au modèle de langage (Gemini). Sans IA configurée, la règle est
+ * Comment une option est vérifiée :
+ *  - `automatique` : contrôle déterministe (mise en forme lue ou mesurée dans le fichier, motifs
+ *    textuels confirmés par l'IA). Même résultat à chaque exécution ;
+ *  - `ia` : jugement confié au modèle de langage (Gemini). Sans IA configurée, l'option est
  *    signalée « non évaluée » plutôt que devinée.
  */
 export type ModeVerification = "automatique" | "ia";
 
 /**
- * Portée : `partie` = la règle s'applique au texte de chaque livrable ; `document` = elle porte
+ * Portée : `partie` = l'option s'applique au texte de chaque livrable ; `document` = elle porte
  * sur l'ensemble du document (format de page, volume, cohérence globale...).
  */
 export type PorteeRegle = "partie" | "document";
 
-export interface RegleBibliotheque {
+/** Paramètre d'une option, choisi dans une liste (comme dans les boîtes de dialogue de Word). */
+export interface ParametreRegle {
+  cle: string;
+  libelle: string;
+  choix: { valeur: string; libelle: string }[];
+  defaut: string;
+}
+
+/** Option d'une règle : un point précis à respecter et vérifier (ex. « Interligne »). */
+export interface OptionRegle {
   id: string;
-  categorie: CategorieRegle;
+  regle: RegleId;
   libelle: string;
   description: string;
   // Ce qui est concrètement contrôlé (affiché à l'encadreur et transmis à l'IA).
   critere: string;
+  /**
+   * Ce que l'étudiant doit faire, détaillé. Les {cle} sont remplacés par les valeurs des
+   * paramètres choisis par l'encadreur (voir lib/regles/consignes.ts).
+   */
+  consigne: string;
   portee: PorteeRegle;
   verification: ModeVerification;
-  // Règles de structure : chaque règle sélectionnée devient un livrable.
-  livrableObligatoireParDefaut?: boolean;
-  // Règle évaluée de préférence sur un livrable précis (id de la règle de structure cible).
-  cible?: string;
-  // Choix à faire par l'encadreur lors de la sélection (ex. norme bibliographique).
-  options?: string[];
+  // Option évaluée sur une page précise (modèle de la page cible).
+  cible?: ModelePage;
+  parametres?: ParametreRegle[];
 }
 
 // --- Profils pédagogiques ------------------------------------------------------------------
 
-export interface RegleSelectionnee {
-  regleId: string;
-  option?: string | null;
+export interface OptionSelectionnee {
+  optionId: string;
+  // Valeurs choisies pour les paramètres de l'option (absentes = valeurs par défaut).
+  parametres?: Record<string, string> | null;
 }
 
-/** Livrable attendu : une partie du document, issue d'une règle de structure sélectionnée. */
+/** Règle appliquée par le profil, avec ses options activées. */
+export interface RegleProfil {
+  regleId: RegleId;
+  options: OptionSelectionnee[];
+}
+
+/**
+ * Livrable attendu : une page standard sélectionnée dans le profil. Ses informations sont
+ * recopiées au moment de l'enregistrement du profil, pour qu'un profil verrouillé ne change pas
+ * si l'encadreur modifie ou supprime ensuite la page.
+ * `id` vaut le modèle de la page (ex. « STR-INTRO ») pour une page de la bibliothèque, l'id de
+ * la page sinon.
+ */
 export interface LivrableProfil {
   id: string;
-  regleId: string;
+  pageId: string;
+  modele: ModelePage | null;
   nom: string;
+  description: string;
+  categorie: string;
   obligatoire: boolean;
   ordre: number;
 }
@@ -123,13 +197,16 @@ export interface LivrableProfil {
 /** Identifiant du pseudo-livrable qui porte les règles appliquées à tout le document. */
 export const LIVRABLE_DOCUMENT = "__document__";
 
+/** Identifiant des résultats « présence et contenu attendu » d'une page. */
+export const REGLE_PAGE = "PAGE";
+
 export interface ProfilPedagogique {
   id: string;
   encadrantId: string;
   nom: string;
   niveau: Niveau;
   filiere: string;
-  regles: RegleSelectionnee[];
+  regles: RegleProfil[];
   livrables: LivrableProfil[];
   createdAt: string;
   updatedAt: string;
@@ -187,6 +264,8 @@ export interface MiseEnForme {
   espacementApresDominantPt: number | null;
   numerotationPages: boolean | null;
   partTitresStyles: number | null; // 0..1 des titres détectés qui utilisent un style de titre
+  retraitDominantCm?: number | null; // retrait de première ligne le plus fréquent
+  positionNumerotation?: "pied" | "entete" | null; // emplacement du numéro de page
   // Vrai quand les valeurs sont mesurées à partir de la position du texte (PDF) et non lues dans
   // les styles du document : ce sont alors des estimations.
   estimee?: boolean;
@@ -219,6 +298,7 @@ export interface ContenuDepot {
 export type StatutRegleEvaluee = "respectee" | "non_respectee" | "non_evaluee";
 
 export interface ResultatRegle {
+  // Option de règle évaluée (ex. « PRE-POLICE »), ou REGLE_PAGE pour la présence d'une page.
   regleId: string;
   // Livrable concerné ; LIVRABLE_DOCUMENT pour une règle portant sur tout le document.
   livrableId: string;

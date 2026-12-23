@@ -1,5 +1,5 @@
 /**
- * Découpage du texte d'un document complet en livrables (parties du mémoire).
+ * Découpage du texte d'un document complet en livrables (pages standard du mémoire).
  *
  * Principe : repérer les titres des parties attendues (« Introduction générale »,
  * « Chapitre 1 », « Bibliographie »...) puis attribuer à chaque partie le texte compris entre
@@ -33,7 +33,8 @@ const MOTIFS: Motif[] = [
   { regleId: "STR-DEDICACES", motif: /^(d[ée]dicaces?|remerciements?)(?![\p{L}\d])/iu },
   { regleId: "STR-MOTS-CLES", motif: /^(mots?[\s-]cl[ée]s?|key\s?words?)(?![\p{L}\d])/iu },
   { regleId: "STR-RESUME", motif: /^(r[ée]sum[ée]|abstract)(?![\p{L}\d])/iu },
-  { regleId: "STR-SOMMAIRE", motif: /^(sommaire|table des mati[èe]res)(?![\p{L}\d])/iu },
+  { regleId: "STR-SOMMAIRE", motif: /^sommaire(?![\p{L}\d])/iu },
+  { regleId: "STR-TDM", motif: /^table des mati[èe]res(?![\p{L}\d])/iu },
   {
     regleId: "STR-LISTES",
     motif:
@@ -58,7 +59,7 @@ const MOTIFS: Motif[] = [
 const ACCEPTES: Record<Phase, Set<string>> = {
   liminaire: new Set(MOTIFS.map((m) => m.regleId)),
   corps: new Set([ID_DEVELOPPEMENT, "STR-CONCLUSION", "STR-BIBLIO", "STR-ANNEXES"]),
-  final: new Set(["STR-CONCLUSION", "STR-BIBLIO", "STR-ANNEXES", "STR-LISTES"]),
+  final: new Set(["STR-CONCLUSION", "STR-BIBLIO", "STR-ANNEXES", "STR-LISTES", "STR-TDM"]),
 };
 
 const LONGUEUR_MAX_TITRE = 100;
@@ -85,7 +86,24 @@ interface Marqueur {
   titre: string;
 }
 
-function reperer(texte: string): Marqueur[] {
+/** Page créée par l'encadreur, reconnue par son titre. */
+export interface PagePersonnalisee {
+  id: string;
+  titre: string;
+}
+
+const normaliser = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+function reperer(texte: string, personnalisees: PagePersonnalisee[] = []): Marqueur[] {
+  const titresPersonnalises = personnalisees
+    .map((p) => ({ id: p.id, titre: normaliser(p.titre) }))
+    .filter((p) => p.titre.length > 0);
   const marqueurs: Marqueur[] = [];
   let position = 0;
   for (const brute of texte.split("\n")) {
@@ -94,6 +112,15 @@ function reperer(texte: string): Marqueur[] {
     const titre = nettoyerTitre(brute);
     if (!titre || estLigneDeSommaire(brute, titre)) continue;
     const marqueTitre = brute.startsWith("## ");
+    // Page de l'encadreur : un titre court qui reprend le titre de la page.
+    const normalise = normaliser(titre);
+    const personnalisee =
+      (marqueTitre || titre.length <= LONGUEUR_MAX_TITRE) &&
+      titresPersonnalises.find((p) => normalise === p.titre || normalise.startsWith(`${p.titre} `));
+    if (personnalisee && !MOTIFS.some((m) => m.motif.test(titre))) {
+      marqueurs.push({ regleId: personnalisee.id, position: debutLigne, titre });
+      continue;
+    }
     for (const { regleId, motif, ligneEntiere } of MOTIFS) {
       const candidat = ligneEntiere ? titre.replace(/[\s:.]+$/, "") : titre;
       if (!motif.test(candidat)) continue;
@@ -111,7 +138,13 @@ function reperer(texte: string): Marqueur[] {
 function retenir(marqueurs: Marqueur[]): Marqueur[] {
   const retenus: Marqueur[] = [];
   let phase: Phase = "liminaire";
+  const connus = new Set(MOTIFS.map((m) => m.regleId));
   marqueurs.forEach((m, i) => {
+    // Pages de l'encadreur : acceptées partout, sans changer de phase.
+    if (!connus.has(m.regleId)) {
+      if (!retenus.some((r) => r.regleId === m.regleId)) retenus.push(m);
+      return;
+    }
     if (!ACCEPTES[phase].has(m.regleId)) return;
     if (m.regleId === "STR-INTRO" && retenus.some((r) => r.regleId === "STR-INTRO")) return;
     if (m.regleId === "STR-CONCLUSION") {
@@ -130,8 +163,44 @@ function retenir(marqueurs: Marqueur[]): Marqueur[] {
  * `trouvee: false`. Une partie présente plusieurs fois (« Résumé » puis « Abstract ») couvre
  * l'étendue de toutes ses occurrences.
  */
-export function segmenter(texte: string, livrableIds: string[]): SectionDetectee[] {
-  const retenus = retenir(reperer(texte));
+/**
+ * Le développement est le corps du texte, entre l'introduction générale et la conclusion
+ * générale. Sans titre « Chapitre » ou « Partie », il commence au premier titre qui suit
+ * l'introduction.
+ */
+const SOUS_TITRES_INTRODUCTION =
+  /^(contexte|probl[ée]matique|questions? de recherche|hypoth[èe]ses?|objectifs?|int[ée]r[êe]t|justification|motivations?|m[ée]thodologie|d[ée]limitation|plan|annonce du plan|cadre|revue de (la )?litt[ée]rature)(?![\p{L}])/iu;
+
+function ajouterDeveloppementImplicite(texte: string, retenus: Marqueur[]): Marqueur[] {
+  if (retenus.some((m) => m.regleId === ID_DEVELOPPEMENT)) return retenus;
+  const intro = retenus.findIndex((m) => m.regleId === "STR-INTRO");
+  if (intro === -1) return retenus;
+  const suivant = retenus.slice(intro + 1).find((m) => m.regleId !== "STR-MOTS-CLES");
+  const limite = suivant?.position ?? texte.length;
+  const debutRecherche = texte.indexOf("\n", retenus[intro].position);
+  if (debutRecherche === -1) return retenus;
+  const motif = /^## .+$/gm;
+  motif.lastIndex = debutRecherche + 1;
+  let titre = motif.exec(texte);
+  // Les sous-titres habituels de l'introduction ne marquent pas le début du développement.
+  while (titre && titre.index < limite && SOUS_TITRES_INTRODUCTION.test(nettoyerTitre(titre[0]))) {
+    titre = motif.exec(texte);
+  }
+  if (!titre || titre.index >= limite) return retenus;
+  const marqueur = {
+    regleId: ID_DEVELOPPEMENT,
+    position: titre.index,
+    titre: nettoyerTitre(titre[0]),
+  };
+  return [...retenus.slice(0, intro + 1), marqueur, ...retenus.slice(intro + 1)];
+}
+
+export function segmenter(
+  texte: string,
+  livrableIds: string[],
+  personnalisees: PagePersonnalisee[] = []
+): SectionDetectee[] {
+  const retenus = ajouterDeveloppementImplicite(texte, retenir(reperer(texte, personnalisees)));
   const fins = retenus.map((m, i) => {
     // Les mots-clés tiennent en une ou deux lignes : leur section s'arrête au paragraphe.
     if (m.regleId === "STR-MOTS-CLES") {

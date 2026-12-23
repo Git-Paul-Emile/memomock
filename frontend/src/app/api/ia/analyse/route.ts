@@ -37,9 +37,9 @@ const schemaRequete = z
         z.object({
           id: z.string().max(60),
           libelle: z.string().max(300),
-          critere: z.string().max(600),
+          critere: z.string().max(900),
           parties: z.array(z.string().max(60)).min(1).max(20),
-          option: z.string().max(60).nullable().optional(),
+          consigne: z.string().max(1200),
         })
       )
       .max(60),
@@ -123,7 +123,8 @@ const SCHEMA_REPONSE = {
 
 const SYSTEME = `Tu évalues des parties d'un travail académique au regard d'une liste de règles fixée par
 l'encadreur. Tu n'évalues QUE les règles fournies, chacune uniquement sur les parties indiquées pour
-elle. Pour chaque couple (règle, partie) :
+elle. Chaque règle porte un critère et la consigne donnée à l'étudiant, avec les valeurs choisies
+par l'encadreur : juge au regard de cette consigne. Pour chaque couple (règle, partie) :
 - si la règle est respectée : une entrée statut "respectee", champs texte vides ;
 - sinon : une entrée statut "non_respectee" par problème distinct (3 au maximum), avec l'erreur,
   un extrait copié mot pour mot depuis la partie, l'explication et une recommandation ;

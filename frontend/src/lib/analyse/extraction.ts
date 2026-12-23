@@ -48,17 +48,23 @@ async function extraireDocx(fichier: File): Promise<ContenuExtrait> {
     const lire = (chemin: string) => zip.file(chemin)?.async("text") ?? Promise.resolve(null);
     const documentXml = await lire("word/document.xml");
     if (!documentXml) throw new ExtractionError("Ce fichier ne semble pas être un .docx valide.");
-    const enTetesPieds = await Promise.all(
-      Object.keys(zip.files)
-        .filter((nom) => /^word\/(header|footer)\d*\.xml$/.test(nom))
-        .map((nom) => zip.file(nom)!.async("text"))
-    );
+    const lireTous = (motif: RegExp) =>
+      Promise.all(
+        Object.keys(zip.files)
+          .filter((nom) => motif.test(nom))
+          .map((nom) => zip.file(nom)!.async("text"))
+      );
+    const [enTetes, pieds] = await Promise.all([
+      lireTous(/^word\/header\d*\.xml$/),
+      lireTous(/^word\/footer\d*\.xml$/),
+    ]);
     const { texte, miseEnForme } = analyserDocx({
       documentXml,
       stylesXml: await lire("word/styles.xml"),
       themeXml: await lire("word/theme/theme1.xml"),
       appXml: await lire("docProps/app.xml"),
-      enTetesPiedsXml: enTetesPieds,
+      enTetesXml: enTetes,
+      piedsXml: pieds,
     });
     return { format: "docx", texte, miseEnForme };
   } catch (err) {

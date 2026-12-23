@@ -2,11 +2,18 @@
  * Contrôle des lignes d'un fichier d'import avant leur intégration (MVP, 1.A.3 et règles 5.x) :
  * lignes incomplètes, e-mails invalides, doublons dans le fichier, étudiants déjà inscrits
  * (réimport : seuls les nouveaux sont ajoutés) et étudiants déjà inscrits dans une autre classe
- * (interdit : un étudiant n'appartient qu'à une classe).
+ * (interdit : un étudiant n'appartient qu'à une classe), et e-mails déjà utilisés par un compte
+ * encadreur (une adresse e-mail ne correspond qu'à un seul compte sur la plateforme).
  */
 
 export type StatutLigneImport =
-  "valide" | "incomplete" | "email_invalide" | "doublon_fichier" | "deja_inscrit" | "autre_classe";
+  | "valide"
+  | "incomplete"
+  | "email_invalide"
+  | "doublon_fichier"
+  | "deja_inscrit"
+  | "autre_classe"
+  | "compte_encadrant";
 
 export const LIBELLES_STATUT_LIGNE: Record<StatutLigneImport, string> = {
   valide: "À importer",
@@ -15,6 +22,7 @@ export const LIBELLES_STATUT_LIGNE: Record<StatutLigneImport, string> = {
   doublon_fichier: "Doublon",
   deja_inscrit: "Déjà inscrit",
   autre_classe: "Autre classe",
+  compte_encadrant: "E-mail d'encadreur",
 };
 
 export interface LigneImport {
@@ -38,6 +46,8 @@ export interface ResultatAnalyseImport {
 export interface ContexteImport {
   classesExistantes: { id: string; nom: string }[];
   etudiantsExistants: { email: string; classeId: string }[];
+  /** E-mails des comptes encadreurs : interdits pour un étudiant. */
+  emailsEncadrants?: string[];
 }
 
 type Champ = "classe" | "nom" | "prenom" | "email";
@@ -79,6 +89,7 @@ export function analyserImport(brut: string[][], contexte: ContexteImport): Resu
     doublon_fichier: 0,
     deja_inscrit: 0,
     autre_classe: 0,
+    compte_encadrant: 0,
   };
   const indexEnTete = brut.findIndex((l) => l.some((c) => c.trim() !== ""));
   if (indexEnTete === -1) {
@@ -105,6 +116,9 @@ export function analyserImport(brut: string[][], contexte: ContexteImport): Resu
   const classeParCle = new Map(contexte.classesExistantes.map((c) => [cleClasse(c.nom), c.id]));
   const classeDeLEmail = new Map(
     contexte.etudiantsExistants.map((e) => [e.email.trim().toLowerCase(), e.classeId])
+  );
+  const emailsEncadrants = new Set(
+    (contexte.emailsEncadrants ?? []).map((e) => e.trim().toLowerCase())
   );
   const emailsVus = new Map<string, number>();
   const nouvellesClasses = new Map<string, string>();
@@ -136,6 +150,9 @@ export function analyserImport(brut: string[][], contexte: ContexteImport): Resu
     } else if (emailsVus.has(ligne.email)) {
       ligne.statut = "doublon_fichier";
       ligne.detail = `Même e-mail que la ligne ${emailsVus.get(ligne.email)}.`;
+    } else if (emailsEncadrants.has(ligne.email)) {
+      ligne.statut = "compte_encadrant";
+      ligne.detail = "Cet e-mail est déjà utilisé par un compte encadreur.";
     } else if (classeActuelle && classeActuelle === classeExistante) {
       ligne.statut = "deja_inscrit";
       ligne.detail = "Étudiant déjà inscrit dans cette classe : il sera ignoré.";

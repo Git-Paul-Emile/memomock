@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { REGLES } from "@/lib/regles/bibliotheque";
+import { PAGES_PAR_DEFAUT } from "@/lib/pages/bibliotheque";
 
 import { MEMOIRE } from "./fixtures";
 import { chapitres, nettoyerTitre, segmenter } from "./segmentation";
 
-const IDS = REGLES.filter((r) => r.categorie === "structure").map((r) => r.id);
+const IDS = PAGES_PAR_DEFAUT.map((p) => p.modele!);
 const section = (id: string) => {
   const s = segmenter(MEMOIRE, IDS).find((x) => x.livrableId === id)!;
   return { ...s, texte: MEMOIRE.slice(s.debut, s.fin) };

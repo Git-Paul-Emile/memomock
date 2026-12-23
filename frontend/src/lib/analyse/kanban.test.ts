@@ -1,31 +1,25 @@
 import { describe, expect, it } from "vitest";
 
-import { construireLivrables } from "@/lib/regles/profil";
-import {
-  LIVRABLE_DOCUMENT,
-  type Analyse,
-  type ProfilPedagogique,
-  type ResultatRegle,
-} from "@/types";
+import { LIVRABLE_DOCUMENT, type Analyse, type ResultatRegle } from "@/types";
 
 import { comparerAnalyses } from "./comparaison";
-import { cartesKanban, etatsApresAnalyse, etatsApresDepot, progression } from "./kanban";
+import { profilDeTest } from "./fixtures";
+import {
+  cartesDeColonne,
+  cartesKanban,
+  etatsApresAnalyse,
+  etatsApresDepot,
+  progression,
+} from "./kanban";
 import { localiser } from "./surlignage";
 
-const regles = ["STR-INTRO", "STR-CONCLUSION", "STR-ANNEXES", "PRE-FORMAT", "LAN-NOUS"].map(
-  (regleId) => ({ regleId })
-);
-const profil: ProfilPedagogique = {
-  id: "p1",
-  encadrantId: "e1",
-  nom: "Master",
-  niveau: "master",
-  filiere: "Info",
-  regles,
-  livrables: construireLivrables(regles),
-  createdAt: "",
-  updatedAt: "",
-};
+const profil = profilDeTest([
+  "STR-INTRO",
+  "STR-CONCLUSION",
+  "STR-ANNEXES",
+  "PRE-FORMAT",
+  "LAN-NOUS",
+]);
 
 const r = (
   regleId: string,
@@ -56,7 +50,7 @@ function analyse(
 }
 
 describe("Kanban", () => {
-  it("crée les livrables à partir des règles de structure, avec la carte « Ensemble du document »", () => {
+  it("crée les livrables à partir des pages sélectionnées, avec la carte « Ensemble du document »", () => {
     expect(profil.livrables.map((l) => [l.id, l.obligatoire])).toEqual([
       ["STR-INTRO", true],
       ["STR-CONCLUSION", true],
@@ -103,6 +97,22 @@ describe("Kanban", () => {
       [LIVRABLE_DOCUMENT]: "conforme",
     });
     expect(progression(profil, etats)).toMatchObject({ total: 3, conformes: 2, aRevoir: 1 });
+  });
+
+  it("garde tous les livrables dans « À déposer », grisés quand ils sont déjà déposés", () => {
+    const etats = etatsApresDepot(profil, {
+      id: "d1",
+      etudiantId: "s1",
+      type: "partiel",
+      livrableId: "STR-INTRO",
+    });
+    const cartes = cartesKanban(profil, etats);
+    const aDeposer = cartesDeColonne(cartes, "a_deposer");
+    expect(aDeposer).toHaveLength(cartes.length);
+    expect(aDeposer.filter((c) => c.copie).map((c) => c.carte.livrable.id)).toEqual(["STR-INTRO"]);
+    expect(cartesDeColonne(cartes, "depose").map((c) => [c.carte.livrable.id, c.copie])).toEqual([
+      ["STR-INTRO", false],
+    ]);
   });
 
   it("un dépôt partiel ne modifie que son livrable", () => {

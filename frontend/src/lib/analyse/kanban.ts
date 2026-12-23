@@ -126,3 +126,20 @@ export function progression(profil: ProfilPedagogique, etats: EtatLivrable[]) {
     aDeposer: compte("a_deposer"),
   };
 }
+
+export interface CarteColonne {
+  carte: CarteKanban;
+  /**
+   * Vrai pour le double grisé d'un livrable déjà déposé : la colonne « À déposer » garde en
+   * permanence tous les livrables attendus (MAJ.docx) ; l'état réel est dans une autre colonne.
+   */
+  copie: boolean;
+}
+
+/** Cartes affichées dans une colonne du tableau. */
+export function cartesDeColonne(cartes: CarteKanban[], colonne: EtatKanban): CarteColonne[] {
+  if (colonne === "a_deposer") {
+    return cartes.map((carte) => ({ carte, copie: carte.etat !== "a_deposer" }));
+  }
+  return cartes.filter((c) => c.etat === colonne).map((carte) => ({ carte, copie: false }));
+}

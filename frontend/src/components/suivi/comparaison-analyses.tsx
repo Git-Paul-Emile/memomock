@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { comparerAnalyses, type Ecart } from "@/lib/analyse/comparaison";
-import { regleParId } from "@/lib/regles/bibliotheque";
+import { optionParId } from "@/lib/regles/bibliotheque";
 import { nomLivrable } from "@/lib/regles/profil";
 import type { Analyse, ProfilPedagogique } from "@/types";
 
@@ -31,7 +31,7 @@ function Liste({
         <ul className="space-y-1 text-sm">
           {ecarts.map((e) => (
             <li key={`${e.regleId}|${e.livrableId}`}>
-              <span className="font-medium">{regleParId(e.regleId)?.libelle ?? e.regleId}</span>
+              <span className="font-medium">{optionParId(e.regleId)?.libelle ?? e.regleId}</span>
               <span className="text-muted-foreground"> — {nomLivrable(profil, e.livrableId)}</span>
             </li>
           ))}

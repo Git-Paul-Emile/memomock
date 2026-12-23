@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { REGLES } from "@/lib/regles/bibliotheque";
+import { PAGES_PAR_DEFAUT } from "@/lib/pages/bibliotheque";
+import { optionParId } from "@/lib/regles/bibliotheque";
+import { parametresEffectifs } from "@/lib/regles/consignes";
 import type { MiseEnForme } from "@/types";
 
 import { MEMOIRE } from "./fixtures";
@@ -15,7 +17,7 @@ import {
 
 const sections = segmenter(
   MEMOIRE,
-  REGLES.filter((r) => r.categorie === "structure").map((r) => r.id)
+  PAGES_PAR_DEFAUT.map((p) => p.modele!)
 );
 const partie = (id: string) => {
   const s = sections.find((x) => x.livrableId === id)!;
@@ -37,21 +39,24 @@ const MISE_EN_FORME: MiseEnForme = {
   partTitresStyles: 1,
 };
 
+/** Vérifie une option avec ses valeurs par défaut, complétées par `autres.parametres`. */
 function verifier(
   regleId: string,
   extraitCible: string,
   autres: Partial<EntreeVerification> = {}
 ): Verdict {
+  const option = optionParId(regleId);
+  const { parametres, ...reste } = autres;
   return verifierRegle({
     regleId,
-    option: null,
+    parametres: option ? parametresEffectifs(option, parametres, autres.niveau ?? "master") : {},
     extraitCible,
     texteComplet: MEMOIRE,
     sections,
     miseEnForme: MISE_EN_FORME,
     niveau: "master",
     complet: true,
-    ...autres,
+    ...reste,
   });
 }
 
@@ -131,12 +136,50 @@ describe("vérifications de présentation", () => {
     expect(verifier("PRE-POLICE", MEMOIRE, { miseEnForme: mf("TimesNewRomanPSMT") }).statut).toBe(
       "respectee"
     );
+    // Seule la police choisie par l'encadreur (ou un équivalent métrique) est acceptée.
     expect(verifier("PRE-POLICE", MEMOIRE, { miseEnForme: mf("Arial MT") }).statut).toBe(
-      "respectee"
-    );
-    expect(verifier("PRE-POLICE", MEMOIRE, { miseEnForme: mf("Calibri") }).statut).toBe(
       "non_respectee"
     );
+    expect(
+      verifier("PRE-POLICE", MEMOIRE, {
+        miseEnForme: mf("Arial MT"),
+        parametres: { police: "Arial" },
+      }).statut
+    ).toBe("respectee");
+    expect(
+      verifier("PRE-POLICE", MEMOIRE, {
+        miseEnForme: mf("LiberationSerif"),
+      }).statut
+    ).toBe("respectee");
+  });
+
+  it("applique les valeurs choisies par l'encadreur", () => {
+    expect(verifier("PRE-INTERLIGNE", MEMOIRE, { parametres: { interligne: "1.15" } }).statut).toBe(
+      "non_respectee"
+    );
+    expect(
+      verifier("PRE-ALIGNEMENT", MEMOIRE, { parametres: { alignement: "gauche" } }).statut
+    ).toBe("non_respectee");
+    const retrait = { ...MISE_EN_FORME, retraitDominantCm: 1.25 };
+    expect(
+      verifier("PRE-RETRAIT", MEMOIRE, { miseEnForme: retrait, parametres: { retrait: "1.25" } })
+        .statut
+    ).toBe("respectee");
+    expect(
+      verifier("PRE-RETRAIT", MEMOIRE, { miseEnForme: retrait, parametres: { retrait: "2" } })
+        .statut
+    ).toBe("non_respectee");
+    const enTete = { ...MISE_EN_FORME, positionNumerotation: "entete" as const };
+    expect(
+      verifier("PRE-PAGINATION", MEMOIRE, { miseEnForme: enTete, parametres: { position: "pied" } })
+        .statut
+    ).toBe("non_respectee");
+    expect(
+      verifier("PRE-PAGINATION", MEMOIRE, {
+        miseEnForme: enTete,
+        parametres: { position: "indifferent" },
+      }).statut
+    ).toBe("respectee");
   });
 
   it("estime le volume quand le nombre de pages est inconnu", () => {
@@ -212,29 +255,31 @@ describe("vérifications des citations", () => {
 
   it("vérifie la norme choisie et les années", () => {
     const biblio = partie("STR-BIBLIO");
-    expect(verifier("CIT-NORME", biblio, { option: "APA 7" }).statut).toBe("respectee");
+    expect(verifier("CIT-NORME", biblio, { parametres: { norme: "APA 7" } }).statut).toBe(
+      "respectee"
+    );
     expect(
       verifier(
         "CIT-NORME",
         "## Bibliographie\nDUPONT, Jean. Titre du livre. Paris : Éditeur, 2019.",
-        { option: "APA 7" }
+        { parametres: { norme: "APA 7" } }
       ).statut
     ).toBe("non_respectee");
     expect(
       verifier(
         "CIT-NORME",
         "## Bibliographie\nDUPONT, Jean. Titre du livre. Paris : Éditeur, 2019.",
-        { option: "ISO 690" }
+        { parametres: { norme: "ISO 690" } }
       ).statut
     ).toBe("respectee");
     expect(
       verifier("CIT-NORME", "## Bibliographie\nDupont, J. (2019). Titre du livre. Éditeur.", {
-        option: "APA 7",
+        parametres: { norme: "APA 7" },
       }).statut
     ).toBe("respectee");
     expect(
       verifier("CIT-NORME", "## Bibliographie\n[1] J. Dupont, « Titre », Revue, 2019.", {
-        option: "IEEE",
+        parametres: { norme: "IEEE" },
       }).statut
     ).toBe("respectee");
     expect(erreurs(verifier("CIT-INFOS-BIBLIO", biblio))).toEqual([

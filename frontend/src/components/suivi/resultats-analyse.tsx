@@ -7,11 +7,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LIBELLES_STATUT_REGLE, VARIANTE_STATUT_REGLE } from "@/lib/constants";
-import { regleParId } from "@/lib/regles/bibliotheque";
+import { optionParId } from "@/lib/regles/bibliotheque";
 import { livrablesSuivis } from "@/lib/regles/profil";
 import { cn } from "@/lib/utils";
 import {
-  LIBELLES_CATEGORIE,
+  LIBELLES_REGLE,
+  REGLE_PAGE,
   LIVRABLE_DOCUMENT,
   type Analyse,
   type ProfilPedagogique,
@@ -68,7 +69,7 @@ function OrigineResultat({ resultat }: { resultat: ResultatRegle }) {
 
 function LigneResultat({ resultat, texte }: { resultat: ResultatRegle; texte: string | null }) {
   const [voir, setVoir] = React.useState(false);
-  const regle = regleParId(resultat.regleId);
+  const regle = optionParId(resultat.regleId);
   const Icone = ICONES[resultat.statut];
   return (
     <li className="rounded-md border p-3">
@@ -84,10 +85,18 @@ function LigneResultat({ resultat, texte }: { resultat: ResultatRegle; texte: st
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <p className="text-sm font-medium">{regle?.libelle ?? resultat.regleId}</p>
-            {regle && (
-              <p className="text-xs text-muted-foreground">{LIBELLES_CATEGORIE[regle.categorie]}</p>
-            )}
+            <p className="text-sm font-medium">
+              {resultat.regleId === REGLE_PAGE
+                ? "Page attendue"
+                : (regle?.libelle ?? resultat.regleId)}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {resultat.regleId === REGLE_PAGE
+                ? "Pages standard"
+                : regle
+                  ? `Règle « ${LIBELLES_REGLE[regle.regle]} »`
+                  : null}
+            </p>
             <OrigineResultat resultat={resultat} />
           </div>
         </div>
@@ -160,7 +169,7 @@ export function ResultatsAnalyse({
     (a, b) => ordre.findIndex((l) => l.id === a) - ordre.findIndex((l) => l.id === b)
   );
   const nomDe = (id: string) =>
-    ordre.find((l) => l.id === id)?.nom ?? regleParId(id)?.libelle ?? id;
+    ordre.find((l) => l.id === id)?.nom ?? optionParId(id)?.libelle ?? id;
 
   React.useEffect(() => {
     if (livrableActif)

@@ -1,25 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { construireLivrables } from "@/lib/regles/profil";
-import { LIVRABLE_DOCUMENT, type ProfilPedagogique } from "@/types";
+import { LIVRABLE_DOCUMENT, REGLE_PAGE } from "@/types";
 
-import { MEMOIRE } from "./fixtures";
+import { MEMOIRE, profilDeTest as profilAvec } from "./fixtures";
 import { analyserDepot } from "./moteur";
-
-function profilAvec(regleIds: string[], options: Record<string, string> = {}): ProfilPedagogique {
-  const regles = regleIds.map((regleId) => ({ regleId, option: options[regleId] ?? null }));
-  return {
-    id: "p1",
-    encadrantId: "e1",
-    nom: "Master Info",
-    niveau: "master",
-    filiere: "Informatique",
-    regles,
-    livrables: construireLivrables(regles),
-    createdAt: "",
-    updatedAt: "",
-  };
-}
 
 const depotComplet = { type: "complet" as const, livrableId: null, miseEnForme: null };
 
@@ -37,7 +21,9 @@ describe("moteur d'analyse", () => {
     const nous = r.resultats.filter((x) => x.regleId === "LAN-NOUS");
     expect(nous.find((x) => x.livrableId === "STR-DEVELOPPEMENT")?.statut).toBe("non_respectee");
     expect(nous.find((x) => x.livrableId === "STR-INTRO")?.statut).toBe("respectee");
-    expect(r.resultats.find((x) => x.regleId === "STR-CONCLUSION")).toMatchObject({
+    expect(
+      r.resultats.find((x) => x.regleId === REGLE_PAGE && x.livrableId === "STR-CONCLUSION")
+    ).toMatchObject({
       statut: "non_respectee",
       livrableId: "STR-CONCLUSION",
     });
@@ -103,6 +89,10 @@ describe("moteur d'analyse", () => {
       "RIG-PROBLEMATIQUE",
     ]);
     expect(requete.parties.map((x: { livrableId: string }) => x.livrableId)).toContain("STR-INTRO");
+    // L'IA reçoit la consigne détaillée de l'option, pas seulement son nom.
+    expect(
+      requete.regles.find((x: { id: string }) => x.id === "RIG-PROBLEMATIQUE").consigne.length
+    ).toBeGreaterThan(20);
     expect(r.source).toBe("gemini");
     expect(
       r.resultats.find((x) => x.regleId === "LAN-ORTHOGRAPHE" && x.livrableId === "STR-CONCLUSION")
@@ -121,7 +111,7 @@ describe("moteur d'analyse", () => {
 
   it("dépôt partiel : n'évalue que les règles du livrable déposé", async () => {
     const profil = profilAvec(["STR-INTRO", "STR-BIBLIO", "LAN-NOUS", "CIT-NORME", "PRE-VOLUME"], {
-      "CIT-NORME": "APA 7",
+      "CIT-NORME": { norme: "APA 7" },
     });
     const r = await analyserDepot(
       {
@@ -133,9 +123,37 @@ describe("moteur d'analyse", () => {
     );
     expect([...new Set(r.resultats.map((x) => x.regleId))].sort()).toEqual([
       "CIT-NORME",
-      "STR-BIBLIO",
+      REGLE_PAGE,
     ]);
     expect(r.resultats.every((x) => x.livrableId === "STR-BIBLIO")).toBe(true);
+  });
+});
+
+describe("pages créées par l'encadreur", () => {
+  it("repère la page d'après son titre et y applique les options de langue", async () => {
+    const texte = MEMOIRE.replace(
+      "## Conclusion générale",
+      "## Avant-propos\nJe remercie.\n## Conclusion générale"
+    );
+    const profil = profilAvec(["STR-INTRO", "LAN-NOUS"], {}, [{ titre: "Avant-propos" }]);
+    const avant = profil.livrables.find((l) => l.nom === "Avant-propos")!;
+    const r = await analyserDepot({ depot: depotComplet, texte, profil }, vi.fn());
+    expect(r.sections.find((x) => x.livrableId === avant.id)?.trouvee).toBe(true);
+    expect(
+      r.resultats.find((x) => x.regleId === REGLE_PAGE && x.livrableId === avant.id)?.statut
+    ).toBe("respectee");
+    expect(
+      r.resultats.find((x) => x.regleId === "LAN-NOUS" && x.livrableId === avant.id)?.statut
+    ).toBe("non_respectee");
+  });
+
+  it("signale une page obligatoire introuvable", async () => {
+    const profil = profilAvec(["STR-INTRO"], {}, [{ titre: "Avant-propos" }]);
+    const r = await analyserDepot({ depot: depotComplet, texte: MEMOIRE, profil }, vi.fn());
+    const avant = profil.livrables.find((l) => l.nom === "Avant-propos")!;
+    expect(
+      r.resultats.find((x) => x.regleId === REGLE_PAGE && x.livrableId === avant.id)
+    ).toMatchObject({ statut: "non_respectee" });
   });
 });
 

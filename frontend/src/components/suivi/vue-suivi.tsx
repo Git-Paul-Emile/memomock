@@ -6,6 +6,7 @@ import { progression } from "@/lib/analyse/kanban";
 import { LIBELLES_NIVEAU } from "@/types";
 import type { SuiviEtudiant } from "@/hooks/use-donnees";
 
+import { ConsignesProfil } from "./consignes-profil";
 import { KanbanLivrables } from "./kanban";
 
 /** En-tête d'avancement + Kanban : partagé par l'espace étudiant et le suivi encadreur. */
@@ -53,6 +54,7 @@ export function VueSuivi({
         analyses={analyses}
         lienAnalyse={lienAnalyse}
       />
+      <ConsignesProfil profil={profil} />
     </div>
   );
 }

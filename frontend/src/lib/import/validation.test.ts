@@ -122,4 +122,26 @@ describe("homonymes", async () => {
     );
     expect(r.lignes.map((l) => l.statut)).toEqual(["valide", "doublon_fichier"]);
   });
+
+  it("refuse pour un étudiant l'e-mail d'un compte encadreur", () => {
+    const r = analyserImport(
+      [
+        ["Classe", "Nom", "Prénom", "E-mail"],
+        ["L3", "Ba", "Awa", "Prof@Ex.org"],
+        ["L3", "Diop", "Fatou", "fatou@ex.org"],
+      ],
+      { classesExistantes: [], etudiantsExistants: [], emailsEncadrants: ["prof@ex.org"] }
+    );
+    expect(r.lignes.map((l) => l.statut)).toEqual(["compte_encadrant", "valide"]);
+    expect(r.compteurs.compte_encadrant).toBe(1);
+    expect(r.nouvellesClasses).toEqual(["L3"]);
+    expect(
+      verifierEtudiant(
+        { prenom: "Awa", nom: "Ba", email: " PROF@ex.org " },
+        "c1",
+        new Map(),
+        new Set(["prof@ex.org"])
+      )?.message
+    ).toBe("Cet e-mail est déjà utilisé par un compte encadreur.");
+  });
 });

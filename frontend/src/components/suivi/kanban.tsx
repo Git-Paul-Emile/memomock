@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
-import { cartesKanban } from "@/lib/analyse/kanban";
+import { cartesDeColonne, cartesKanban } from "@/lib/analyse/kanban";
 import { VARIANTE_ETAT } from "@/lib/constants";
 import { cn, formatDateTime } from "@/lib/utils";
 import {
@@ -17,7 +17,8 @@ import {
 const COLONNES: EtatKanban[] = ["a_deposer", "depose", "a_revoir", "conforme"];
 
 const DESCRIPTIONS: Record<EtatKanban, string> = {
-  a_deposer: "Attendu, aucun document soumis.",
+  a_deposer:
+    "Tous les livrables attendus. Grisés : déjà déposés, leur état est dans une autre colonne.",
   depose: "Document transmis, analyse en cours.",
   a_revoir: "L'analyse a relevé des éléments à corriger.",
   conforme: "Respecte les règles évaluées par l'IA.",
@@ -51,7 +52,8 @@ export function KanbanLivrables({
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       {COLONNES.map((colonne) => {
-        const contenu = cartes.filter((c) => c.etat === colonne);
+        const contenu = cartesDeColonne(cartes, colonne);
+        const nombre = contenu.filter((c) => !c.copie).length;
         return (
           <section
             key={colonne}
@@ -63,7 +65,7 @@ export function KanbanLivrables({
                 <h3 id={`colonne-${colonne}`} className="text-sm font-semibold">
                   {LIBELLES_ETAT_KANBAN[colonne]}
                 </h3>
-                <Badge variant={VARIANTE_ETAT[colonne]}>{contenu.length}</Badge>
+                <Badge variant={VARIANTE_ETAT[colonne]}>{nombre}</Badge>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">{DESCRIPTIONS[colonne]}</p>
             </header>
@@ -71,7 +73,7 @@ export function KanbanLivrables({
               {contenu.length === 0 && (
                 <li className="py-4 text-center text-xs text-muted-foreground">Aucun livrable</li>
               )}
-              {contenu.map((carte) => {
+              {contenu.map(({ carte, copie }) => {
                 const analyse = carte.analyseId ? analysesParId.get(carte.analyseId) : undefined;
                 const erreurs = analyse?.resultats.filter(
                   (r) => r.livrableId === carte.livrable.id && r.statut === "non_respectee"
@@ -86,12 +88,24 @@ export function KanbanLivrables({
                         </Badge>
                       )}
                     </div>
+                    {copie && (
+                      <p className="mt-1 text-xs">
+                        {carte.etat === "depose"
+                          ? "Déposé, analyse en cours"
+                          : `Déposé · ${LIBELLES_ETAT_KANBAN[carte.etat]}`}
+                      </p>
+                    )}
                     {colonne === "a_revoir" && erreurs !== undefined && (
                       <p className="mt-1 text-xs text-muted-foreground">
                         {erreurs} point{erreurs > 1 ? "s" : ""} à corriger
                       </p>
                     )}
-                    {carte.updatedAt && (
+                    {colonne === "a_deposer" && !copie && carte.analyseId && (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Introuvable dans le dernier document complet
+                      </p>
+                    )}
+                    {carte.updatedAt && !copie && (
                       <p className="mt-1 text-xs text-muted-foreground">
                         Mis à jour le {formatDateTime(carte.updatedAt)}
                       </p>
@@ -100,8 +114,16 @@ export function KanbanLivrables({
                 );
                 const classes = cn(
                   "block rounded-md border border-l-4 bg-card p-3",
-                  BORDURES[colonne]
+                  BORDURES[colonne],
+                  copie && "border-dashed bg-muted/60 text-muted-foreground"
                 );
+                if (copie) {
+                  return (
+                    <li key={carte.livrable.id} aria-label={`${carte.livrable.nom} (déjà déposé)`}>
+                      <div className={classes}>{corps}</div>
+                    </li>
+                  );
+                }
                 return (
                   <li key={carte.livrable.id}>
                     {carte.analyseId ? (

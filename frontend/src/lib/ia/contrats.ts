@@ -19,7 +19,8 @@ export interface RegleAEvaluer {
   critere: string;
   // Parties (livrableId) sur lesquelles la règle doit être évaluée.
   parties: string[];
-  option?: string | null;
+  // Ce que l'étudiant doit faire, avec les valeurs choisies par l'encadreur.
+  consigne: string;
 }
 
 /**

@@ -32,7 +32,7 @@ import {
 } from "@/lib/import/validation";
 import { LectureExcelError, lireXlsx } from "@/lib/import/xlsx";
 import type { VarianteBadge } from "@/lib/constants";
-import type { Classe, Etudiant } from "@/types";
+import type { Classe, Encadrant, Etudiant } from "@/types";
 
 const VARIANTES: Record<StatutLigneImport, VarianteBadge> = {
   valide: "success",
@@ -41,6 +41,7 @@ const VARIANTES: Record<StatutLigneImport, VarianteBadge> = {
   doublon_fichier: "warning",
   deja_inscrit: "secondary",
   autre_classe: "destructive",
+  compte_encadrant: "destructive",
 };
 
 const TAILLE_MAX_EXCEL = 5 * 1024 * 1024;
@@ -68,15 +69,18 @@ function Import() {
     setLecture(true);
     try {
       const lignes = await lireXlsx(await fichier.arrayBuffer());
-      // Classes de l'encadreur et étudiants de toute la plateforme (unicité de classe par étudiant).
-      const [classes, etudiants] = await Promise.all([
+      // Classes de l'encadreur, étudiants et encadreurs de toute la plateforme : un e-mail ne
+      // correspond qu'à un seul compte.
+      const [classes, etudiants, encadrants] = await Promise.all([
         apiFind<Classe>("classes", { encadrantId: encadrant.id }),
         apiFind<Etudiant>("users", { role: "etudiant" }),
+        apiFind<Encadrant>("users", { role: "encadrant" }),
       ]);
       setAnalyse(
         analyserImport(lignes, {
           classesExistantes: classes,
           etudiantsExistants: etudiants.map((e) => ({ email: e.email, classeId: e.classeId })),
+          emailsEncadrants: encadrants.map((e) => e.email),
         })
       );
       setNomFichier(fichier.name);

@@ -1,323 +1,396 @@
 /**
- * Bibliothèque des règles pédagogiques standard (MVP, partie 2).
+ * Règles pédagogiques et leurs options (MVP, partie 2, mise à jour par MAJ.docx).
  *
- * Données de référence de la plateforme, en lecture seule : l'encadreur sélectionne des règles
- * mais n'en crée pas (MVP). Elles vivent dans le code (et non dans data.json) pour être typées,
- * versionnées avec le moteur qui les applique, et non modifiables depuis l'interface.
+ * Les règles ne sont pas des pages : ce sont des exigences appliquées au contenu du document.
+ * Il y en a quatre : présentation et mise en page, rigueur scientifique et méthodologie, langue
+ * et style rédactionnel, citations et références. L'encadreur choisit celles qu'il applique, puis
+ * leurs options (police, interligne, problématique, orthographe...) ; il ne les rédige pas.
  *
- * Valeurs retenues pour les règles de mise en page (usages académiques francophones courants) :
- * A4, Times New Roman ou Arial 12 pt, interligne 1,5, texte justifié, marges 2,5 cm et reliure
- * 1 cm, retrait de première ligne 1,25 cm. Elles sont affichées dans la description de chaque
- * règle pour que l'encadreur sache exactement ce qui sera contrôlé.
+ * Les options de présentation se configurent par des listes de choix, comme dans les boîtes de
+ * dialogue de Microsoft Word : l'encadreur ne saisit aucune valeur librement. Chaque option porte
+ * une consigne détaillée qui dit à l'étudiant ce qu'il doit faire, complétée par les valeurs
+ * choisies (voir consignes.ts).
  */
 
-import type { CategorieRegle, Niveau, RegleBibliotheque } from "@/types";
+import type { Niveau, OptionRegle, ParametreRegle, RegleId } from "@/types";
 
 export const NORMES_BIBLIOGRAPHIQUES = ["APA 7", "ISO 690", "Vancouver", "IEEE"] as const;
 
-/** Volume attendu (pages) selon le niveau - règle PRE-VOLUME. */
+/** Volume attendu (pages) proposé par défaut selon le niveau - règle PRE-VOLUME. */
 export const VOLUME_PAGES: Record<Niveau, { min: number; max: number }> = {
   licence: { min: 40, max: 70 },
   master: { min: 60, max: 120 },
   doctorat: { min: 150, max: 400 },
 };
 
-export const REGLES: readonly RegleBibliotheque[] = [
-  // --- A. Structure du document : chaque règle sélectionnée devient un livrable ------------
-  {
-    id: "STR-PAGE-GARDE",
-    categorie: "structure",
-    libelle: "Page de garde",
-    description: "Le document s'ouvre sur une page de garde identifiant le travail.",
-    critere:
-      "Présence d'une page de garde mentionnant le titre, l'auteur, l'établissement, l'encadreur et l'année académique.",
-    portee: "partie",
-    verification: "automatique",
-    livrableObligatoireParDefaut: true,
-  },
-  {
-    id: "STR-DEDICACES",
-    categorie: "structure",
-    libelle: "Dédicaces et remerciements",
-    description: "Pages de dédicaces et de remerciements placées avant le résumé.",
-    critere: "Présence d'une section « Dédicace(s) » et/ou « Remerciements ».",
-    portee: "partie",
-    verification: "automatique",
-    livrableObligatoireParDefaut: false,
-  },
-  {
-    id: "STR-RESUME",
-    categorie: "structure",
-    libelle: "Résumé et abstract",
-    description: "Résumé en français suivi de sa traduction en anglais (abstract).",
-    critere: "Présence d'un résumé en français et d'un abstract en anglais.",
-    portee: "partie",
-    verification: "automatique",
-    livrableObligatoireParDefaut: true,
-  },
-  {
-    id: "STR-MOTS-CLES",
-    categorie: "structure",
-    libelle: "Mots-clés",
-    description: "Liste de mots-clés (et keywords) accompagnant le résumé.",
-    critere: "Entre 3 et 8 mots-clés, séparés par des virgules ou des points-virgules.",
-    portee: "partie",
-    verification: "automatique",
-    livrableObligatoireParDefaut: true,
-  },
-  {
-    id: "STR-SOMMAIRE",
-    categorie: "structure",
-    libelle: "Sommaire et table des matières",
-    description: "Sommaire en début de document et/ou table des matières détaillée.",
-    critere: "Présence d'une section « Sommaire » ou « Table des matières ».",
-    portee: "partie",
-    verification: "automatique",
-    livrableObligatoireParDefaut: true,
-  },
-  {
-    id: "STR-LISTES",
-    categorie: "structure",
-    libelle: "Listes des figures, tableaux, sigles et abréviations",
-    description: "Listes récapitulatives des illustrations et des sigles utilisés.",
-    critere: "Présence d'une liste des figures, des tableaux ou des sigles et abréviations.",
-    portee: "partie",
-    verification: "automatique",
-    livrableObligatoireParDefaut: false,
-  },
-  {
-    id: "STR-INTRO",
-    categorie: "structure",
-    libelle: "Introduction générale",
-    description: "Introduction générale présentant le contexte, la problématique et le plan.",
-    critere: "Présence d'une section « Introduction générale » ou « Introduction ».",
-    portee: "partie",
-    verification: "automatique",
-    livrableObligatoireParDefaut: true,
-  },
-  {
-    id: "STR-DEVELOPPEMENT",
-    categorie: "structure",
-    libelle: "Développement en parties et chapitres",
-    description: "Corps du travail organisé en parties et/ou chapitres.",
-    critere: "Au moins deux chapitres ou parties identifiés par un titre.",
-    portee: "partie",
-    verification: "automatique",
-    livrableObligatoireParDefaut: true,
-  },
-  {
-    id: "STR-CONCLUSION",
-    categorie: "structure",
-    libelle: "Conclusion générale",
-    description: "Conclusion générale reprenant les résultats et ouvrant des perspectives.",
-    critere: "Présence d'une section « Conclusion générale » ou « Conclusion ».",
-    portee: "partie",
-    verification: "automatique",
-    livrableObligatoireParDefaut: true,
-  },
-  {
-    id: "STR-BIBLIO",
-    categorie: "structure",
-    libelle: "Bibliographie",
-    description: "Liste des références citées dans le document.",
-    critere: "Présence d'une section « Bibliographie » ou « Références » comportant des entrées.",
-    portee: "partie",
-    verification: "automatique",
-    livrableObligatoireParDefaut: true,
-  },
-  {
-    id: "STR-ANNEXES",
-    categorie: "structure",
-    libelle: "Annexes",
-    description: "Documents complémentaires placés en fin de travail.",
-    critere: "Présence d'une section « Annexe(s) ».",
-    portee: "partie",
-    verification: "automatique",
-    livrableObligatoireParDefaut: false,
-  },
+const virgule = (n: number) => String(n).replace(".", ",");
 
+function plage(debut: number, fin: number, pas: number, unite: string): ParametreRegle["choix"] {
+  const choix: ParametreRegle["choix"] = [];
+  for (let v = debut; v <= fin + 1e-9; v += pas) {
+    const valeur = String(Math.round(v * 100) / 100);
+    choix.push({ valeur, libelle: `${virgule(Number(valeur))} ${unite}` });
+  }
+  return choix;
+}
+
+const MARGE = plage(1, 4, 0.25, "cm");
+
+export const POLICES = [
+  "Times New Roman",
+  "Arial",
+  "Calibri",
+  "Cambria",
+  "Garamond",
+  "Georgia",
+  "Book Antiqua",
+  "Century Gothic",
+  "Verdana",
+] as const;
+
+export const FORMATS_PAGE: Record<string, { libelle: string; largeur: number; hauteur: number }> = {
+  A4: { libelle: "A4 (21 × 29,7 cm)", largeur: 210, hauteur: 297 },
+  A5: { libelle: "A5 (14,8 × 21 cm)", largeur: 148, hauteur: 210 },
+  Lettre: { libelle: "Lettre US (21,59 × 27,94 cm)", largeur: 216, hauteur: 279 },
+};
+
+export const OPTIONS: readonly OptionRegle[] = [
   // --- B. Présentation et mise en page ----------------------------------------------------
   {
     id: "PRE-FORMAT",
-    categorie: "presentation",
-    libelle: "Format de page (A4)",
-    description: "Pages au format A4 (21 × 29,7 cm).",
-    critere: "Dimensions de page de 210 × 297 mm (tolérance 3 mm).",
+    regle: "presentation",
+    libelle: "Format de page",
+    description: "Format du papier utilisé pour toutes les pages.",
+    critere: "Dimensions de page conformes au format choisi (tolérance 3 mm).",
+    consigne:
+      "Réglez le format de page sur {format}, pour tout le document. Dans Word : Mise en page > Taille > {format}. Vérifiez qu'aucune section n'utilise un autre format.",
     portee: "document",
     verification: "automatique",
+    parametres: [
+      {
+        cle: "format",
+        libelle: "Format",
+        choix: Object.entries(FORMATS_PAGE).map(([valeur, f]) => ({ valeur, libelle: f.libelle })),
+        defaut: "A4",
+      },
+    ],
   },
   {
     id: "PRE-POLICE",
-    categorie: "presentation",
+    regle: "presentation",
     libelle: "Police et taille des caractères",
-    description: "Corps du texte en Times New Roman ou Arial, taille 12 pt.",
-    critere: "Police dominante Times New Roman ou Arial ; taille dominante 12 pt.",
+    description: "Police et taille du corps du texte.",
+    critere:
+      "Police dominante et taille dominante du corps du texte conformes aux valeurs choisies.",
+    consigne:
+      "Écrivez le corps du texte en {police}, taille {taille} pt. Le plus simple : modifiez le style « Normal » (Accueil > Styles > clic droit sur Normal > Modifier) plutôt que de changer la police paragraphe par paragraphe. Les titres peuvent être plus grands.",
     portee: "document",
     verification: "automatique",
+    parametres: [
+      {
+        cle: "police",
+        libelle: "Police",
+        choix: POLICES.map((p) => ({ valeur: p, libelle: p })),
+        defaut: "Times New Roman",
+      },
+      {
+        cle: "taille",
+        libelle: "Taille",
+        choix: ["10", "10.5", "11", "11.5", "12", "13", "14"].map((t) => ({
+          valeur: t,
+          libelle: `${virgule(Number(t))} pt`,
+        })),
+        defaut: "12",
+      },
+    ],
   },
   {
     id: "PRE-INTERLIGNE",
-    categorie: "presentation",
+    regle: "presentation",
     libelle: "Interligne",
-    description: "Interligne de 1,5 pour le corps du texte.",
-    critere: "Interligne dominant de 1,5 (tolérance 0,1).",
+    description: "Espace entre les lignes d'un même paragraphe.",
+    critere: "Interligne dominant du corps du texte conforme à la valeur choisie (tolérance 0,1).",
+    consigne:
+      "Appliquez un interligne {interligne} au corps du texte : Accueil > Paragraphe > Interligne > {interligne}. Réglez-le dans le style « Normal » pour qu'il s'applique partout.",
     portee: "document",
     verification: "automatique",
+    parametres: [
+      {
+        cle: "interligne",
+        libelle: "Interligne",
+        choix: [
+          { valeur: "1", libelle: "Simple" },
+          { valeur: "1.15", libelle: "1,15" },
+          { valeur: "1.5", libelle: "1,5 ligne" },
+          { valeur: "2", libelle: "Double" },
+        ],
+        defaut: "1.5",
+      },
+    ],
   },
   {
     id: "PRE-ALIGNEMENT",
-    categorie: "presentation",
+    regle: "presentation",
     libelle: "Alignement du texte",
-    description: "Texte justifié.",
-    critere: "Au moins 80 % des paragraphes du corps du texte sont justifiés.",
+    description: "Alignement horizontal des paragraphes du corps du texte.",
+    critere: "Au moins 80 % des paragraphes du corps du texte ont l'alignement choisi.",
+    consigne:
+      "Alignez les paragraphes du corps du texte : {alignement}. Dans Word : Accueil > Paragraphe > {alignement}. Les titres, légendes et listes ne sont pas concernés.",
     portee: "document",
     verification: "automatique",
+    parametres: [
+      {
+        cle: "alignement",
+        libelle: "Alignement",
+        choix: [
+          { valeur: "justifie", libelle: "Justifié" },
+          { valeur: "gauche", libelle: "Aligné à gauche" },
+        ],
+        defaut: "justifie",
+      },
+    ],
   },
   {
     id: "PRE-MARGES",
-    categorie: "presentation",
+    regle: "presentation",
     libelle: "Marges et marge de reliure",
-    description: "Marges de 2,5 cm et marge de reliure de 1 cm (à gauche).",
-    critere:
-      "Marges haute, basse et droite de 2,5 cm ; marge gauche de 2,5 cm plus 1 cm de reliure (tolérance 0,3 cm).",
+    description: "Marges de la page et espace réservé à la reliure (à gauche).",
+    critere: "Marges conformes aux valeurs choisies (tolérance 0,3 cm).",
+    consigne:
+      "Réglez les marges : haut {haut} cm, bas {bas} cm, gauche {gauche} cm, droite {droite} cm, reliure {reliure} cm à gauche. Dans Word : Mise en page > Marges > Marges personnalisées.",
     portee: "document",
     verification: "automatique",
+    parametres: [
+      { cle: "haut", libelle: "Haut", choix: MARGE, defaut: "2.5" },
+      { cle: "bas", libelle: "Bas", choix: MARGE, defaut: "2.5" },
+      { cle: "gauche", libelle: "Gauche", choix: MARGE, defaut: "2.5" },
+      { cle: "droite", libelle: "Droite", choix: MARGE, defaut: "2.5" },
+      { cle: "reliure", libelle: "Reliure", choix: plage(0, 2, 0.25, "cm"), defaut: "1" },
+    ],
   },
   {
     id: "PRE-ESPACEMENT",
-    categorie: "presentation",
+    regle: "presentation",
     libelle: "Espacement des paragraphes",
-    description: "Espacement après paragraphe régulier, compris entre 0 et 12 pt.",
-    critere: "Espacement après paragraphe dominant entre 0 et 12 pt.",
+    description: "Espace laissé après chaque paragraphe.",
+    critere: "Espacement après paragraphe dominant égal à la valeur choisie (tolérance 2 pt).",
+    consigne:
+      "Laissez un espacement de {apres} pt après chaque paragraphe, sans lignes vides ajoutées à la main. Dans Word : Paragraphe > Espacement > Après : {apres} pt.",
     portee: "document",
     verification: "automatique",
+    parametres: [
+      {
+        cle: "apres",
+        libelle: "Après le paragraphe",
+        choix: ["0", "3", "6", "8", "10", "12", "18"].map((v) => ({
+          valeur: v,
+          libelle: `${v} pt`,
+        })),
+        defaut: "6",
+      },
+    ],
   },
   {
     id: "PRE-RETRAIT",
-    categorie: "presentation",
+    regle: "presentation",
     libelle: "Retrait de première ligne",
-    description: "Retrait de première ligne (environ 1,25 cm) pour les paragraphes du corps.",
-    critere: "Au moins 60 % des paragraphes du corps ont un retrait de première ligne.",
+    description: "Décalage de la première ligne de chaque paragraphe.",
+    critere:
+      "Au moins 60 % des paragraphes ont un retrait de première ligne proche de la valeur choisie (tolérance 0,2 cm).",
+    consigne:
+      "Commencez chaque paragraphe du corps du texte par un retrait de première ligne de {retrait} cm : Paragraphe > Retrait > Spécial : De 1re ligne, {retrait} cm. N'utilisez pas d'espaces ni de tabulations pour décaler.",
     portee: "document",
     verification: "automatique",
+    parametres: [
+      { cle: "retrait", libelle: "Retrait", choix: plage(0.5, 2, 0.25, "cm"), defaut: "1.25" },
+    ],
   },
   {
     id: "PRE-PAGINATION",
-    categorie: "presentation",
+    regle: "presentation",
     libelle: "Pagination",
-    description: "Pages numérotées.",
-    critere: "Présence d'une numérotation automatique des pages (champ PAGE en pied ou en-tête).",
+    description: "Numérotation automatique des pages.",
+    critere: "Présence d'une numérotation automatique des pages, à l'emplacement choisi.",
+    consigne:
+      "Numérotez les pages automatiquement ({position}) : Insertion > Numéro de page. N'écrivez pas les numéros à la main.",
     portee: "document",
     verification: "automatique",
+    parametres: [
+      {
+        cle: "position",
+        libelle: "Emplacement",
+        choix: [
+          { valeur: "pied", libelle: "en bas de page" },
+          { valeur: "entete", libelle: "en haut de page" },
+          { valeur: "indifferent", libelle: "en haut ou en bas de page" },
+        ],
+        defaut: "pied",
+      },
+    ],
   },
   {
     id: "PRE-TITRES",
-    categorie: "presentation",
+    regle: "presentation",
     libelle: "Hiérarchie et numérotation des titres",
-    description: "Titres hiérarchisés (styles de titre) et numérotés de façon cohérente.",
-    critere:
-      "Les titres utilisent des styles de titre et les chapitres ou sections sont numérotés (1., 1.1, I., Chapitre 1...).",
+    description: "Titres hiérarchisés par des styles et numérotés de façon cohérente.",
+    critere: "Les titres utilisent des styles de titre et suivent la numérotation choisie.",
+    consigne:
+      "Appliquez les styles « Titre 1 », « Titre 2 », « Titre 3 » à vos titres (Accueil > Styles) et numérotez-les {numerotation}. Les titres liminaires (résumé, sommaire, introduction, conclusion, bibliographie) ne sont pas numérotés.",
     portee: "document",
     verification: "automatique",
+    parametres: [
+      {
+        cle: "numerotation",
+        libelle: "Numérotation",
+        choix: [
+          { valeur: "decimale", libelle: "en décimal (1., 1.1, 1.1.1)" },
+          { valeur: "romaine", libelle: "en romain puis lettres (I., A., 1.)" },
+          { valeur: "indifferente", libelle: "selon un système cohérent" },
+        ],
+        defaut: "indifferente",
+      },
+    ],
   },
   {
     id: "PRE-CITATIONS-LONGUES",
-    categorie: "presentation",
+    regle: "presentation",
     libelle: "Présentation des citations longues",
-    description:
-      "Une citation de plus de 40 mots est présentée en retrait, sans guillemets, en interligne simple.",
-    critere: "Les citations longues sont isolées du texte et présentées en bloc.",
+    description: "Mise en forme des citations dépassant une certaine longueur.",
+    critere:
+      "Toute citation de plus de {seuil} mots est isolée du texte, en retrait, sans guillemets, en interligne simple.",
+    consigne:
+      "Présentez toute citation de plus de {seuil} mots dans un paragraphe à part, en retrait à gauche, sans guillemets, en interligne simple et dans une taille légèrement inférieure, suivie de sa référence.",
     portee: "partie",
     verification: "ia",
+    parametres: [
+      {
+        cle: "seuil",
+        libelle: "Citation longue au-delà de",
+        choix: ["30", "40", "50"].map((v) => ({ valeur: v, libelle: `${v} mots` })),
+        defaut: "40",
+      },
+    ],
   },
   {
     id: "PRE-FIGURES",
-    categorie: "presentation",
+    regle: "presentation",
     libelle: "Numérotation et présentation des tableaux et figures",
-    description: "Tableaux et figures numérotés en continu et titrés (« Figure 1 : ... »).",
+    description: "Légendes numérotées des tableaux et figures.",
     critere:
-      "Numérotation continue, sans doublon ni saut, des légendes « Figure n » et « Tableau n ».",
+      "Chaque tableau et figure a une légende « Tableau n : titre » ou « Figure n : titre » numérotée sans saut ni doublon.",
+    consigne:
+      "Donnez à chaque tableau et figure une légende numérotée {numerotation}, sous la forme « Figure 1 : titre » ou « Tableau 1 : titre ». Utilisez Références > Insérer une légende pour une numérotation automatique.",
     portee: "document",
     verification: "automatique",
+    parametres: [
+      {
+        cle: "numerotation",
+        libelle: "Numérotation",
+        choix: [
+          { valeur: "continue", libelle: "en continu dans tout le document (1, 2, 3)" },
+          { valeur: "chapitre", libelle: "par chapitre (1.1, 1.2, 2.1)" },
+        ],
+        defaut: "continue",
+      },
+    ],
   },
   {
     id: "PRE-VOLUME",
-    categorie: "presentation",
+    regle: "presentation",
     libelle: "Volume minimal et maximal du document",
-    description:
-      "Nombre de pages attendu selon le niveau : Licence 40 à 70, Master 60 à 120, Doctorat 150 à 400.",
-    critere: "Nombre de pages compris dans la fourchette du niveau du profil.",
+    description: "Nombre de pages attendu pour le document complet.",
+    critere: "Nombre de pages compris entre {min} et {max}.",
+    consigne:
+      "Le document complet doit compter entre {min} et {max} pages, annexes comprises. Développez les parties trop courtes ou déplacez en annexe les éléments secondaires.",
     portee: "document",
     verification: "automatique",
+    parametres: [
+      { cle: "min", libelle: "Minimum", choix: plage(10, 500, 5, "pages"), defaut: "" },
+      { cle: "max", libelle: "Maximum", choix: plage(10, 500, 5, "pages"), defaut: "" },
+    ],
   },
 
   // --- C. Rigueur scientifique et méthodologie ---------------------------------------------
   {
     id: "RIG-PROBLEMATIQUE",
-    categorie: "rigueur",
+    regle: "rigueur",
     libelle: "Clarté et pertinence de la problématique",
     description: "La problématique est formulée explicitement et découle du contexte.",
     critere: "Une problématique claire est énoncée dans l'introduction.",
+    consigne:
+      "Formulez explicitement la problématique dans l'introduction générale, idéalement sous forme d'une question centrale, après avoir présenté le contexte qui la justifie.",
     portee: "partie",
     verification: "ia",
     cible: "STR-INTRO",
   },
   {
     id: "RIG-QUESTIONS",
-    categorie: "rigueur",
+    regle: "rigueur",
     libelle: "Cohérence des questions de recherche",
     description: "Les questions de recherche découlent de la problématique.",
     critere: "Des questions de recherche sont posées et sont cohérentes avec la problématique.",
+    consigne:
+      "Déclinez la problématique en questions de recherche précises (question principale et questions spécifiques), chacune en lien direct avec elle.",
     portee: "partie",
     verification: "ia",
     cible: "STR-INTRO",
   },
   {
     id: "RIG-HYPOTHESES",
-    categorie: "rigueur",
+    regle: "rigueur",
     libelle: "Présence et pertinence des hypothèses",
     description: "Des hypothèses répondent aux questions de recherche.",
     critere: "Des hypothèses sont formulées et répondent aux questions de recherche.",
+    consigne:
+      "Formulez une hypothèse, c'est-à-dire une réponse provisoire et vérifiable, pour chaque question de recherche, dans l'introduction générale.",
     portee: "partie",
     verification: "ia",
     cible: "STR-INTRO",
   },
   {
     id: "RIG-OBJECTIFS",
-    categorie: "rigueur",
+    regle: "rigueur",
     libelle: "Cohérence des objectifs",
     description: "Les objectifs (général et spécifiques) sont annoncés et cohérents.",
     critere: "Des objectifs sont annoncés et sont cohérents avec la problématique.",
+    consigne:
+      "Annoncez dans l'introduction l'objectif général du travail et ses objectifs spécifiques, formulés avec des verbes d'action (analyser, concevoir, évaluer...).",
     portee: "partie",
     verification: "ia",
     cible: "STR-INTRO",
   },
   {
     id: "RIG-PLAN",
-    categorie: "rigueur",
+    regle: "rigueur",
     libelle: "Logique du plan",
     description: "Le plan annoncé est suivi et l'enchaînement des parties est logique.",
     critere:
       "Le plan annoncé en introduction correspond au développement et progresse logiquement.",
+    consigne:
+      "Annoncez le plan à la fin de l'introduction générale et respectez-le : les parties et chapitres doivent suivre cet ordre et s'enchaîner logiquement.",
     portee: "document",
     verification: "ia",
   },
   {
     id: "RIG-EQUILIBRE",
-    categorie: "rigueur",
+    regle: "rigueur",
     libelle: "Équilibre des chapitres",
     description: "Les chapitres ont des volumes comparables.",
     critere: "Le plus long chapitre ne dépasse pas trois fois le plus court.",
+    consigne:
+      "Veillez à ce que les chapitres aient des volumes comparables : aucun ne doit dépasser trois fois la longueur du plus court.",
     portee: "partie",
     verification: "automatique",
     cible: "STR-DEVELOPPEMENT",
   },
   {
     id: "RIG-COHERENCE",
-    categorie: "rigueur",
+    regle: "rigueur",
     libelle: "Cohérence globale du travail",
     description: "Problématique, objectifs, résultats et conclusion se répondent.",
     critere: "La conclusion répond à la problématique et aux objectifs posés en introduction.",
+    consigne:
+      "Dans la conclusion générale, répondez explicitement à la problématique et dites si les hypothèses sont confirmées ou infirmées, en vous appuyant sur les résultats obtenus.",
     portee: "document",
     verification: "ia",
   },
@@ -325,85 +398,103 @@ export const REGLES: readonly RegleBibliotheque[] = [
   // --- D. Langue et style rédactionnel -----------------------------------------------------
   {
     id: "LAN-NOUS",
-    categorie: "langue",
+    regle: "langue",
     libelle: "Usage du « nous » de modestie",
     description:
       "L'auteur s'exprime avec le « nous » de modestie, pas à la première personne du singulier.",
     critere: "Absence de « je », « j' », « mon », « ma », « mes » hors dédicaces et remerciements.",
+    consigne:
+      "Écrivez avec le « nous » de modestie (« nous avons analysé ») et non à la première personne du singulier. Remplacez « mon, ma, mes » par « notre, nos ». Seules les dédicaces et remerciements peuvent utiliser « je ».",
     portee: "partie",
     verification: "automatique",
   },
   {
     id: "LAN-IMPERSONNEL",
-    categorie: "langue",
+    regle: "langue",
     libelle: "Utilisation de tournures impersonnelles",
     description:
       "Les tournures impersonnelles sont privilégiées pour présenter faits et résultats.",
     critere: "Les constats et résultats sont formulés de manière impersonnelle.",
+    consigne:
+      "Présentez les faits et résultats de manière impersonnelle (« il apparaît que », « les résultats montrent que ») plutôt qu'en vous mettant en scène.",
     portee: "partie",
     verification: "ia",
   },
   {
     id: "LAN-TON",
-    categorie: "langue",
+    regle: "langue",
     libelle: "Ton objectif et neutre",
     description: "Absence de jugements de valeur, d'exagérations et de familiarités.",
     critere: "Pas de termes subjectifs ou familiers, pas d'exclamations.",
+    consigne:
+      "Gardez un ton neutre et factuel : pas de points d'exclamation, de termes familiers ou emphatiques (« génial », « énorme »), ni de jugements de valeur non argumentés.",
     portee: "partie",
     verification: "ia",
   },
   {
     id: "LAN-ORTHOGRAPHE",
-    categorie: "langue",
+    regle: "langue",
     libelle: "Orthographe",
     description: "Le texte ne comporte pas de fautes d'orthographe.",
     critere: "Absence de fautes d'orthographe d'usage et d'accord.",
+    consigne:
+      "Relisez le texte pour corriger les fautes d'orthographe d'usage et d'accord, en vous aidant d'un correcteur.",
     portee: "partie",
     verification: "ia",
   },
   {
     id: "LAN-GRAMMAIRE",
-    categorie: "langue",
+    regle: "langue",
     libelle: "Grammaire",
     description: "Accords et constructions grammaticales corrects.",
     critere: "Absence d'erreurs grammaticales.",
+    consigne:
+      "Vérifiez les accords (sujet-verbe, participes passés, adjectifs) et les constructions grammaticales.",
     portee: "partie",
     verification: "ia",
   },
   {
     id: "LAN-SYNTAXE",
-    categorie: "langue",
+    regle: "langue",
     libelle: "Syntaxe",
     description: "Phrases complètes, correctement construites et lisibles.",
     critere: "Absence de phrases incomplètes, mal construites ou excessivement longues.",
+    consigne:
+      "Écrivez des phrases complètes et lisibles ; découpez les phrases trop longues (plus de 40 mots environ).",
     portee: "partie",
     verification: "ia",
   },
   {
     id: "LAN-TEMPS",
-    categorie: "langue",
+    regle: "langue",
     libelle: "Cohérence des temps verbaux",
     description: "Les temps verbaux restent cohérents au sein d'une même partie.",
     critere: "Pas d'alternance injustifiée de temps verbaux.",
+    consigne:
+      "Gardez un temps cohérent dans chaque partie : présent pour les constats généraux, passé composé pour la démarche réalisée, sans alterner sans raison.",
     portee: "partie",
     verification: "ia",
   },
   {
     id: "LAN-SIGLES",
-    categorie: "langue",
+    regle: "langue",
     libelle: "Définition des sigles et abréviations",
     description:
       "Chaque sigle est développé à sa première occurrence ou figure dans la liste des sigles.",
     critere: "Tout sigle est défini (développé entre parenthèses ou dans la liste des sigles).",
+    consigne:
+      "Développez chaque sigle à sa première apparition, sous la forme « nom complet (SIGLE) », et reprenez-le dans la liste des sigles et abréviations.",
     portee: "document",
     verification: "automatique",
   },
   {
     id: "LAN-TYPO",
-    categorie: "langue",
+    regle: "langue",
     libelle: "Typographie française",
     description: "Espaces avant « : ; ! ? », guillemets français, pas de doubles espaces.",
-    critere: "Espace (insécable de préférence) avant les signes doubles ; pas d'espace double.",
+    critere: "Espace (insécable de préférence) avant les signes doubles ; guillemets français.",
+    consigne:
+      'Placez une espace insécable (Ctrl+Maj+Espace) avant « : ; ! ? » et utilisez les guillemets français « » plutôt que les guillemets droits "".',
     portee: "partie",
     verification: "automatique",
   },
@@ -411,88 +502,127 @@ export const REGLES: readonly RegleBibliotheque[] = [
   // --- E. Citations, références et intégrité académique -----------------------------------
   {
     id: "CIT-REFERENCEMENT",
-    categorie: "citations",
+    regle: "citations",
     libelle: "Référencement des idées et données empruntées",
     description: "Toute idée, donnée ou statistique empruntée est accompagnée de sa source.",
     critere: "Les données chiffrées et idées empruntées sont référencées.",
+    consigne:
+      "Indiquez la source de chaque idée, donnée chiffrée ou statistique empruntée, immédiatement après celle-ci (auteur, année).",
     portee: "partie",
     verification: "ia",
   },
   {
     id: "CIT-DIRECTES",
-    categorie: "citations",
+    regle: "citations",
     libelle: "Présentation des citations directes",
     description: "Une citation directe est placée entre guillemets et suivie de sa référence.",
     critere: "Chaque passage entre guillemets de plus de cinq mots est suivi d'une référence.",
+    consigne:
+      "Placez toute citation mot pour mot entre guillemets « » et faites-la suivre de sa référence avec la page, par exemple (Dupont, 2019, p. 12).",
     portee: "partie",
     verification: "automatique",
   },
   {
     id: "CIT-PARAPHRASES",
-    categorie: "citations",
+    regle: "citations",
     libelle: "Référencement des paraphrases",
     description: "Une idée reformulée reste attribuée à son auteur.",
     critere: "Les reformulations d'auteurs sont accompagnées d'une référence.",
+    consigne:
+      "Quand vous reformulez l'idée d'un auteur, citez-le quand même : « Selon Dupont (2019), ... ».",
     portee: "partie",
     verification: "ia",
   },
   {
     id: "CIT-CORRESPONDANCE",
-    categorie: "citations",
+    regle: "citations",
     libelle: "Correspondance entre citations et bibliographie",
     description: "Chaque auteur cité dans le texte figure dans la bibliographie.",
     critere: "Les références du texte (Auteur, année) ou [n] se retrouvent dans la bibliographie.",
+    consigne:
+      "Vérifiez que chaque auteur cité dans le texte figure dans la bibliographie, et inversement que la bibliographie ne contient que des références citées.",
     portee: "document",
     verification: "automatique",
   },
   {
     id: "CIT-NORME",
-    categorie: "citations",
-    libelle: "Choix d'une norme bibliographique",
+    regle: "citations",
+    libelle: "Norme bibliographique",
     description: "La bibliographie suit une norme unique choisie par l'encadreur.",
-    critere: "Au moins 70 % des entrées de la bibliographie respectent la norme choisie.",
+    critere: "Au moins 70 % des entrées de la bibliographie respectent la norme {norme}.",
+    consigne:
+      "Rédigez toutes les références de la bibliographie selon la norme {norme}, de façon homogène, et classez-les par ordre alphabétique d'auteur (ou par numéro pour Vancouver et IEEE).",
     portee: "partie",
     verification: "automatique",
     cible: "STR-BIBLIO",
-    options: [...NORMES_BIBLIOGRAPHIQUES],
+    parametres: [
+      {
+        cle: "norme",
+        libelle: "Norme",
+        choix: NORMES_BIBLIOGRAPHIQUES.map((n) => ({ valeur: n, libelle: n })),
+        defaut: "APA 7",
+      },
+    ],
   },
   {
     id: "CIT-INFOS-BIBLIO",
-    categorie: "citations",
+    regle: "citations",
     libelle: "Vérification des informations bibliographiques",
     description: "Chaque entrée comporte au minimum un auteur, un titre et une année.",
     critere: "Chaque entrée de la bibliographie comporte une année de publication.",
+    consigne:
+      "Complétez chaque référence : auteur, titre, éditeur ou revue et année de publication (« s. d. » si l'année est inconnue).",
     portee: "partie",
     verification: "automatique",
     cible: "STR-BIBLIO",
   },
   {
     id: "CIT-SOURCES-FIGURES",
-    categorie: "citations",
+    regle: "citations",
     libelle: "Sources des tableaux, figures et images",
     description: "Chaque tableau, figure ou image indique sa source.",
     critere: "Chaque légende « Figure n » ou « Tableau n » est suivie d'une mention « Source : ».",
+    consigne:
+      "Indiquez sous chaque tableau, figure ou image sa source (« Source : auteur, année »), y compris « Source : auteur » pour vos propres réalisations.",
     portee: "document",
     verification: "automatique",
   },
 ];
 
-const PAR_ID = new Map(REGLES.map((r) => [r.id, r]));
+/** Les quatre règles, avec ce qu'elles couvrent. */
+export const REGLES_PRINCIPALES: readonly { id: RegleId; description: string }[] = [
+  {
+    id: "presentation",
+    description:
+      "Mise en forme du document, réglée comme dans Word : format, police, interligne, marges, pagination, titres, figures et volume.",
+  },
+  {
+    id: "rigueur",
+    description:
+      "Qualité de la démarche : problématique, questions, hypothèses, objectifs, plan, équilibre et cohérence du travail.",
+  },
+  {
+    id: "langue",
+    description:
+      "Qualité de l'expression : orthographe, grammaire, syntaxe, ton, temps, sigles et typographie.",
+  },
+  {
+    id: "citations",
+    description:
+      "Intégrité académique : référencement des sources, citations, correspondance avec la bibliographie et norme bibliographique.",
+  },
+];
 
-export function regleParId(id: string): RegleBibliotheque | undefined {
+const PAR_ID = new Map(OPTIONS.map((r) => [r.id, r]));
+
+export function optionParId(id: string): OptionRegle | undefined {
   return PAR_ID.get(id);
 }
 
-export const ORDRE_CATEGORIES: CategorieRegle[] = [
-  "structure",
-  "presentation",
-  "rigueur",
-  "langue",
-  "citations",
-];
+export const ORDRE_REGLES: RegleId[] = ["presentation", "rigueur", "langue", "citations"];
 
-export function reglesParCategorie(): Record<CategorieRegle, RegleBibliotheque[]> {
-  const groupes = Object.fromEntries(ORDRE_CATEGORIES.map((c) => [c, [] as RegleBibliotheque[]]));
-  for (const regle of REGLES) groupes[regle.categorie].push(regle);
-  return groupes as Record<CategorieRegle, RegleBibliotheque[]>;
+export function optionsParRegle(): Record<RegleId, OptionRegle[]> {
+  const groupes = Object.fromEntries(ORDRE_REGLES.map((c) => [c, [] as OptionRegle[]]));
+  for (const option of OPTIONS) groupes[option.regle].push(option);
+  return groupes as Record<RegleId, OptionRegle[]>;
 }

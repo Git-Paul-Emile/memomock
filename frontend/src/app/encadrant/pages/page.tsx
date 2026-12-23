@@ -1,0 +1,154 @@
+"use client";
+
+import * as React from "react";
+import { Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+
+import { DialoguePage } from "@/components/pages/dialogue-page";
+import { Chargement } from "@/components/shared/chargement";
+import { PageHeader } from "@/components/shared/page-header";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEncadrant } from "@/context/auth-context";
+import { useApiResource } from "@/hooks/use-api-resource";
+import { useInvalidation } from "@/hooks/use-donnees";
+import { categoriesDePages, grouperParCategorie } from "@/lib/pages/bibliotheque";
+import { chargerPages, restaurerPagesParDefaut, supprimerPage } from "@/lib/pages/service";
+import type { PageStandard } from "@/types";
+
+export default function PagesStandardPage() {
+  const encadrant = useEncadrant();
+  const invalider = useInvalidation();
+  const {
+    data: pages,
+    isLoading,
+    error,
+  } = useApiResource(["pages-standard", encadrant.id], () => chargerPages(encadrant.id));
+  const [edition, setEdition] = React.useState<{ page: PageStandard | null } | null>(null);
+
+  if (isLoading) return <Chargement />;
+  if (error || !pages) return <p className="text-sm text-destructive">{error}</p>;
+
+  const groupes = grouperParCategorie(pages);
+
+  async function supprimer(page: PageStandard) {
+    if (
+      !window.confirm(
+        `Supprimer la page « ${page.titre} » ? Les profils existants gardent leur livrable ; elle ne sera plus proposée dans les nouveaux profils.`
+      )
+    )
+      return;
+    await supprimerPage(page);
+    await invalider();
+    toast.success("Page supprimée.");
+  }
+
+  async function restaurer() {
+    const n = await restaurerPagesParDefaut(encadrant.id);
+    await invalider();
+    toast.success(
+      n === 0
+        ? "Toutes les pages par défaut sont déjà présentes."
+        : `${n} page${n > 1 ? "s" : ""} restaurée${n > 1 ? "s" : ""}.`
+    );
+  }
+
+  return (
+    <div>
+      <PageHeader
+        title="Pages standard"
+        description="Les parties attendues d'un mémoire. Les pages de la bibliothèque sont déjà là ; vous pouvez les adapter, en supprimer et créer les vôtres. Dans un profil pédagogique, chaque page sélectionnée devient un livrable."
+        actions={
+          <>
+            <Button variant="outline" onClick={restaurer}>
+              <RotateCcw className="size-4" />
+              Restaurer les pages par défaut
+            </Button>
+            <Button onClick={() => setEdition({ page: null })}>
+              <Plus className="size-4" />
+              Nouvelle page
+            </Button>
+          </>
+        }
+      />
+      {pages.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          Aucune page. Restaurez les pages par défaut ou créez-en une.
+        </p>
+      ) : (
+        <div className="space-y-6">
+          {groupes.map(([categorie, liste]) => (
+            <Card key={categorie}>
+              <CardHeader>
+                <CardTitle className="text-base">{categorie}</CardTitle>
+                <CardDescription>
+                  {liste.length} page{liste.length > 1 ? "s" : ""}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="divide-y">
+                  {liste.map((page) => (
+                    <li
+                      key={page.id}
+                      className="flex flex-wrap items-start justify-between gap-3 py-3"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-medium">{page.titre}</p>
+                          <Badge variant="outline">
+                            {page.modele ? "Bibliothèque" : "Créée par vous"}
+                          </Badge>
+                          {!page.obligatoireParDefaut && (
+                            <Badge variant="secondary">Facultative</Badge>
+                          )}
+                        </div>
+                        {page.description && (
+                          <p className="mt-1 text-sm text-muted-foreground">{page.description}</p>
+                        )}
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {page.modele
+                            ? "Présence et contenu attendu vérifiés automatiquement."
+                            : "Présence vérifiée d'après son titre ; les règles de langue s'y appliquent."}
+                        </p>
+                      </div>
+                      <div className="flex gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Modifier ${page.titre}`}
+                          onClick={() => setEdition({ page })}
+                        >
+                          <Pencil className="size-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Supprimer ${page.titre}`}
+                          onClick={() => supprimer(page)}
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+      {edition && (
+        <DialoguePage
+          key={edition.page?.id ?? "nouvelle"}
+          encadrantId={encadrant.id}
+          page={edition.page}
+          ouvert
+          categories={categoriesDePages(pages)}
+          onFermer={() => setEdition(null)}
+          onEnregistre={invalider}
+        />
+      )}
+    </div>
+  );
+}

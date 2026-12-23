@@ -1,24 +1,19 @@
 /**
- * Où s'applique chaque règle : sur quel livrable et sur quel extrait du texte.
+ * Où s'applique chaque option de règle : sur quel livrable et sur quel extrait du texte.
  *
- * - Règle de structure : sur la partie qu'elle définit.
- * - Règle de portée « document » : sur tout le document (carte « Ensemble du document ») ; pour
+ * - Option de portée « document » : sur tout le document (carte « Ensemble du document ») ; pour
  *   un dépôt partiel, sur la partie déposée, sauf les règles qui n'ont de sens que pour un
  *   document complet (volume, cohérence globale...).
- * - Règle de portée « partie » avec une cible (ex. problématique → introduction) : sur la
- *   partie cible.
- * - Autres règles de portée « partie » : sur chaque partie rédigée concernée.
+ * - Option de portée « partie » avec une cible (ex. problématique → introduction) : sur la
+ *   page cible.
+ * - Autres options de portée « partie » : sur chaque page rédigée concernée (les pages créées
+ *   par l'encadreur reçoivent les options de langue).
  *
  * Si la partie visée n'est pas un livrable du profil, le résultat est rattaché à la carte
  * « Ensemble du document » : il reste visible sans créer de livrable non demandé.
  */
 
-import {
-  LIVRABLE_DOCUMENT,
-  type RegleBibliotheque,
-  type SectionDetectee,
-  type TypeDepot,
-} from "@/types";
+import { LIVRABLE_DOCUMENT, type OptionRegle, type SectionDetectee, type TypeDepot } from "@/types";
 
 export const REGLES_DOCUMENT_COMPLET = new Set([
   "PRE-VOLUME",
@@ -62,7 +57,11 @@ export interface ContexteCibles {
   livrableDepose: string | null;
   sections: SectionDetectee[];
   livrablesProfil: Set<string>;
+  // Pages créées par l'encadreur : rédigées, elles reçoivent les options de langue.
+  pagesPersonnalisees: Set<string>;
 }
+
+const REGLE_LANGUE = (option: OptionRegle) => option.regle === "langue";
 
 function rattacher(livrableId: string, ctx: ContexteCibles): string {
   return ctx.livrablesProfil.has(livrableId) ? livrableId : LIVRABLE_DOCUMENT;
@@ -72,14 +71,12 @@ function section(ctx: ContexteCibles, livrableId: string): SectionDetectee | und
   return ctx.sections.find((s) => s.livrableId === livrableId && s.trouvee);
 }
 
-export function ciblesDeRegle(regle: RegleBibliotheque, ctx: ContexteCibles): Cible[] {
+export function ciblesDeRegle(regle: OptionRegle, ctx: ContexteCibles): Cible[] {
   const tout = { debut: 0, fin: ctx.texte.length };
 
   if (ctx.type === "partiel") {
     const depose = ctx.livrableDepose;
     if (!depose) return [];
-    if (regle.categorie === "structure")
-      return regle.id === depose ? [{ ...tout, livrableId: depose, partieId: depose }] : [];
     if (regle.portee === "document") {
       return REGLES_DOCUMENT_COMPLET.has(regle.id)
         ? []
@@ -87,15 +84,12 @@ export function ciblesDeRegle(regle: RegleBibliotheque, ctx: ContexteCibles): Ci
     }
     if (regle.cible)
       return regle.cible === depose ? [{ ...tout, livrableId: depose, partieId: depose }] : [];
-    return (PARTIES_PAR_REGLE[regle.id] ?? []).includes(depose)
-      ? [{ ...tout, livrableId: depose, partieId: depose }]
-      : [];
+    const concernee =
+      (PARTIES_PAR_REGLE[regle.id] ?? []).includes(depose) ||
+      (REGLE_LANGUE(regle) && ctx.pagesPersonnalisees.has(depose));
+    return concernee ? [{ ...tout, livrableId: depose, partieId: depose }] : [];
   }
 
-  if (regle.categorie === "structure") {
-    const s = section(ctx, regle.id);
-    return s ? [{ livrableId: regle.id, partieId: regle.id, debut: s.debut, fin: s.fin }] : [];
-  }
   if (regle.portee === "document")
     return [{ ...tout, livrableId: LIVRABLE_DOCUMENT, partieId: LIVRABLE_DOCUMENT }];
   if (regle.cible) {
@@ -111,7 +105,11 @@ export function ciblesDeRegle(regle: RegleBibliotheque, ctx: ContexteCibles): Ci
         ]
       : [];
   }
-  return (PARTIES_PAR_REGLE[regle.id] ?? []).flatMap((id) => {
+  const parties = [
+    ...(PARTIES_PAR_REGLE[regle.id] ?? []),
+    ...(REGLE_LANGUE(regle) ? [...ctx.pagesPersonnalisees] : []),
+  ];
+  return parties.flatMap((id) => {
     const s = section(ctx, id);
     return s ? [{ livrableId: rattacher(id, ctx), partieId: id, debut: s.debut, fin: s.fin }] : [];
   });

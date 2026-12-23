@@ -26,8 +26,9 @@ export interface FichiersDocx {
   stylesXml?: string | null;
   themeXml?: string | null;
   appXml?: string | null;
-  // En-têtes et pieds de page (word/header*.xml, word/footer*.xml).
-  enTetesPiedsXml?: string[];
+  // En-têtes (word/header*.xml) et pieds de page (word/footer*.xml).
+  enTetesXml?: string[];
+  piedsXml?: string[];
 }
 
 interface ProprietesParagraphe {
@@ -224,6 +225,7 @@ export function analyserDocx(fichiers: FichiersDocx): ResultatDocx {
   const lignes: string[] = [];
   const jcs: string[] = [];
   const retraits: boolean[] = [];
+  const valeursRetrait: number[] = [];
   const interlignes: number[] = [];
   const espacesApres: number[] = [];
   const polices: { cle: string; poids: number }[] = [];
@@ -276,7 +278,9 @@ export function analyserDocx(fichiers: FichiersDocx): ResultatDocx {
     if (estSommaire || dansTableau || texte.length < LONGUEUR_MIN_CORPS) continue;
     // Paragraphe de corps de texte : il compte dans les statistiques de mise en forme.
     jcs.push(pEffectif(direct, stylesP, "jc") ?? "left");
-    retraits.push((pEffectif(direct, stylesP, "premiereLigne") ?? 0) > 0);
+    const retrait = pEffectif(direct, stylesP, "premiereLigne") ?? 0;
+    retraits.push(retrait > 0);
+    if (retrait > 0) valeursRetrait.push(arrondi(retrait / TWIPS_PAR_CM, 2));
     const interligne = pEffectif(direct, stylesP, "interligne");
     if (interligne && interligne.regle === "auto")
       interlignes.push(arrondi(interligne.line / 240, 2));
@@ -300,8 +304,10 @@ export function analyserDocx(fichiers: FichiersDocx): ResultatDocx {
   const hauteur = nombre(attr(pgSz, "h"));
   const marge = (nom: string) => arrondi(Math.abs(nombre(attr(pgMar, nom)) ?? 0) / TWIPS_PAR_CM, 2);
 
-  const xmlAvecChamps = [fichiers.documentXml, ...(fichiers.enTetesPiedsXml ?? [])].join("");
-  const numerotation = /w:instr="\s*PAGE\b|<w:instrText[^>]*>\s*PAGE\b/i.test(xmlAvecChamps);
+  const champPage = (xml: string) => /w:instr="\s*PAGE\b|<w:instrText[^>]*>\s*PAGE\b/i.test(xml);
+  const dansPied = (fichiers.piedsXml ?? []).some(champPage);
+  const dansEnTete = (fichiers.enTetesXml ?? []).some(champPage);
+  const numerotation = dansPied || dansEnTete || champPage(fichiers.documentXml);
 
   const pagesTexte = fichiers.appXml
     ? /<Pages>(\d+)<\/Pages>/.exec(fichiers.appXml)?.[1]
@@ -341,6 +347,8 @@ export function analyserDocx(fichiers: FichiersDocx): ResultatDocx {
         nbCorps > 0 ? arrondi(retraits.filter(Boolean).length / nbCorps) : null,
       espacementApresDominantPt: dominant(espacesApres),
       numerotationPages: numerotation,
+      positionNumerotation: dansPied ? "pied" : dansEnTete ? "entete" : null,
+      retraitDominantCm: dominant(valeursRetrait),
       partTitresStyles: titres > 0 ? arrondi(titresStyles / titres) : null,
     },
   };

@@ -1,5 +1,6 @@
 import {
   BookMarked,
+  FileText,
   FolderKanban,
   GraduationCap,
   History,
@@ -14,6 +15,7 @@ import {
 
 const ICONS: Record<string, LucideIcon> = {
   BookMarked,
+  FileText,
   FolderKanban,
   GraduationCap,
   History,

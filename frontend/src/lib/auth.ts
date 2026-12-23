@@ -13,6 +13,7 @@
 import { apiFind, apiGet, apiPost } from "@/lib/api";
 import { normaliserIdentifiant } from "@/lib/identifiants";
 import type { Classe, Encadrant, Etudiant, Utilisateur, UtilisateurConnecte } from "@/types";
+import { restaurerPagesParDefaut } from "@/lib/pages/service";
 
 export const CLE_SESSION = "memoai_mock_user";
 
@@ -113,6 +114,8 @@ export async function inscrireEncadrant(donnees: DonneesInscription): Promise<Ut
     email,
     motDePasse: donnees.motDePasse,
   });
+  // Les pages standard de la bibliothèque sont disponibles dès l'inscription.
+  await restaurerPagesParDefaut(compte.id);
   ecrireSession(compte.id);
   return versUtilisateurConnecte(compte);
 }

@@ -73,9 +73,24 @@ export type MesuresPdf = Pick<
   | "partJustifiee"
   | "partRetraitPremiereLigne"
   | "espacementApresDominantPt"
+  | "retraitDominantCm"
+  | "positionNumerotation"
 >;
 
 export function mesurerPdf(pages: PagePdf[]): MesuresPdf {
+  // Emplacement des numéros de page : ligne ne contenant qu'un numéro, en haut ou en bas.
+  let numerosEnBas = 0;
+  let numerosEnHaut = 0;
+  for (const page of pages) {
+    for (const l of page.lignes) {
+      if (!MOTIF_NUMERO_PAGE.test(l.texte.trim())) continue;
+      if (l.y < page.hauteur * 0.15) numerosEnBas += 1;
+      else if (l.y > page.hauteur * 0.85) numerosEnHaut += 1;
+    }
+  }
+  const positionNumerotation: MiseEnForme["positionNumerotation"] =
+    numerosEnBas + numerosEnHaut === 0 ? null : numerosEnBas >= numerosEnHaut ? "pied" : "entete";
+
   // La page de garde a une mise en page propre : elle est exclue des mesures.
   const pagesCorps = (pages.length > 1 ? pages.slice(1) : pages)
     .map((p) => ({
@@ -91,6 +106,8 @@ export function mesurerPdf(pages: PagePdf[]): MesuresPdf {
     partJustifiee: null,
     partRetraitPremiereLigne: null,
     espacementApresDominantPt: null,
+    retraitDominantCm: null,
+    positionNumerotation,
   };
   if (toutes.length === 0) return vide;
 
@@ -120,6 +137,7 @@ export function mesurerPdf(pages: PagePdf[]): MesuresPdf {
   let lignesAlignees = 0;
   let debutsParagraphe = 0;
   let debutsEnRetrait = 0;
+  const valeursRetrait: { cle: number; poids: number }[] = [];
 
   for (const page of pagesCorps) {
     const lignes = [...page.lignes].sort((a, b) => b.y - a.y);
@@ -159,7 +177,10 @@ export function mesurerPdf(pages: PagePdf[]): MesuresPdf {
       if (finPrecedente < droite - 0.15 * largeurTexte && ecart < 4 * tailleCorps) {
         debutsParagraphe += 1;
         const retrait = ligne.x - gauche;
-        if (retrait > 0.4 / CM_PAR_POINT && retrait < 2.5 / CM_PAR_POINT) debutsEnRetrait += 1;
+        if (retrait > 0.4 / CM_PAR_POINT && retrait < 2.5 / CM_PAR_POINT) {
+          debutsEnRetrait += 1;
+          valeursRetrait.push({ cle: Math.round(retrait * CM_PAR_POINT * 20) / 20, poids: 1 });
+        }
         if (ecartNormal !== null && ecart >= ecartNormal) {
           espaces.push({ cle: Math.max(0, Math.round(ecart - ecartNormal)), poids: 1 });
         }
@@ -184,5 +205,7 @@ export function mesurerPdf(pages: PagePdf[]): MesuresPdf {
     partRetraitPremiereLigne:
       debutsParagraphe >= 5 ? Math.round((debutsEnRetrait / debutsParagraphe) * 100) / 100 : null,
     espacementApresDominantPt: espaces.length >= 5 ? modePondere(espaces) : null,
+    retraitDominantCm: valeursRetrait.length >= 3 ? modePondere(valeursRetrait) : null,
+    positionNumerotation,
   };
 }

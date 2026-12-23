@@ -10,7 +10,7 @@
 
 import { apiFind, apiPost } from "@/lib/api";
 import { genererCodeClasse, genererIdentifiantEtudiant } from "@/lib/identifiants";
-import type { Classe, EmailSimule, Etudiant } from "@/types";
+import type { Classe, EmailSimule, Encadrant, Etudiant } from "@/types";
 
 import { MOTIF_EMAIL, cleClasse, type LigneImport } from "./validation";
 
@@ -46,14 +46,16 @@ export function emailIdentifiants(
 
 /** Données communes nécessaires à la création de classes et d'étudiants. */
 async function chargerContexte(encadrantId: string) {
-  const [toutesClasses, tousEtudiants] = await Promise.all([
+  const [toutesClasses, tousEtudiants, encadrants] = await Promise.all([
     apiFind<Classe>("classes"),
     apiFind<Etudiant>("users", { role: "etudiant" }),
+    apiFind<Encadrant>("users", { role: "encadrant" }),
   ]);
   return {
     codes: new Set(toutesClasses.map((c) => c.code)),
     identifiants: new Set(tousEtudiants.map((e) => e.identifiant)),
     classeParEmail: new Map(tousEtudiants.map((e) => [e.email.toLowerCase(), e.classeId])),
+    emailsEncadrants: new Set(encadrants.map((e) => e.email.toLowerCase())),
     mesClasses: new Map(
       toutesClasses.filter((c) => c.encadrantId === encadrantId).map((c) => [cleClasse(c.nom), c])
     ),
@@ -143,17 +145,22 @@ export async function creerClasse(nom: string, encadrantId: string): Promise<Cla
 
 /**
  * Contrôle d'un étudiant saisi à la main : mêmes règles que l'import (champs obligatoires,
- * e-mail valide, un étudiant n'appartient qu'à une seule classe). Fonction pure.
+ * e-mail valide, un étudiant n'appartient qu'à une seule classe, un e-mail ne correspond qu'à un
+ * seul compte). Fonction pure.
  */
 export function verifierEtudiant(
   donnees: { nom: string; prenom: string; email: string },
   classeId: string,
-  classeParEmail: Map<string, string>
+  classeParEmail: Map<string, string>,
+  emailsEncadrants: Set<string> = new Set()
 ): InscriptionError | null {
   if (!donnees.prenom.trim()) return new InscriptionError("Prénom requis.", "prenom");
   if (!donnees.nom.trim()) return new InscriptionError("Nom requis.", "nom");
   const email = donnees.email.trim().toLowerCase();
   if (!MOTIF_EMAIL.test(email)) return new InscriptionError("Adresse e-mail invalide.", "email");
+  if (emailsEncadrants.has(email)) {
+    return new InscriptionError("Cet e-mail est déjà utilisé par un compte encadreur.", "email");
+  }
   const classeActuelle = classeParEmail.get(email);
   if (classeActuelle === classeId) {
     return new InscriptionError("Cet étudiant est déjà inscrit dans cette classe.", "email");
@@ -174,7 +181,12 @@ export async function ajouterEtudiant(
   if (classe.encadrantId !== encadrantId)
     throw new InscriptionError("Cette classe ne vous appartient pas.");
   const contexte = await chargerContexte(encadrantId);
-  const erreur = verifierEtudiant(donnees, classe.id, contexte.classeParEmail);
+  const erreur = verifierEtudiant(
+    donnees,
+    classe.id,
+    contexte.classeParEmail,
+    contexte.emailsEncadrants
+  );
   if (erreur) throw erreur;
   return inscrireEtudiant(classe, donnees, encadrantId, urlConnexion, contexte);
 }
@@ -189,7 +201,8 @@ export async function executerImport(
   const identifiants: IdentifiantsGeneres[] = [];
   for (const ligne of lignes.filter((l) => l.statut === "valide")) {
     // Contrôle défensif : un import concurrent a pu inscrire l'étudiant entre-temps.
-    if (contexte.classeParEmail.has(ligne.email)) continue;
+    if (contexte.classeParEmail.has(ligne.email) || contexte.emailsEncadrants.has(ligne.email))
+      continue;
     let classe = contexte.mesClasses.get(cleClasse(ligne.classe));
     if (!classe) {
       classe = await enregistrerClasse(ligne.classe, encadrantId, contexte);

@@ -34,6 +34,7 @@ export const NAV_ENCADRANT: readonly ElementNavigation[] = [
   { href: "/encadrant/dashboard", label: "Tableau de bord", icon: "LayoutDashboard" },
   { href: "/encadrant/etudiants", label: "Suivi des étudiants", icon: "GraduationCap" },
   { href: "/encadrant/profils", label: "Profils pédagogiques", icon: "BookMarked" },
+  { href: "/encadrant/pages", label: "Pages standard", icon: "FileText" },
   { href: "/encadrant/regles", label: "Bibliothèque des règles", icon: "Library" },
   { href: "/encadrant/classes", label: "Classes et groupes", icon: "Users" },
   { href: "/encadrant/emails", label: "E-mails envoyés", icon: "Mail" },

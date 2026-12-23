@@ -2,21 +2,26 @@
  * Moteur d'analyse d'un dépôt (sous-système 2 du MVP).
  *
  * Entrées : le texte et la mise en forme du dépôt, et le profil pédagogique de la classe.
- * Sortie : résultats structurés par règle et par livrable. Le moteur n'invente aucune règle et
- * ne met pas à jour le Kanban lui-même : c'est le rôle du suivi (lib/depots.ts + kanban.ts).
+ * Sortie : résultats structurés par option de règle et par livrable. Le moteur n'invente aucune
+ * règle et ne met pas à jour le Kanban lui-même : c'est le rôle du suivi (lib/depots.ts +
+ * kanban.ts).
  *
  * Déroulé :
- *  1. découpage du document en parties (dépôt complet) ;
- *  2. règles « automatique » : vérifications locales déterministes ;
- *  3. règles « ia » : un seul appel à Gemini avec les parties concernées ; à défaut, contrôle de
- *     repli prudent (verifierSansIa) et règles « non évaluées ».
+ *  1. découpage du document en pages (dépôt complet) ;
+ *  2. présence et contenu attendu de chaque page sélectionnée (livrable) ;
+ *  3. options « automatique » : vérifications locales déterministes ;
+ *  4. options « ia » : un seul appel à Gemini avec les pages concernées ; à défaut, contrôle de
+ *     repli prudent (verifierSansIa) et options « non évaluées ».
  */
 
 import type { ConstatAConfirmer, ReponseAnalyse, RequeteAnalyse } from "@/lib/ia/contrats";
-import { REGLES, regleParId } from "@/lib/regles/bibliotheque";
+import { PAGES_PAR_DEFAUT } from "@/lib/pages/bibliotheque";
+import { optionParId } from "@/lib/regles/bibliotheque";
+import { consigneRegle, critereRegle } from "@/lib/regles/consignes";
 import { livrablesSuivis, nomLivrable, reglesDuProfil } from "@/lib/regles/profil";
 import {
   LIVRABLE_DOCUMENT,
+  REGLE_PAGE,
   type Analyse,
   type Depot,
   type ProfilPedagogique,
@@ -43,7 +48,9 @@ export type AppelIa = (requete: RequeteAnalyse) => Promise<ReponseAnalyse | null
 
 export type ResultatMoteur = Pick<Analyse, "sections" | "resultats" | "source" | "modele">;
 
-const IDS_STRUCTURE = REGLES.filter((r) => r.categorie === "structure").map((r) => r.id);
+// Toutes les pages de la bibliothèque sont repérées, même hors profil : les options qui visent
+// une page (ex. problématique → introduction) en ont besoin.
+const MODELES_PAGES = PAGES_PAR_DEFAUT.map((p) => p.modele as string);
 
 /**
  * Règles mesurées exactement (valeurs lues dans le fichier) : pas de faux positif possible
@@ -170,8 +177,11 @@ export async function analyserDepot(
 ): Promise<ResultatMoteur> {
   const { depot, texte, profil } = entree;
   const complet = depot.type === "complet";
+  const personnalisees = profil.livrables
+    .filter((l) => !l.modele)
+    .map((l) => ({ id: l.id, titre: l.nom }));
   const sections: SectionDetectee[] = complet
-    ? segmenter(texte, IDS_STRUCTURE)
+    ? segmenter(texte, [...MODELES_PAGES, ...personnalisees.map((p) => p.id)], personnalisees)
     : [
         {
           livrableId: depot.livrableId ?? "",
@@ -183,48 +193,66 @@ export async function analyserDepot(
       ];
 
   const livrablesProfil = new Set(livrablesSuivis(profil).map((l) => l.id));
-  const obligatoires = new Set(profil.livrables.filter((l) => l.obligatoire).map((l) => l.id));
   const ctx = {
     texte,
     type: depot.type,
     livrableDepose: depot.livrableId,
     sections,
     livrablesProfil,
+    pagesPersonnalisees: new Set(personnalisees.map((p) => p.id)),
   };
 
   const resultats: ResultatRegle[] = [];
-  const reglesIa: {
-    regleId: string;
-    libelle: string;
-    critere: string;
-    option: string | null;
-    cibles: Cible[];
-  }[] = [];
 
-  for (const { regle, option } of reglesDuProfil(profil)) {
-    const cibles = ciblesDeRegle(regle, ctx);
-
-    if (regle.categorie === "structure" && complet && cibles.length === 0) {
-      if (obligatoires.has(regle.id)) {
+  // Pages (livrables) : présence dans un document complet, puis contenu attendu.
+  for (const livrable of profil.livrables) {
+    if (!complet && livrable.id !== depot.livrableId) continue;
+    const section = sections.find((x) => x.livrableId === livrable.id && x.trouvee);
+    if (!section) {
+      if (livrable.obligatoire) {
         resultats.push({
-          regleId: regle.id,
-          livrableId: regle.id,
+          regleId: REGLE_PAGE,
+          livrableId: livrable.id,
           statut: "non_respectee",
-          erreur: `Partie « ${regle.libelle} » introuvable dans le document.`,
+          erreur: `Page « ${livrable.nom} » introuvable dans le document.`,
           emplacement: "Document complet",
-          explication: `Aucun titre correspondant à « ${regle.libelle} » n'a été repéré. ${regle.critere}`,
-          recommandation: `Ajoutez cette partie avec un titre explicite (« ${regle.libelle} »), ou déposez-la séparément.`,
+          explication: `Aucun titre correspondant à « ${livrable.nom} » n'a été repéré. ${livrable.description}`,
+          recommandation: `Ajoutez cette page avec un titre explicite (« ${livrable.nom} »), ou déposez-la séparément.`,
           source: "locale",
         });
       }
       continue;
     }
+    const verdict: Verdict = livrable.modele
+      ? verifierRegle({
+          regleId: livrable.modele,
+          parametres: {},
+          extraitCible: texte.slice(section.debut, section.fin),
+          texteComplet: texte,
+          sections,
+          miseEnForme: depot.miseEnForme,
+          niveau: profil.niveau,
+          complet,
+        })
+      : { statut: "respectee", explication: "Page présente dans le document." };
+    resultats.push(...versResultats(REGLE_PAGE, livrable.id, verdict, "locale"));
+  }
 
+  const reglesIa: {
+    regleId: string;
+    libelle: string;
+    critere: string;
+    consigne: string;
+    cibles: Cible[];
+  }[] = [];
+
+  for (const { regle, parametres } of reglesDuProfil(profil)) {
+    const cibles = ciblesDeRegle(regle, ctx);
     if (regle.verification === "automatique") {
       for (const cible of cibles) {
         const verdict = verifierRegle({
           regleId: regle.id,
-          option,
+          parametres,
           extraitCible: texte.slice(cible.debut, cible.fin),
           texteComplet: texte,
           sections,
@@ -238,8 +266,8 @@ export async function analyserDepot(
       reglesIa.push({
         regleId: regle.id,
         libelle: regle.libelle,
-        critere: regle.critere,
-        option,
+        critere: critereRegle(regle, parametres, profil.niveau),
+        consigne: consigneRegle(regle, parametres, profil.niveau),
         cibles,
       });
     }
@@ -253,7 +281,7 @@ export async function analyserDepot(
   const constatsAConfirmer: ConstatAConfirmer[] = [];
   resultats.forEach((r, index) => {
     if (!aConfirmer(r) || constatsAConfirmer.length >= CONSTATS_MAX) return;
-    const regle = regleParId(r.regleId);
+    const regle = optionParId(r.regleId);
     const id = `c${constatsAConfirmer.length + 1}`;
     constats.set(index, id);
     constatsAConfirmer.push({
@@ -295,7 +323,7 @@ export async function analyserDepot(
         id: r.regleId,
         libelle: r.libelle,
         critere: r.critere,
-        option: r.option,
+        consigne: r.consigne,
         parties: [...new Set(r.cibles.map((c) => c.partieId))],
       })),
       constats: constatsAConfirmer,

@@ -4,7 +4,7 @@ import * as React from "react";
 import { use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ChevronDown, Lock, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, ChevronDown, FileText, Lock, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { BadgesRegle } from "@/components/regles/fiche-regle";
@@ -29,17 +29,23 @@ import { useApiResource } from "@/hooks/use-api-resource";
 import { useInvalidation } from "@/hooks/use-donnees";
 import { apiDelete, apiFind, apiGet, apiPatch, apiPost } from "@/lib/api";
 import { profilVerrouille } from "@/lib/depots";
-import { ORDRE_CATEGORIES, REGLES, reglesParCategorie } from "@/lib/regles/bibliotheque";
+import { grouperParCategorie } from "@/lib/pages/bibliotheque";
+import { chargerPages } from "@/lib/pages/service";
+import { ORDRE_REGLES, REGLES_PRINCIPALES, optionsParRegle } from "@/lib/regles/bibliotheque";
+import { consigneRegle, critereRegle, parametresEffectifs } from "@/lib/regles/consignes";
 import { construireLivrables, validerProfil } from "@/lib/regles/profil";
 import { cn } from "@/lib/utils";
 import {
-  LIBELLES_CATEGORIE,
+  LIBELLES_REGLE,
   LIBELLES_NIVEAU,
   type Classe,
   type LivrableProfil,
   type Niveau,
+  type OptionSelectionnee,
+  type PageStandard,
   type ProfilPedagogique,
-  type RegleSelectionnee,
+  type RegleId,
+  type RegleProfil,
 } from "@/types";
 
 const NIVEAUX: Niveau[] = ["licence", "master", "doctorat"];
@@ -48,7 +54,7 @@ interface Brouillon {
   nom: string;
   niveau: Niveau;
   filiere: string;
-  regles: RegleSelectionnee[];
+  regles: RegleProfil[];
   livrables: LivrableProfil[];
 }
 
@@ -60,14 +66,15 @@ function Editeur({ id }: { id: string }) {
   const router = useRouter();
   const invalider = useInvalidation();
   const { data, isLoading, error } = useApiResource(["profil", id], async () => {
-    if (creation) return { profil: null, verrouille: false, classes: [] as Classe[] };
+    const pages: PageStandard[] = await chargerPages(encadrant.id);
+    if (creation) return { profil: null, verrouille: false, classes: [] as Classe[], pages };
     const profil = await apiGet<ProfilPedagogique>("profils", id);
     if (profil.encadrantId !== encadrant.id) throw new Error("Ce profil ne vous appartient pas.");
     const [verrouille, classes] = await Promise.all([
       profilVerrouille(id),
       apiFind<Classe>("classes", { profilId: id }),
     ]);
-    return { profil, verrouille, classes };
+    return { profil, verrouille, classes, pages };
   });
   const [brouillon, setBrouillon] = React.useState<Brouillon | null>(null);
   const [ouvertes, setOuvertes] = React.useState<Set<string>>(new Set());
@@ -86,7 +93,7 @@ function Editeur({ id }: { id: string }) {
             regles: p.regles,
             livrables: p.livrables,
           }
-        : VIDE
+        : { ...VIDE, livrables: construireLivrables(data.pages) }
     );
   }
 
@@ -96,40 +103,75 @@ function Editeur({ id }: { id: string }) {
     return <p className="text-sm text-destructive">{error ?? "Profil introuvable."}</p>;
 
   const verrouille = data.verrouille;
-  const selection = new Map(brouillon.regles.map((r) => [r.regleId, r]));
-  const groupes = reglesParCategorie();
+  const pages = data.pages;
+  const idsPages = new Set(pages.map((p) => p.id));
+  const pagesChoisies = new Set(brouillon.livrables.map((l) => l.pageId));
+  // Livrables dont la page a été supprimée depuis : ils restent dans le profil tant qu'on ne
+  // les retire pas.
+  const orphelins = brouillon.livrables.filter((l) => !idsPages.has(l.pageId));
+  const regles = new Map(brouillon.regles.map((r) => [r.regleId, r]));
+  const groupes = optionsParRegle();
 
-  const majRegles = (regles: RegleSelectionnee[]) =>
-    setBrouillon((b) => b && { ...b, regles, livrables: construireLivrables(regles, b.livrables) });
+  const majLivrables = (choisies: Set<string>, existants = brouillon.livrables) => {
+    const nouveaux = [
+      ...construireLivrables(
+        pages.filter((p) => choisies.has(p.id)),
+        existants
+      ),
+      ...existants.filter((l) => !idsPages.has(l.pageId) && choisies.has(l.pageId)),
+    ].map((l, ordre) => ({ ...l, ordre }));
+    setBrouillon((b) => b && { ...b, livrables: nouveaux });
+  };
 
-  const basculer = (regleId: string, coche: boolean) => {
-    const regle = REGLES.find((r) => r.id === regleId)!;
+  const basculerPage = (pageId: string, coche: boolean) => {
+    const choisies = new Set(pagesChoisies);
+    if (coche) choisies.add(pageId);
+    else choisies.delete(pageId);
+    majLivrables(choisies);
+  };
+
+  const majRegles = (nouvelles: RegleProfil[]) =>
+    setBrouillon(
+      (b) =>
+        b && {
+          ...b,
+          regles: ORDRE_REGLES.flatMap((id) => nouvelles.filter((r) => r.regleId === id)),
+        }
+    );
+
+  const basculerRegle = (regleId: RegleId, active: boolean) =>
     majRegles(
-      coche
-        ? [...brouillon.regles, { regleId, option: regle.options ? regle.options[0] : null }]
+      active
+        ? [
+            ...brouillon.regles,
+            { regleId, options: groupes[regleId].map((o) => ({ optionId: o.id })) },
+          ]
         : brouillon.regles.filter((r) => r.regleId !== regleId)
     );
-  };
 
-  const basculerCategorie = (ids: string[], coche: boolean) => {
-    const autres = brouillon.regles.filter((r) => !ids.includes(r.regleId));
-    majRegles(
+  const majOptions = (regleId: RegleId, options: OptionSelectionnee[]) =>
+    majRegles(brouillon.regles.map((r) => (r.regleId === regleId ? { ...r, options } : r)));
+
+  const basculerOption = (regleId: RegleId, optionId: string, coche: boolean) => {
+    const actuelles = regles.get(regleId)?.options ?? [];
+    const ordre = groupes[regleId].map((o) => o.id);
+    majOptions(
+      regleId,
       coche
-        ? [
-            ...autres,
-            ...ids.map((regleId) => {
-              const regle = REGLES.find((r) => r.id === regleId)!;
-              return (
-                selection.get(regleId) ?? {
-                  regleId,
-                  option: regle.options ? regle.options[0] : null,
-                }
-              );
-            }),
-          ]
-        : autres
+        ? [...actuelles, { optionId }].sort(
+            (a, b) => ordre.indexOf(a.optionId) - ordre.indexOf(b.optionId)
+          )
+        : actuelles.filter((o) => o.optionId !== optionId)
     );
   };
+
+  const majParametre = (regleId: RegleId, optionId: string, cle: string, valeur: string) =>
+    majOptions(
+      regleId,
+      (regles.get(regleId)?.options ?? []).map((o) =>
+        o.optionId === optionId ? { ...o, parametres: { ...o.parametres, [cle]: valeur } } : o
+      )
+    );
 
   async function enregistrer() {
     const b = brouillon!;
@@ -148,7 +190,7 @@ function Editeur({ id }: { id: string }) {
         niveau: b.niveau,
         filiere: b.filiere.trim(),
         regles: b.regles,
-        livrables: construireLivrables(b.regles, b.livrables),
+        livrables: b.livrables,
         updatedAt: new Date().toISOString(),
       };
       if (creation) {
@@ -177,8 +219,6 @@ function Editeur({ id }: { id: string }) {
     router.replace("/encadrant/profils");
   }
 
-  const nbParCategorie = (ids: string[]) => ids.filter((i) => selection.has(i)).length;
-
   return (
     <div className="space-y-6">
       <div>
@@ -190,7 +230,7 @@ function Editeur({ id }: { id: string }) {
         </Button>
         <PageHeader
           title={creation ? "Nouveau profil pédagogique" : brouillon.nom || "Profil pédagogique"}
-          description="Choisissez les règles applicables. Les règles de structure deviennent les livrables suivis dans le Kanban."
+          description="Choisissez les pages attendues (les livrables suivis dans le Kanban) et les règles appliquées à leur contenu."
           actions={
             !verrouille && (
               <>
@@ -277,192 +317,246 @@ function Editeur({ id }: { id: string }) {
         </CardContent>
       </Card>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">
-          Règles sélectionnées : {brouillon.regles.length} / {REGLES.length}
-        </h2>
-        {!verrouille && (
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                basculerCategorie(
-                  REGLES.map((r) => r.id),
-                  true
-                )
-              }
-            >
-              Tout sélectionner
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => majRegles([])}>
-              Tout désélectionner
-            </Button>
+      <Card>
+        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2">
+          <div>
+            <CardTitle className="text-base">Pages standard (livrables)</CardTitle>
+            <CardDescription>
+              Chaque page cochée devient un livrable suivi dans le Kanban. Un livrable obligatoire
+              compte dans l&apos;avancement de l&apos;étudiant ; un livrable facultatif est suivi
+              mais n&apos;est pas exigé. {brouillon.livrables.length} page
+              {brouillon.livrables.length > 1 ? "s" : ""} sélectionnée
+              {brouillon.livrables.length > 1 ? "s" : ""}.
+            </CardDescription>
           </div>
-        )}
-      </div>
-
-      {ORDRE_CATEGORIES.map((categorie) => {
-        const regles = groupes[categorie];
-        const ids = regles.map((r) => r.id);
-        const nb = nbParCategorie(ids);
-        return (
-          <Card key={categorie}>
-            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-              <div>
-                <CardTitle className="text-base">{LIBELLES_CATEGORIE[categorie]}</CardTitle>
-                <CardDescription>
-                  {nb} / {regles.length} sélectionnée{nb > 1 ? "s" : ""}
-                  {categorie === "structure" && " — chaque règle cochée devient un livrable"}
-                </CardDescription>
-              </div>
-              {!verrouille && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => basculerCategorie(ids, nb < ids.length)}
-                >
-                  {nb < ids.length ? "Tout cocher" : "Tout décocher"}
-                </Button>
-              )}
-            </CardHeader>
-            <CardContent>
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/encadrant/pages">
+              <FileText className="size-4" />
+              Gérer les pages standard
+            </Link>
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {pages.length === 0 && orphelins.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              Aucune page standard : créez-en ou restaurez les pages par défaut.
+            </p>
+          )}
+          {grouperParCategorie([
+            ...pages,
+            ...orphelins.map((l) => ({
+              id: l.pageId,
+              titre: l.nom,
+              categorie: l.categorie || "Pages supprimées",
+              ordre: 10_000 + l.ordre,
+            })),
+          ]).map(([categorie, liste]) => (
+            <fieldset key={categorie}>
+              <legend className="mb-1 text-sm font-medium text-muted-foreground">
+                {categorie}
+              </legend>
               <ul className="divide-y">
-                {regles.map((regle) => {
-                  const choisie = selection.get(regle.id);
-                  const ouverte = ouvertes.has(regle.id);
+                {liste.map((page) => {
+                  const livrable = brouillon.livrables.find((l) => l.pageId === page.id);
                   return (
-                    <li key={regle.id} className="py-3">
-                      <div className="flex items-start gap-3">
+                    <li
+                      key={page.id}
+                      className="flex flex-wrap items-center justify-between gap-3 py-2"
+                    >
+                      <span className="flex items-center gap-3">
                         <Checkbox
-                          id={`regle-${regle.id}`}
-                          checked={Boolean(choisie)}
+                          id={`page-${page.id}`}
+                          checked={Boolean(livrable)}
                           disabled={verrouille}
-                          onCheckedChange={(v) => basculer(regle.id, v === true)}
-                          className="mt-0.5"
+                          onCheckedChange={(v) => basculerPage(page.id, v === true)}
                         />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <Label
-                              htmlFor={`regle-${regle.id}`}
-                              className="cursor-pointer font-medium"
-                            >
-                              {regle.libelle}
-                            </Label>
-                            <BadgesRegle regle={regle} />
-                          </div>
-                          <button
-                            type="button"
-                            className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-                            aria-expanded={ouverte}
-                            onClick={() =>
-                              setOuvertes((o) => {
-                                const n = new Set(o);
-                                if (n.has(regle.id)) n.delete(regle.id);
-                                else n.add(regle.id);
-                                return n;
+                        <Label htmlFor={`page-${page.id}`} className="cursor-pointer">
+                          {page.titre}
+                          {!idsPages.has(page.id) && (
+                            <span className="ml-1 text-xs text-muted-foreground">
+                              (page supprimée)
+                            </span>
+                          )}
+                        </Label>
+                      </span>
+                      {livrable && (
+                        <span className="flex items-center gap-2">
+                          <Badge variant={livrable.obligatoire ? "default" : "outline"}>
+                            {livrable.obligatoire ? "Obligatoire" : "Facultatif"}
+                          </Badge>
+                          <Switch
+                            checked={livrable.obligatoire}
+                            disabled={verrouille}
+                            aria-label={`${livrable.nom} obligatoire`}
+                            onCheckedChange={(v) =>
+                              setBrouillon({
+                                ...brouillon,
+                                livrables: brouillon.livrables.map((x) =>
+                                  x.id === livrable.id ? { ...x, obligatoire: v } : x
+                                ),
                               })
                             }
-                          >
-                            <ChevronDown
-                              className={cn("size-3 transition-transform", ouverte && "rotate-180")}
-                            />
-                            {ouverte ? "Masquer la description" : "Voir la description"}
-                          </button>
-                          {ouverte && (
-                            <div className="mt-2 space-y-1 text-sm">
-                              <p>{regle.description}</p>
-                              <p className="text-muted-foreground">
-                                <span className="font-medium">Contrôle : </span>
-                                {regle.critere}
-                              </p>
-                            </div>
-                          )}
-                          {choisie && regle.options && (
-                            <div className="mt-2 flex items-center gap-2">
-                              <Label htmlFor={`option-${regle.id}`} className="text-sm">
-                                Norme retenue
-                              </Label>
-                              <Select
-                                value={choisie.option ?? ""}
-                                disabled={verrouille}
-                                onValueChange={(v) =>
-                                  majRegles(
-                                    brouillon.regles.map((r) =>
-                                      r.regleId === regle.id ? { ...r, option: v } : r
-                                    )
-                                  )
-                                }
-                              >
-                                <SelectTrigger id={`option-${regle.id}`} className="w-40" size="sm">
-                                  <SelectValue placeholder="Choisir" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {regle.options.map((o) => (
-                                    <SelectItem key={o} value={o}>
-                                      {o}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            </div>
-                          )}
-                        </div>
-                      </div>
+                          />
+                        </span>
+                      )}
                     </li>
                   );
                 })}
               </ul>
-            </CardContent>
+            </fieldset>
+          ))}
+        </CardContent>
+      </Card>
+
+      <div>
+        <h2 className="text-lg font-semibold">Règles appliquées</h2>
+        <p className="text-sm text-muted-foreground">
+          Les règles portent sur le contenu des pages. Activez celles que vous appliquez, puis
+          choisissez leurs options et leurs valeurs : chaque option devient une consigne détaillée
+          pour l&apos;étudiant.
+        </p>
+      </div>
+
+      {REGLES_PRINCIPALES.map(({ id: regleId, description }) => {
+        const choisie = regles.get(regleId);
+        const options = groupes[regleId];
+        const selection = new Map((choisie?.options ?? []).map((o) => [o.optionId, o]));
+        return (
+          <Card key={regleId}>
+            <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <CardTitle className="text-base">
+                  <Label htmlFor={`regle-${regleId}`} className="cursor-pointer text-base">
+                    {LIBELLES_REGLE[regleId]}
+                  </Label>
+                </CardTitle>
+                <CardDescription>
+                  {description}
+                  {choisie &&
+                    ` — ${selection.size} / ${options.length} option${selection.size > 1 ? "s" : ""}`}
+                </CardDescription>
+              </div>
+              <Switch
+                id={`regle-${regleId}`}
+                checked={Boolean(choisie)}
+                disabled={verrouille}
+                onCheckedChange={(v) => basculerRegle(regleId, v)}
+              />
+            </CardHeader>
+            {choisie && (
+              <CardContent>
+                <ul className="divide-y">
+                  {options.map((option) => {
+                    const choix = selection.get(option.id);
+                    const ouverte = ouvertes.has(option.id);
+                    return (
+                      <li key={option.id} className="py-3">
+                        <div className="flex items-start gap-3">
+                          <Checkbox
+                            id={`option-${option.id}`}
+                            checked={Boolean(choix)}
+                            disabled={verrouille}
+                            onCheckedChange={(v) => basculerOption(regleId, option.id, v === true)}
+                            className="mt-0.5"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <Label
+                                htmlFor={`option-${option.id}`}
+                                className="cursor-pointer font-medium"
+                              >
+                                {option.libelle}
+                              </Label>
+                              <BadgesRegle regle={option} />
+                            </div>
+                            {choix && option.parametres && (
+                              <div className="mt-2 flex flex-wrap gap-3">
+                                {option.parametres.map((p) => {
+                                  const idChamp = `param-${option.id}-${p.cle}`;
+                                  return (
+                                    <div key={p.cle} className="space-y-1">
+                                      <Label
+                                        htmlFor={idChamp}
+                                        className="text-xs text-muted-foreground"
+                                      >
+                                        {p.libelle}
+                                      </Label>
+                                      <Select
+                                        value={
+                                          parametresEffectifs(
+                                            option,
+                                            choix.parametres,
+                                            brouillon.niveau
+                                          )[p.cle]
+                                        }
+                                        disabled={verrouille}
+                                        onValueChange={(v) =>
+                                          majParametre(regleId, option.id, p.cle, v)
+                                        }
+                                      >
+                                        <SelectTrigger id={idChamp} size="sm" className="min-w-32">
+                                          <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                          {p.choix.map((c) => (
+                                            <SelectItem key={c.valeur} value={c.valeur}>
+                                              {c.libelle}
+                                            </SelectItem>
+                                          ))}
+                                        </SelectContent>
+                                      </Select>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                            {choix && (
+                              <p className="mt-2 text-sm">
+                                <span className="font-medium">Consigne : </span>
+                                {consigneRegle(option, choix.parametres, brouillon.niveau)}
+                              </p>
+                            )}
+                            <button
+                              type="button"
+                              className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                              aria-expanded={ouverte}
+                              onClick={() =>
+                                setOuvertes((o) => {
+                                  const n = new Set(o);
+                                  if (n.has(option.id)) n.delete(option.id);
+                                  else n.add(option.id);
+                                  return n;
+                                })
+                              }
+                            >
+                              <ChevronDown
+                                className={cn(
+                                  "size-3 transition-transform",
+                                  ouverte && "rotate-180"
+                                )}
+                              />
+                              {ouverte ? "Masquer le détail" : "Voir le détail"}
+                            </button>
+                            {ouverte && (
+                              <div className="mt-2 space-y-1 text-sm">
+                                <p>{option.description}</p>
+                                <p className="text-muted-foreground">
+                                  <span className="font-medium">Contrôle : </span>
+                                  {critereRegle(option, choix?.parametres, brouillon.niveau)}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </CardContent>
+            )}
           </Card>
         );
       })}
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Livrables attendus</CardTitle>
-          <CardDescription>
-            Générés à partir des règles de structure. Un livrable obligatoire compte dans
-            l&apos;avancement de l&apos;étudiant ; un livrable facultatif est suivi mais n&apos;est
-            pas exigé.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {brouillon.livrables.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Cochez des règles de structure pour définir les livrables.
-            </p>
-          ) : (
-            <ul className="divide-y">
-              {[...brouillon.livrables]
-                .sort((a, b) => a.ordre - b.ordre)
-                .map((l) => (
-                  <li key={l.id} className="flex items-center justify-between gap-3 py-2">
-                    <span className="text-sm">{l.nom}</span>
-                    <span className="flex items-center gap-2">
-                      <Badge variant={l.obligatoire ? "default" : "outline"}>
-                        {l.obligatoire ? "Obligatoire" : "Facultatif"}
-                      </Badge>
-                      <Switch
-                        checked={l.obligatoire}
-                        disabled={verrouille}
-                        aria-label={`${l.nom} obligatoire`}
-                        onCheckedChange={(v) =>
-                          setBrouillon({
-                            ...brouillon,
-                            livrables: brouillon.livrables.map((x) =>
-                              x.id === l.id ? { ...x, obligatoire: v } : x
-                            ),
-                          })
-                        }
-                      />
-                    </span>
-                  </li>
-                ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
     </div>
   );
 }

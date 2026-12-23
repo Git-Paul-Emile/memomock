@@ -44,7 +44,7 @@ describe("analyserDocx", () => {
       stylesXml: STYLES,
       themeXml: THEME,
       appXml: "<Properties><Pages>72</Pages></Properties>",
-      enTetesPiedsXml: ['<w:ftr><w:fldSimple w:instr=" PAGE   \\* MERGEFORMAT "/></w:ftr>'],
+      piedsXml: ['<w:ftr><w:fldSimple w:instr=" PAGE   \\* MERGEFORMAT "/></w:ftr>'],
     });
     expect(texte.split("\n")[0]).toBe("## Introduction générale");
     expect(texte).toContain("Introduction générale\t1"); // ligne de sommaire conservée, non titrée
@@ -60,6 +60,8 @@ describe("analyserDocx", () => {
       partRetraitPremiereLigne: 1,
       espacementApresDominantPt: 6,
       numerotationPages: true,
+      positionNumerotation: "pied",
+      retraitDominantCm: 1.25,
       partTitresStyles: 1,
     });
   });

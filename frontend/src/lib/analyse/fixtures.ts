@@ -1,3 +1,13 @@
+import { PAGES_PAR_DEFAUT } from "@/lib/pages/bibliotheque";
+import { optionParId } from "@/lib/regles/bibliotheque";
+import { construireLivrables } from "@/lib/regles/profil";
+import {
+  CATEGORIE_PAGE_PAR_DEFAUT,
+  type PageStandard,
+  type ProfilPedagogique,
+  type RegleProfil,
+} from "@/types";
+
 /** Texte d'un mémoire fictif, au format produit par l'extraction .docx (titres en « ## »). */
 export const MEMOIRE = [
   "Université de Dakar",
@@ -37,3 +47,62 @@ export const MEMOIRE = [
   "## Annexes",
   "Annexe 1 : questionnaire",
 ].join("\n");
+
+/**
+ * Profil de test : les identifiants « STR-… » désignent des pages de la bibliothèque (livrables),
+ * les autres des options de règles. `parametres` : valeurs choisies par option.
+ */
+export function profilDeTest(
+  ids: string[],
+  parametres: Record<string, Record<string, string>> = {},
+  pagesPersonnalisees: { titre: string; obligatoire?: boolean }[] = []
+): ProfilPedagogique {
+  const modeles = new Set(ids.filter((id) => id.startsWith("STR-")));
+  const pages: PageStandard[] = PAGES_PAR_DEFAUT.filter((p) => modeles.has(p.modele!)).map(
+    (p, ordre) => ({
+      ...p,
+      id: `page-${p.modele}`,
+      encadrantId: "e1",
+      categorie: CATEGORIE_PAGE_PAR_DEFAUT,
+      ordre,
+      createdAt: "",
+      updatedAt: "",
+    })
+  );
+  pagesPersonnalisees.forEach((p, i) =>
+    pages.push({
+      id: `page-perso-${i}`,
+      encadrantId: "e1",
+      categorie: "Autres",
+      titre: p.titre,
+      description: "",
+      modele: null,
+      obligatoireParDefaut: p.obligatoire ?? true,
+      ordre: 100 + i,
+      createdAt: "",
+      updatedAt: "",
+    })
+  );
+  const regles: RegleProfil[] = [];
+  for (const id of ids.filter((x) => !x.startsWith("STR-"))) {
+    const option = optionParId(id);
+    if (!option) throw new Error(`Option inconnue : ${id}`);
+    let groupe = regles.find((g) => g.regleId === option.regle);
+    if (!groupe) regles.push((groupe = { regleId: option.regle, options: [] }));
+    groupe.options.push({
+      optionId: id,
+      ...(parametres[id] ? { parametres: parametres[id] } : {}),
+    });
+  }
+  return {
+    id: "p1",
+    encadrantId: "e1",
+    nom: "Master Info",
+    niveau: "master",
+    filiere: "Informatique",
+    regles,
+    livrables: construireLivrables(pages),
+    createdAt: "",
+    updatedAt: "",
+  };
+}

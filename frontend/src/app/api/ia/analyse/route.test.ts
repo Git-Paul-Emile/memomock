@@ -27,6 +27,7 @@ const requete = {
       id: "RIG-PROBLEMATIQUE",
       libelle: "Problématique",
       critere: "Énoncée",
+      consigne: "Formulez la problématique dans l'introduction générale.",
       parties: ["STR-INTRO"],
     },
   ],
