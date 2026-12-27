@@ -1,4 +1,5 @@
-o ne pas intégrer maintenant
+à ne pas intégrer maintenant
+
 Voici la synthèse complète des retours concernant **MemoAssistant AI**, organisée comme un document de référence fonctionnel. L'objectif est de conserver toutes les propositions pour pouvoir les exploiter au moment opportun, sans les transformer prématurément en fonctionnalités obligatoires.
 
 # **MemoAssistant AI — Synthèse des retours et propositions d'amélioration**
