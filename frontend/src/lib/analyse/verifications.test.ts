@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { PAGES_PAR_DEFAUT } from "@/lib/pages/bibliotheque";
+import { PARTIES_RECONNUES } from "@/lib/pages/bibliotheque";
 import { optionParId } from "@/lib/regles/bibliotheque";
 import { parametresEffectifs } from "@/lib/regles/consignes";
 import type { MiseEnForme } from "@/types";
@@ -17,7 +17,7 @@ import {
 
 const sections = segmenter(
   MEMOIRE,
-  PAGES_PAR_DEFAUT.map((p) => p.modele!)
+  PARTIES_RECONNUES.map((p) => p.modele!)
 );
 const partie = (id: string) => {
   const s = sections.find((x) => x.livrableId === id)!;
@@ -91,10 +91,10 @@ describe("vérifications de présentation", () => {
     expect(erreurs(verifier("PRE-MARGES", MEMOIRE, { miseEnForme: mf }))[0]).toContain("reliure");
   });
 
-  it("ne devine pas la mise en forme d'un PDF", () => {
-    const pdf = { ...MISE_EN_FORME, format: "pdf" as const, police: null };
-    expect(verifier("PRE-POLICE", MEMOIRE, { miseEnForme: pdf }).statut).toBe("non_evaluee");
-    expect(verifier("PRE-FORMAT", MEMOIRE, { miseEnForme: pdf }).statut).toBe("respectee");
+  it("ne devine pas une information absente du fichier", () => {
+    const sansPolice = { ...MISE_EN_FORME, police: null };
+    expect(verifier("PRE-POLICE", MEMOIRE, { miseEnForme: sansPolice }).statut).toBe("non_evaluee");
+    expect(verifier("PRE-FORMAT", MEMOIRE, { miseEnForme: sansPolice }).statut).toBe("respectee");
   });
 
   it("détecte un saut dans la numérotation des figures et les sources manquantes", () => {
@@ -110,28 +110,7 @@ describe("vérifications de présentation", () => {
     expect(verifier("PRE-MARGES", MEMOIRE, { miseEnForme: null }).statut).toBe("non_evaluee");
   });
 
-  it("applique les tolérances élargies et signale l'estimation sur un PDF", () => {
-    const pdf = {
-      ...MISE_EN_FORME,
-      format: "pdf" as const,
-      estimee: true,
-      police: { nom: "Times New Roman", tailleDominantePt: 12.5 },
-      margesCm: { haut: 2.9, bas: 2.2, gauche: 3.8, droite: 2.6, reliure: 0 },
-      interligneDominant: 1.35,
-    };
-    for (const id of ["PRE-POLICE", "PRE-MARGES", "PRE-INTERLIGNE"]) {
-      expect(verifier(id, MEMOIRE, { miseEnForme: pdf }).statut, id).toBe("respectee");
-    }
-    // Marge basse mesurée plus grande d'environ une ligne : admise sur un PDF.
-    const basHaute = { ...pdf, margesCm: { ...pdf.margesCm, bas: 3.02 } };
-    expect(verifier("PRE-MARGES", MEMOIRE, { miseEnForme: basHaute }).statut).toBe("respectee");
-    const hors = { ...pdf, margesCm: { ...pdf.margesCm, droite: 1.5 } };
-    expect(erreurs(verifier("PRE-MARGES", MEMOIRE, { miseEnForme: hors }))[0]).toContain(
-      "estimée sur le PDF"
-    );
-  });
-
-  it("reconnaît les noms de police tels qu'ils figurent dans un PDF", () => {
+  it("reconnaît une police sous ses autres noms", () => {
     const mf = (nom: string) => ({ ...MISE_EN_FORME, police: { nom, tailleDominantePt: 12 } });
     expect(verifier("PRE-POLICE", MEMOIRE, { miseEnForme: mf("TimesNewRomanPSMT") }).statut).toBe(
       "respectee"
@@ -171,12 +150,60 @@ describe("vérifications de présentation", () => {
       "2 titres de niveau 2 en Arial, 14 pt au lieu de Times New Roman, 14 pt."
     );
     expect(titres().statut).toBe("non_evaluee");
-    // PDF : les niveaux de titre n'y sont pas conservés.
-    expect(
-      verifier("PRE-POLICE-TITRES", MEMOIRE, {
-        miseEnForme: { ...MISE_EN_FORME, format: "pdf", titres: undefined },
-      }).statut
-    ).toBe("non_evaluee");
+  });
+
+  describe("hiérarchie des titres", () => {
+    const TEXTE = "## 1. Contexte\n## 1.1 Enjeux\n## 1.1.1 Détail\n## 2. Méthode\nTexte.";
+    const plan = (...niveaux: number[]) =>
+      niveaux.map((niveau, i) => ({ niveau, titre: `Titre n° ${i + 1}` }));
+    const controler = (
+      mf: Partial<MiseEnForme>,
+      autres: Partial<EntreeVerification> = {},
+      texte = TEXTE
+    ) => verifier("PRE-TITRES", texte, { miseEnForme: { ...MISE_EN_FORME, ...mf }, ...autres });
+
+    it("accepte une hiérarchie continue, y compris le retour à un niveau supérieur", () => {
+      expect(controler({ plan: plan(1, 2, 3, 1, 2) }).statut).toBe("respectee");
+    });
+
+    it("signale chaque saut de niveau", () => {
+      const verdict = controler({ plan: plan(1, 3, 2, 1, 3) });
+      expect(erreurs(verdict)).toEqual([
+        "Saut de niveau : un titre de niveau 3 suit directement un titre de niveau 1.",
+        "Saut de niveau : un titre de niveau 3 suit directement un titre de niveau 1.",
+      ]);
+      expect(verdict.statut === "non_respectee" && verdict.constats[0].extrait).toBe("Titre n° 2");
+    });
+
+    it("reconnaît les numérotations composées", () => {
+      const texte = "## I. Un\n## I.1 Deux\n## I.1.a Trois\n## II. Quatre";
+      for (const [numerotation, statut] of [
+        ["romaine", "respectee"],
+        ["indifferente", "respectee"],
+        ["decimale", "non_respectee"],
+      ])
+        expect(controler({}, { parametres: { numerotation } }, texte).statut).toBe(statut);
+      const decimal = { parametres: { numerotation: "decimale" } };
+      expect(controler({}, decimal).statut).toBe("respectee");
+    });
+
+    it("exige un premier titre de niveau 1, sauf pour une partie déposée seule", () => {
+      expect(erreurs(controler({ plan: plan(2, 3) }))[0]).toContain("au lieu de 1");
+      expect(controler({ plan: plan(2, 3) }, { complet: false }).statut).toBe("respectee");
+    });
+
+    it("signale un document ou un développement sans aucun titre, pas une courte page", () => {
+      const sans = { partTitresStyles: null, plan: [] };
+      const seule = (livrableId: string) => ({
+        complet: false,
+        sections: [{ livrableId, trouvee: true, debut: 0, fin: 6, titre: null }],
+      });
+      expect(erreurs(controler(sans, {}, "Texte."))).toEqual([
+        "Aucun titre repéré dans le document.",
+      ]);
+      expect(controler(sans, seule("STR-DEVELOPPEMENT"), "Texte.").statut).toBe("non_respectee");
+      expect(controler(sans, seule("STR-CONCLUSION"), "Texte.").statut).toBe("respectee");
+    });
   });
 
   it("applique les valeurs choisies par l'encadreur", () => {

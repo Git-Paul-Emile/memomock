@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { Upload } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { cartesDeColonne, cartesKanban } from "@/lib/analyse/kanban";
+import { Button } from "@/components/ui/button";
+import { cartesDeColonne, cartesKanban, peutDeposer, precisionCarte } from "@/lib/analyse/kanban";
 import { VARIANTE_ETAT } from "@/lib/constants";
 import { cn, formatDateTime } from "@/lib/utils";
 import {
   LIBELLES_ETAT_KANBAN,
   type Analyse,
+  type Depot,
   type EtatKanban,
   type EtatLivrable,
   type ProfilPedagogique,
@@ -19,9 +22,9 @@ const COLONNES: EtatKanban[] = ["a_deposer", "depose", "a_revoir", "conforme"];
 const DESCRIPTIONS: Record<EtatKanban, string> = {
   a_deposer:
     "Tous les livrables attendus. Grisés : déjà déposés, leur état est dans une autre colonne.",
-  depose: "Document transmis, analyse en cours.",
+  depose: "Document transmis, analyse en cours ou vérification incomplète.",
   a_revoir: "L'analyse a relevé des éléments à corriger.",
-  conforme: "Respecte les règles évaluées par l'IA.",
+  conforme: "Toutes les règles ont été évaluées et sont respectées.",
 };
 
 /**
@@ -32,15 +35,21 @@ export function KanbanLivrables({
   profil,
   etats,
   analyses,
+  depots,
   lienAnalyse,
+  lienDepot,
 }: {
   profil: ProfilPedagogique;
   etats: EtatLivrable[];
   analyses: Analyse[];
+  depots: Depot[];
   lienAnalyse: (analyseId: string, livrableId: string) => string;
+  // Étudiant seulement : déposer directement depuis une carte.
+  lienDepot?: (livrableId: string) => string;
 }) {
   const cartes = cartesKanban(profil, etats);
   const analysesParId = new Map(analyses.map((a) => [a.id, a]));
+  const depotsParId = new Map(depots.map((d) => [d.id, d]));
 
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -67,14 +76,23 @@ export function KanbanLivrables({
                 <li className="py-4 text-center text-xs text-muted-foreground">Aucun livrable</li>
               )}
               {contenu.map(({ carte, copie }) => {
-                const analyse = carte.analyseId ? analysesParId.get(carte.analyseId) : undefined;
-                const erreurs = analyse?.resultats.filter(
-                  (r) => r.livrableId === carte.livrable.id && r.statut === "non_respectee"
-                ).length;
+                const depot = depotsParId.get(carte.depotId ?? "");
+                const precision = precisionCarte(
+                  carte,
+                  depot,
+                  analysesParId.get(carte.analyseId ?? "")
+                );
                 const corps = (
                   <>
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-sm font-medium">{carte.livrable.nom}</span>
+                      <span className="text-sm font-medium">
+                        {carte.livrable.chapitre && (
+                          <span className="block text-xs font-normal text-muted-foreground">
+                            Chapitre {carte.livrable.chapitre}
+                          </span>
+                        )}
+                        {carte.livrable.nom}
+                      </span>
                       {!carte.livrable.obligatoire && (
                         <Badge variant="outline" className="shrink-0">
                           Facultatif
@@ -83,19 +101,18 @@ export function KanbanLivrables({
                     </div>
                     {copie && (
                       <p className="mt-1 text-xs">
-                        {carte.etat === "depose"
-                          ? "Déposé, analyse en cours"
-                          : `Déposé · ${LIBELLES_ETAT_KANBAN[carte.etat]}`}
+                        Déposé ·{" "}
+                        {carte.etat === "depose" ? precision : LIBELLES_ETAT_KANBAN[carte.etat]}
                       </p>
                     )}
-                    {colonne === "a_revoir" && erreurs !== undefined && (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {erreurs} point{erreurs > 1 ? "s" : ""} à corriger
-                      </p>
-                    )}
-                    {colonne === "a_deposer" && !copie && carte.analyseId && (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        Introuvable dans le dernier document complet
+                    {precision && !copie && (
+                      <p
+                        className={cn(
+                          "mt-1 text-xs",
+                          carte.etat === "depose" ? "font-medium" : "text-muted-foreground"
+                        )}
+                      >
+                        {precision}
                       </p>
                     )}
                     {carte.updatedAt && !copie && (
@@ -106,9 +123,10 @@ export function KanbanLivrables({
                   </>
                 );
                 const classes = cn(
-                  "block rounded-md border bg-card p-3",
-                  copie && "border-dashed bg-muted/60 text-muted-foreground"
+                  "block rounded-md p-3",
+                  copie && "border border-dashed bg-muted/60 text-muted-foreground"
                 );
+                const deposer = lienDepot && peutDeposer(carte, depot);
                 if (copie) {
                   return (
                     <li key={carte.livrable.id} aria-label={`${carte.livrable.nom} (déjà déposé)`}>
@@ -117,7 +135,7 @@ export function KanbanLivrables({
                   );
                 }
                 return (
-                  <li key={carte.livrable.id}>
+                  <li key={carte.livrable.id} className="rounded-md border bg-card">
                     {carte.analyseId ? (
                       <Link
                         href={lienAnalyse(carte.analyseId, carte.livrable.id)}
@@ -130,6 +148,19 @@ export function KanbanLivrables({
                       </Link>
                     ) : (
                       <div className={classes}>{corps}</div>
+                    )}
+                    {deposer && (
+                      <div className="px-3 pb-3">
+                        <Button size="sm" variant="outline" asChild>
+                          <Link
+                            href={lienDepot(carte.livrable.id)}
+                            aria-label={`Déposer ${carte.livrable.nom}`}
+                          >
+                            <Upload className="size-4" />
+                            {carte.etat === "a_deposer" ? "Déposer" : "Nouvelle version"}
+                          </Link>
+                        </Button>
+                      </div>
                     )}
                   </li>
                 );

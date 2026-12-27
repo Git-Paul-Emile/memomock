@@ -10,25 +10,25 @@ const ETAPES = [
     icone: BookMarked,
     titre: "L'encadreur définit ses exigences",
     texte:
-      "Il compose un profil pédagogique (niveau, filière) en choisissant des règles dans une bibliothèque : structure, mise en page, méthodologie, langue, citations.",
+      "Il compose un profil pédagogique pour un niveau et une filière : les pages attendues, un plan libre ou imposé, et les règles à respecter (mise en page, méthodologie, langue, citations).",
   },
   {
     icone: Users,
-    titre: "Il importe ses classes",
+    titre: "Il crée ses classes",
     texte:
-      "Un fichier Excel suffit : les données sont contrôlées avant import, puis chaque étudiant reçoit ses identifiants. Les classes peuvent être réparties en groupes.",
+      "Il ajoute ses étudiants un par un ou depuis un fichier Excel, contrôlé avant l'import. Chaque étudiant a ses identifiants, et la classe reçoit son profil.",
   },
   {
     icone: FileUp,
-    titre: "L'étudiant dépose son travail",
+    titre: "L'étudiant prépare et dépose",
     texte:
-      "Document complet ou partie par partie. Chaque dépôt est analysé selon le profil de sa classe : règle concernée, erreur, emplacement, explication et correction proposée.",
+      "Il indique son thème et ses chapitres, puis dépose chaque partie en Word (.docx). L'analyse signale les erreurs, les explique et recommande une correction.",
   },
   {
     icone: FolderKanban,
-    titre: "Le suivi se met à jour seul",
+    titre: "Le mémoire avance jusqu'au bout",
     texte:
-      "Un Kanban par étudiant indique l'état de chaque livrable : à déposer, déposé, à revoir, conforme. L'encadreur suit l'avancement de tous ses étudiants.",
+      "Chaque livrable est à déposer, déposé, à revoir ou conforme. Quand tout est conforme, document complet compris, le mémoire est terminé. L'encadreur suit tous ses étudiants.",
   },
 ];
 
@@ -39,7 +39,7 @@ export default function Accueil() {
       <main className="flex-1">
         <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24">
           <h1 className="max-w-3xl text-3xl font-semibold tracking-tight sm:text-5xl">
-            Suivre les mémoires et rapports selon les règles de chaque encadreur
+            Suivre les mémoires selon les règles de chaque encadreur
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
             MemoAssistant AI analyse les travaux déposés par les étudiants au regard des exigences
@@ -74,9 +74,9 @@ export default function Accueil() {
         </section>
         <section className="mx-auto max-w-5xl px-4 py-12 text-sm text-muted-foreground sm:px-6">
           <p>
-            L&apos;IA ne modifie jamais le document et n&apos;attribue pas de note : elle signale
-            les règles non respectées et propose des corrections, que l&apos;étudiant applique avant
-            de déposer une nouvelle version.
+            L&apos;IA ne modifie jamais le document et n&apos;attribue pas de note. Elle peut se
+            tromper : l&apos;étudiant reste maître de ses corrections, et l&apos;encadreur de son
+            jugement.
           </p>
         </section>
       </main>

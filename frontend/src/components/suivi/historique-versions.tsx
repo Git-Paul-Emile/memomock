@@ -15,19 +15,26 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { DepotError, MAX_VERSIONS, relancerAnalyse } from "@/lib/depots";
-import { nomLivrable } from "@/lib/regles/profil";
+import { DepotError, MAX_VERSIONS, peutEtreRelance, relancerAnalyse } from "@/lib/depots";
+import { useAvertissementFermeture } from "@/hooks/use-avertissement-fermeture";
+import { avecChapitres, nomLivrable } from "@/lib/regles/profil";
 import { lireFichier, telecharger } from "@/lib/stockage-fichiers";
 import { formatDateTime, formatFileSize } from "@/lib/utils";
-import type { Analyse, Depot, ProfilPedagogique } from "@/types";
+import type { Analyse, Depot, EtatLivrable, ProfilPedagogique } from "@/types";
 
 import { ComparaisonAnalyses } from "./comparaison-analyses";
 
-const LIBELLES_ANALYSE = { en_cours: "En cours", terminee: "Terminée", echec: "Échec" } as const;
+const LIBELLES_ANALYSE = {
+  en_cours: "En cours",
+  terminee: "Terminée",
+  echec: "Échec",
+  interrompue: "Interrompue",
+} as const;
 const VARIANTES_ANALYSE = {
   en_cours: "secondary",
   terminee: "success",
   echec: "destructive",
+  interrompue: "warning",
 } as const;
 
 /**
@@ -37,6 +44,7 @@ const VARIANTES_ANALYSE = {
 export function HistoriqueVersions({
   depots,
   analyses,
+  etats,
   profil,
   lienAnalyse,
   peutRelancer,
@@ -44,6 +52,7 @@ export function HistoriqueVersions({
 }: {
   depots: Depot[];
   analyses: Analyse[];
+  etats: EtatLivrable[];
   profil: ProfilPedagogique | null;
   lienAnalyse: (analyseId: string) => string;
   peutRelancer: boolean;
@@ -53,6 +62,7 @@ export function HistoriqueVersions({
     null
   );
   const [relance, setRelance] = React.useState<string | null>(null);
+  useAvertissementFermeture(relance !== null);
   const analysesParId = new Map(analyses.map((a) => [a.id, a]));
   const tries = [...depots].sort((a, b) => b.numero - a.numero);
 
@@ -85,8 +95,7 @@ export function HistoriqueVersions({
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Les {MAX_VERSIONS} dernières versions sont conservées. Chaque nouveau dépôt devient la
-        version courante.
+        {`Les ${MAX_VERSIONS} dernières versions sont conservées, ainsi que celles qui déterminent encore l'état d'un livrable.`}
       </p>
       <div className="overflow-x-auto rounded-md border">
         <Table>
@@ -122,7 +131,7 @@ export function HistoriqueVersions({
                     <div>
                       {depot.type === "complet"
                         ? "Document complet"
-                        : `Partiel : ${nomLivrable(profil, depot.livrableId ?? "")}`}
+                        : `Partiel : ${nomLivrable(profil && avecChapitres(profil, depot.parties ?? []), depot.livrableId ?? "")}`}
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {formatDateTime(depot.createdAt)}
@@ -140,6 +149,11 @@ export function HistoriqueVersions({
                     <Badge variant={VARIANTES_ANALYSE[depot.statutAnalyse]}>
                       {LIBELLES_ANALYSE[depot.statutAnalyse]}
                     </Badge>
+                    {analyse?.resultats.some((r) => r.enAttenteIa) && (
+                      <div className="mt-1 text-xs text-muted-foreground">
+                        Vérification incomplète
+                      </div>
+                    )}
                     {analyse && (
                       <div className="mt-1 text-xs text-muted-foreground">
                         {erreurs} point{erreurs > 1 ? "s" : ""} à corriger ·{" "}
@@ -175,12 +189,12 @@ export function HistoriqueVersions({
                       >
                         <Download className="size-4" />
                       </Button>
-                      {peutRelancer && i === 0 && depot.statutAnalyse !== "en_cours" && (
+                      {peutRelancer && peutEtreRelance(depot, etats) && (
                         <Button
                           size="sm"
                           variant="ghost"
                           onClick={() => relancer(depot)}
-                          disabled={relance === depot.id}
+                          disabled={relance !== null}
                         >
                           <RefreshCw className="size-4" />
                           Réanalyser

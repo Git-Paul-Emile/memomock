@@ -6,7 +6,7 @@
 import { apiDelete, apiFind, apiPatch, apiPost } from "@/lib/api";
 import type { PageStandard } from "@/types";
 
-import { pagesACreer } from "./bibliotheque";
+import { CORPS_DU_TEXTE, pagesACreer } from "./bibliotheque";
 
 export class PageError extends Error {
   constructor(
@@ -32,6 +32,11 @@ const normaliser = (s: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+// Une page portant l'un de ces titres ferait double emploi avec le livrable du corps du texte.
+const TITRES_DU_CORPS = new Set(
+  ["Développement", "Corps du texte", CORPS_DU_TEXTE.titre].map(normaliser)
+);
+
 /** Contrôles d'une page saisie (fonction pure). */
 export function verifierPage(
   donnees: DonneesPage,
@@ -44,14 +49,19 @@ export function verifierPage(
   if (!donnees.categorie.trim()) return new PageError("Indiquez une catégorie.", "categorie");
   if (donnees.description.length > 600)
     return new PageError("600 caractères maximum.", "description");
+  if (TITRES_DU_CORPS.has(normaliser(titre))) {
+    return new PageError("Le corps du texte est déjà ajouté à chaque profil.", "titre");
+  }
   if (autres.some((p) => p.id !== idModifie && normaliser(p.titre) === normaliser(titre))) {
     return new PageError("Une page porte déjà ce titre.", "titre");
   }
   return null;
 }
 
-export function chargerPages(encadrantId: string): Promise<PageStandard[]> {
-  return apiFind<PageStandard>("pages-standard", { encadrantId, _sort: "ordre" });
+export async function chargerPages(encadrantId: string): Promise<PageStandard[]> {
+  const pages = await apiFind<PageStandard>("pages-standard", { encadrantId, _sort: "ordre" });
+  // Les comptes créés auparavant ont encore « Développement » parmi leurs pages.
+  return pages.filter((p) => p.modele !== CORPS_DU_TEXTE.modele);
 }
 
 /** Crée les pages de la bibliothèque manquantes (à l'inscription, ou « Restaurer »). */

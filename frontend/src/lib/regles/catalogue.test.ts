@@ -39,6 +39,7 @@ const reglage = (r: Partial<ReglageOption>): ReglageOption => ({
   updatedAt: "",
   ...r,
 });
+const LIVRABLES = new Set(["STR-INTRO", "STR-CONCLUSION"]);
 const dans = (c: ReturnType<typeof construireCatalogue>, regleId: string, id: string) =>
   c.find((r) => r.id === regleId)!.options.find((o) => o.id === id)!;
 
@@ -74,15 +75,15 @@ describe("catalogue « Mes règles »", () => {
     expect(dans(c, "presentation", "PRE-FORMAT").masquee).toBe(true);
     expect(optionParId("PRE-INTERLIGNE")!.libelle).toBe("Interligne");
 
-    const choisie = selectionner(interligne);
+    const choisie = selectionner(interligne, LIVRABLES);
     expect(choisie.parametres).toEqual({ interligne: "2" });
     const enregistree = optionEnregistree(choisie, "presentation")!;
     expect(consigneRegle(enregistree, choisie.parametres, "master")).toMatch(/Interligne double/);
     expect(enregistree.description).toBe("Bien aéré.");
     // Valeur changée dans le profil : conservée quand les textes sont remis à jour.
-    expect(selectionner(interligne, { ...choisie, parametres: { interligne: "1" } })).toMatchObject(
-      { parametres: { interligne: "1" }, textes: { libelle: "Interligne maison" } }
-    );
+    expect(
+      selectionner(interligne, LIVRABLES, { ...choisie, parametres: { interligne: "1" } })
+    ).toMatchObject({ parametres: { interligne: "1" }, textes: { libelle: "Interligne maison" } });
   });
 
   it("un profil garde ses options même si « Mes règles » change ensuite", () => {
@@ -93,7 +94,13 @@ describe("catalogue « Mes règles »", () => {
     });
     const profil = {
       ...profilDeTest(["STR-INTRO"]),
-      regles: [{ regleId: "r1", libelle: "Éthique", options: [selectionner(dans(c, "r1", "o1"))] }],
+      regles: [
+        {
+          regleId: "r1",
+          libelle: "Éthique",
+          options: [selectionner(dans(c, "r1", "o1"), LIVRABLES)],
+        },
+      ],
     };
     const [r] = reglesDuProfil(profil);
     expect(r).toMatchObject({
@@ -105,7 +112,31 @@ describe("catalogue « Mes règles »", () => {
 
   it("ne recopie rien pour une option standard non modifiée", () => {
     const c = construireCatalogue({ regles: [], options: [], reglages: [] });
-    expect(selectionner(dans(c, "langue", "LAN-NOUS"))).toEqual({ optionId: "LAN-NOUS" });
+    expect(selectionner(dans(c, "langue", "LAN-NOUS"), LIVRABLES)).toEqual({
+      optionId: "LAN-NOUS",
+    });
+  });
+
+  it("propose dans un profil le lieu choisi dans « Mes règles », limité aux pages du profil", () => {
+    const avecLieu = (lieu: ReglageOption["lieu"]) =>
+      dans(
+        construireCatalogue({
+          regles: [],
+          options: [],
+          reglages: [reglage({ optionId: "LAN-TON", lieu })],
+        }),
+        "langue",
+        "LAN-TON"
+      );
+    const option = avecLieu(["STR-INTRO", "STR-RESUME"]);
+    expect(option.modifiee).toBe(true);
+    const choisie = selectionner(option, LIVRABLES);
+    expect(choisie.lieu).toEqual(["STR-INTRO"]);
+    expect(optionEnregistree(choisie, "langue")?.lieu).toEqual(["STR-INTRO"]);
+    expect(selectionner(avecLieu(["STR-RESUME"]), LIVRABLES).lieu).toBeUndefined();
+    // Le choix fait dans le profil l'emporte, y compris le retour aux pages habituelles.
+    expect(selectionner(option, LIVRABLES, { ...choisie, lieu: "toutes" }).lieu).toBe("toutes");
+    expect(selectionner(option, LIVRABLES, { ...choisie, lieu: null }).lieu).toBeUndefined();
   });
 
   it("contrôle les saisies", () => {

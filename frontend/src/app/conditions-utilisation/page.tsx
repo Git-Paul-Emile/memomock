@@ -25,15 +25,16 @@ export default function ConditionsUtilisationPage() {
             L&apos;analyse signale des écarts aux règles sélectionnées par l&apos;encadreur et
             propose des corrections. Elle peut se tromper, ne modifie jamais le document et ne
             constitue ni une note ni une validation académique. Les règles qui n&apos;ont pas pu
-            être évaluées sont indiquées comme telles.
+            être évaluées sont indiquées comme telles. L&apos;état « Terminé » signifie que toutes
+            les règles vérifiées sont respectées ; il ne remplace pas la décision de
+            l&apos;encadreur.
           </p>
         </section>
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">Comptes</h2>
           <p>
-            L&apos;encadreur est responsable des comptes qu&apos;il crée (étudiants importés,
-            encadreurs supplémentaires) et de la diffusion des identifiants. Chaque utilisateur
-            garde ses identifiants confidentiels.
+            L&apos;encadreur est responsable des comptes étudiants qu&apos;il crée et de la
+            diffusion des identifiants. Chaque utilisateur garde ses identifiants confidentiels.
           </p>
         </section>
         <section className="space-y-2">

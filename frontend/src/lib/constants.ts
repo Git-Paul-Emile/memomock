@@ -37,9 +37,11 @@ export const NAV_ENCADRANT: readonly ElementNavigation[] = [
   { href: "/encadrant/pages", label: "Pages standard", icon: "FileText" },
   { href: "/encadrant/regles", label: "Mes règles", icon: "Library" },
   { href: "/encadrant/classes", label: "Classes et groupes", icon: "Users" },
+  { href: "/encadrant/emails", label: "E-mails envoyés", icon: "Mail" },
 ];
 
 export const NAV_ETUDIANT: readonly ElementNavigation[] = [
+  { href: "/etudiant/memoire", label: "Mon mémoire", icon: "BookOpen" },
   { href: "/etudiant/suivi", label: "Mon suivi", icon: "FolderKanban" },
   { href: "/etudiant/depot", label: "Déposer un document", icon: "Upload" },
   { href: "/etudiant/versions", label: "Versions et analyses", icon: "History" },

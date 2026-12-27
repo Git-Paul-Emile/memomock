@@ -3,13 +3,13 @@
  *
  * Chaque vérification reçoit le texte de la partie examinée et renvoie un verdict :
  * respectée, non respectée (avec constats localisés) ou non évaluée (avec la raison). Elles ne
- * devinent jamais : quand l'information manque (mise en forme d'un PDF, par exemple), la règle
+ * devinent jamais : quand l'information manque dans le fichier, la règle
  * est « non évaluée » et l'étudiant sait pourquoi.
  *
  * Les extraits renvoyés sont recopiés tels quels du texte, pour pouvoir être surlignés.
  */
 
-import type { MiseEnForme, Niveau, SectionDetectee } from "@/types";
+import type { MiseEnForme, Niveau, SectionDetectee, TitrePlan } from "@/types";
 
 import { FORMATS_PAGE } from "@/lib/regles/bibliotheque";
 
@@ -40,15 +40,23 @@ export interface EntreeVerification {
   miseEnForme: MiseEnForme | null;
   niveau: Niveau;
   complet: boolean;
+  // Chapitres du plan retrouvés dans le document (absent si l'étudiant n'a pas de plan).
+  chapitres?: { titre: string; longueur: number }[];
 }
 
 export const CONSTATS_MAX_PAR_REGLE = 5;
 
 const OK: Verdict = { statut: "respectee" };
-const ProblemeDocx = (explication: string): Verdict => ({ statut: "non_evaluee", explication });
-const SANS_DOCX =
-  "Cette mise en forme ne peut pas être lue dans un PDF. Déposez la version .docx pour qu'elle soit contrôlée.";
-const SUFFIXE_ESTIMATION = " (mesure estimée sur le PDF)";
+const introuvable = (explication: string): Verdict => ({ statut: "non_evaluee", explication });
+const TOLERANCE = {
+  marge: 0.3,
+  interligne: 0.1,
+  taille: 0,
+  part: 0.8,
+  retrait: 0.6,
+  retraitCm: 0.2,
+  espacement: 2,
+};
 
 /**
  * Équivalents métriques des polices courantes : quand une police n'est pas installée (Linux,
@@ -122,6 +130,9 @@ const dansPlages = (i: number, plages: [number, number][]) =>
 // En dessous, la page est considérée comme vide : un chapitre d'une seule phrase ne développe rien.
 const MOTS_MIN_DEVELOPPEMENT = 50;
 
+/** Contrôle « contenu attendu » d'un chapitre du plan de l'étudiant. */
+export const REGLE_CHAPITRE = "STR-CHAPITRE";
+
 function verifierStructure(e: EntreeVerification): Verdict {
   const t = e.extraitCible;
   switch (e.regleId) {
@@ -182,17 +193,21 @@ function verifierStructure(e: EntreeVerification): Verdict {
       }
       return OK;
     }
+    case REGLE_CHAPITRE:
     case "STR-DEVELOPPEMENT": {
+      const chapitre = e.regleId === REGLE_CHAPITRE;
       const mots = t.split(/\s+/).filter(Boolean).length;
       if (mots < MOTS_MIN_DEVELOPPEMENT) {
         return nonRespectee([
           {
-            erreur: `Le développement ne compte que ${mots} mot(s).`,
-            emplacement: "Développement",
-            explication:
-              "Le développement est la partie centrale du travail, entre l'introduction générale et la conclusion générale : il doit développer le sujet.",
-            recommandation:
-              "Rédigez le corps du texte (parties, chapitres, sections) entre l'introduction et la conclusion.",
+            erreur: `${chapitre ? "Ce chapitre" : "Le développement"} ne compte que ${mots} mot(s).`,
+            emplacement: chapitre ? "Chapitre entier" : "Développement",
+            explication: chapitre
+              ? "Un chapitre doit développer le point annoncé par son titre."
+              : "Le développement est la partie centrale du travail, entre l'introduction générale et la conclusion générale : il doit développer le sujet.",
+            recommandation: chapitre
+              ? "Rédigez le contenu du chapitre avant de le déposer."
+              : "Rédigez le corps du texte (parties, chapitres, sections) entre l'introduction et la conclusion.",
           },
         ]);
       }
@@ -226,41 +241,16 @@ const virgule = (n: number) => String(Math.round(n * 100) / 100).replace(".", ",
 function verifierPresentation(e: EntreeVerification): Verdict {
   const mf = e.miseEnForme;
   const p = e.parametres;
-  // Sur un PDF, la mise en forme est mesurée (et non lue) : tolérances élargies et mention
-  // « estimée » dans les erreurs.
-  const estimee = mf?.estimee === true;
-  const suffixe = estimee ? SUFFIXE_ESTIMATION : "";
-  const tolerance = estimee
-    ? {
-        marge: 0.5,
-        interligne: 0.2,
-        taille: 0.5,
-        part: 0.75,
-        retrait: 0.5,
-        retraitCm: 0.3,
-        espacement: 3,
-      }
-    : {
-        marge: 0.3,
-        interligne: 0.1,
-        taille: 0,
-        part: 0.8,
-        retrait: 0.6,
-        retraitCm: 0.2,
-        espacement: 2,
-      };
-  const introuvable = (message: string): Verdict =>
-    ProblemeDocx(mf?.format === "pdf" ? `${message} ${SANS_DOCX}` : message);
   // Options qui ne dépendent pas (ou pas seulement) de la mise en forme du fichier.
   if (e.regleId === "PRE-TITRES") return verifierTitres(e);
   if (e.regleId === "PRE-FIGURES") return verifierFigures(e);
   if (e.regleId === "PRE-VOLUME") return verifierVolume(e);
-  if (!mf) return ProblemeDocx("Mise en forme du fichier introuvable.");
+  if (!mf) return introuvable("Mise en forme du fichier introuvable.");
   switch (e.regleId) {
     case "PRE-FORMAT": {
       const attendu = FORMATS_PAGE[p.format] ?? FORMATS_PAGE.A4;
       if (!mf.largeurPageMm || !mf.hauteurPageMm)
-        return ProblemeDocx("Dimensions de page introuvables.");
+        return introuvable("Dimensions de page introuvables.");
       const [l, h] = [
         Math.min(mf.largeurPageMm, mf.hauteurPageMm),
         Math.max(mf.largeurPageMm, mf.hauteurPageMm),
@@ -283,15 +273,15 @@ function verifierPresentation(e: EntreeVerification): Verdict {
       const constats: Constat[] = [];
       if (police.nom && !policeConforme(police.nom, p.police)) {
         constats.push({
-          erreur: `Police dominante « ${police.nom} » au lieu de ${p.police}${suffixe}.`,
+          erreur: `Police dominante « ${police.nom} » au lieu de ${p.police}.`,
           emplacement: "Corps du texte",
           explication: `Le corps du texte doit être écrit en ${p.police}.`,
           recommandation: `Appliquez ${p.police} au style « Normal » (Accueil > Styles > Normal > Modifier).`,
         });
       }
-      if (police.tailleDominantePt && !proche(police.tailleDominantePt, taille, tolerance.taille)) {
+      if (police.tailleDominantePt && !proche(police.tailleDominantePt, taille, TOLERANCE.taille)) {
         constats.push({
-          erreur: `Taille dominante ${virgule(police.tailleDominantePt)} pt au lieu de ${virgule(taille)} pt${suffixe}.`,
+          erreur: `Taille dominante ${virgule(police.tailleDominantePt)} pt au lieu de ${virgule(taille)} pt.`,
           emplacement: "Corps du texte",
           explication: `Le corps du texte doit être en ${virgule(taille)} pt.`,
           recommandation: `Réglez la taille du style « Normal » sur ${virgule(taille)} pt.`,
@@ -300,13 +290,9 @@ function verifierPresentation(e: EntreeVerification): Verdict {
       return nonRespectee(constats);
     }
     case "PRE-POLICE-TITRES": {
-      if (!mf.titres)
-        return ProblemeDocx(
-          "Les niveaux de titre ne sont pas conservés dans un PDF. Déposez la version .docx pour que leur police soit contrôlée."
-        );
-      const titres = mf.titres.filter((t) => t.niveau <= 3);
+      const titres = (mf.titres ?? []).filter((t) => t.niveau <= 3);
       if (titres.length === 0)
-        return ProblemeDocx(
+        return introuvable(
           "Aucun titre n'utilise les styles « Titre 1 », « Titre 2 » ou « Titre 3 » : leur police ne peut pas être contrôlée par niveau."
         );
       const constats = titres.flatMap((t): Constat[] => {
@@ -330,10 +316,10 @@ function verifierPresentation(e: EntreeVerification): Verdict {
     case "PRE-INTERLIGNE": {
       const attendu = Number(p.interligne);
       if (mf.interligneDominant === null) return introuvable("Interligne introuvable.");
-      if (proche(mf.interligneDominant, attendu, tolerance.interligne)) return OK;
+      if (proche(mf.interligneDominant, attendu, TOLERANCE.interligne)) return OK;
       return nonRespectee([
         {
-          erreur: `Interligne dominant de ${virgule(mf.interligneDominant)} au lieu de ${virgule(attendu)}${suffixe}.`,
+          erreur: `Interligne dominant de ${virgule(mf.interligneDominant)} au lieu de ${virgule(attendu)}.`,
           emplacement: "Corps du texte",
           explication: `L'interligne attendu pour le corps du texte est ${virgule(attendu)}.`,
           recommandation: `Accueil > Paragraphe > Interligne : ${virgule(attendu)} (sur le style « Normal »).`,
@@ -345,12 +331,12 @@ function verifierPresentation(e: EntreeVerification): Verdict {
         return introuvable("Pas assez de corps de texte pour mesurer l'alignement.");
       const justifie = p.alignement !== "gauche";
       const part = justifie ? mf.partJustifiee : 1 - mf.partJustifiee;
-      if (part >= tolerance.part) return OK;
+      if (part >= TOLERANCE.part) return OK;
       return nonRespectee([
         {
           erreur: justifie
-            ? `${Math.round(mf.partJustifiee * 100)} % ${estimee ? "des lignes pleines atteignent la marge droite" : "des paragraphes sont justifiés"} : le texte n'est pas justifié${suffixe}.`
-            : `${Math.round(mf.partJustifiee * 100)} % ${estimee ? "des lignes pleines atteignent la marge droite" : "des paragraphes sont justifiés"} : le texte devrait être aligné à gauche${suffixe}.`,
+            ? `${Math.round(mf.partJustifiee * 100)} % des paragraphes sont justifiés : le texte n'est pas justifié.`
+            : `${Math.round(mf.partJustifiee * 100)} % des paragraphes sont justifiés : le texte devrait être aligné à gauche.`,
           emplacement: "Corps du texte",
           explication: justifie
             ? "Le corps du texte doit être justifié."
@@ -373,9 +359,9 @@ function verifierPresentation(e: EntreeVerification): Verdict {
       };
       const constats: Constat[] = [];
       const cote = (nom: string, valeur: number, cible: number) => {
-        if (!proche(valeur, cible, tolerance.marge)) {
+        if (!proche(valeur, cible, TOLERANCE.marge)) {
           constats.push({
-            erreur: `Marge ${nom} de ${virgule(valeur)} cm au lieu de ${virgule(cible)} cm${suffixe}.`,
+            erreur: `Marge ${nom} de ${virgule(valeur)} cm au lieu de ${virgule(cible)} cm.`,
             emplacement: `Marge ${nom}`,
             explication: `La marge ${nom} attendue est de ${virgule(cible)} cm.`,
             recommandation: "Mise en page > Marges > Marges personnalisées.",
@@ -383,25 +369,14 @@ function verifierPresentation(e: EntreeVerification): Verdict {
         }
       };
       cote("haute", m.haut, attendu.haut);
-      // Sur un PDF, le texte d'une page s'arrête rarement pile sur la marge basse : il peut
-      // manquer jusqu'à une ligne. Une marge mesurée plus grande d'au plus une ligne est admise.
-      const hauteurLigneCm =
-        estimee && mf.police?.tailleDominantePt
-          ? (mf.police.tailleDominantePt * 1.15 * (mf.interligneDominant ?? 1.5) * 2.54) / 72
-          : 0;
-      if (!(
-        m.bas >= attendu.bas - tolerance.marge &&
-        m.bas <= attendu.bas + tolerance.marge + hauteurLigneCm
-      )) {
-        cote("basse", m.bas, attendu.bas);
-      }
+      cote("basse", m.bas, attendu.bas);
       cote("droite", m.droite, attendu.droite);
       // La reliure peut être réglée comme « marge de reliure » ou incluse dans la marge gauche.
       const gaucheTotale = m.gauche + m.reliure;
       const gaucheAttendue = attendu.gauche + attendu.reliure;
-      if (!proche(gaucheTotale, gaucheAttendue, tolerance.marge)) {
+      if (!proche(gaucheTotale, gaucheAttendue, TOLERANCE.marge)) {
         constats.push({
-          erreur: `Marge gauche + reliure de ${virgule(gaucheTotale)} cm au lieu de ${virgule(gaucheAttendue)} cm (${virgule(attendu.gauche)} cm + ${virgule(attendu.reliure)} cm de reliure)${suffixe}.`,
+          erreur: `Marge gauche + reliure de ${virgule(gaucheTotale)} cm au lieu de ${virgule(gaucheAttendue)} cm (${virgule(attendu.gauche)} cm + ${virgule(attendu.reliure)} cm de reliure).`,
           emplacement: "Marge gauche",
           explication: "La marge gauche doit inclure l'espace réservé à la reliure.",
           recommandation: `Mise en page > Marges personnalisées : gauche ${virgule(attendu.gauche)} cm et reliure ${virgule(attendu.reliure)} cm.`,
@@ -412,10 +387,10 @@ function verifierPresentation(e: EntreeVerification): Verdict {
     case "PRE-ESPACEMENT": {
       const attendu = Number(p.apres);
       if (mf.espacementApresDominantPt === null) return introuvable("Espacement introuvable.");
-      if (proche(mf.espacementApresDominantPt, attendu, tolerance.espacement)) return OK;
+      if (proche(mf.espacementApresDominantPt, attendu, TOLERANCE.espacement)) return OK;
       return nonRespectee([
         {
-          erreur: `Espacement après paragraphe de ${mf.espacementApresDominantPt} pt au lieu de ${attendu} pt${suffixe}.`,
+          erreur: `Espacement après paragraphe de ${mf.espacementApresDominantPt} pt au lieu de ${attendu} pt.`,
           emplacement: "Corps du texte",
           explication: `L'espacement attendu après chaque paragraphe est de ${attendu} pt.`,
           recommandation: `Paragraphe > Espacement > Après : ${attendu} pt (sur le style « Normal »).`,
@@ -427,9 +402,9 @@ function verifierPresentation(e: EntreeVerification): Verdict {
       if (mf.partRetraitPremiereLigne === null)
         return introuvable("Pas assez de paragraphes pour mesurer le retrait de première ligne.");
       const constats: Constat[] = [];
-      if (mf.partRetraitPremiereLigne < tolerance.retrait) {
+      if (mf.partRetraitPremiereLigne < TOLERANCE.retrait) {
         constats.push({
-          erreur: `${Math.round(mf.partRetraitPremiereLigne * 100)} % des paragraphes ont un retrait de première ligne (${Math.round(tolerance.retrait * 100)} % attendus)${suffixe}.`,
+          erreur: `${Math.round(mf.partRetraitPremiereLigne * 100)} % des paragraphes ont un retrait de première ligne (${Math.round(TOLERANCE.retrait * 100)} % attendus).`,
           emplacement: "Corps du texte",
           explication: "Le retrait de première ligne signale le début de chaque paragraphe.",
           recommandation: `Paragraphe > Retrait > Spécial : De 1re ligne, ${virgule(attendu)} cm (sur le style « Normal »).`,
@@ -437,10 +412,10 @@ function verifierPresentation(e: EntreeVerification): Verdict {
       } else if (
         mf.retraitDominantCm !== null &&
         mf.retraitDominantCm !== undefined &&
-        !proche(mf.retraitDominantCm, attendu, tolerance.retraitCm)
+        !proche(mf.retraitDominantCm, attendu, TOLERANCE.retraitCm)
       ) {
         constats.push({
-          erreur: `Retrait de première ligne de ${virgule(mf.retraitDominantCm)} cm au lieu de ${virgule(attendu)} cm${suffixe}.`,
+          erreur: `Retrait de première ligne de ${virgule(mf.retraitDominantCm)} cm au lieu de ${virgule(attendu)} cm.`,
           emplacement: "Corps du texte",
           explication: `Le retrait attendu est de ${virgule(attendu)} cm.`,
           recommandation: `Paragraphe > Retrait > Spécial : De 1re ligne, ${virgule(attendu)} cm.`,
@@ -450,7 +425,7 @@ function verifierPresentation(e: EntreeVerification): Verdict {
     }
     case "PRE-PAGINATION": {
       if (mf.numerotationPages === null || mf.numerotationPages === undefined) {
-        return ProblemeDocx("Impossible de déterminer si les pages sont numérotées.");
+        return introuvable("Impossible de déterminer si les pages sont numérotées.");
       }
       const lieu = p.position === "entete" ? "en haut de page" : "en bas de page";
       if (!mf.numerotationPages) {
@@ -468,7 +443,7 @@ function verifierPresentation(e: EntreeVerification): Verdict {
       if (p.position === "indifferent" || !position || position === p.position) return OK;
       return nonRespectee([
         {
-          erreur: `Numéros de page placés ${position === "entete" ? "en haut" : "en bas"} de page au lieu de ${lieu}${suffixe}.`,
+          erreur: `Numéros de page placés ${position === "entete" ? "en haut" : "en bas"} de page au lieu de ${lieu}.`,
           emplacement: position === "entete" ? "En-tête" : "Pied de page",
           explication: `Les numéros de page doivent figurer ${lieu}.`,
           recommandation: `Supprimez la numérotation actuelle puis Insertion > Numéro de page > ${p.position === "entete" ? "Haut de page" : "Bas de page"}.`,
@@ -486,8 +461,8 @@ const TITRE_DE_PARTIE =
   /^(chapitre\s+\S+|(premi[èe]re|deuxi[èe]me|seconde|troisi[èe]me|quatri[èe]me)\s+partie|partie\s+\S+|section\s+\d)/iu;
 const NUMEROTATIONS: Record<string, RegExp> = {
   decimale: /^\d+(\.\d+)*\.?\s/,
-  romaine: /^([IVXLC]+|[A-H]|\d+)\s*[.)\-–]\s/,
-  indifferente: /^((\d+(\.\d+)*|[IVXLC]+|[A-H])\s*[.)\-–]?\s)/,
+  romaine: /^(([IVXLC]+|[A-H]|\d+)\s*[.)\-–]|([IVXLC]+|[A-H])(\.([IVXLC]+|[A-Za-z]|\d+))+[.)]?)\s/,
+  indifferente: /^(\d+|[IVXLC]+|[A-H])(\.([IVXLC]+|[A-Za-z]|\d+))*\s*[.)\-–]?\s/,
 };
 const LIBELLES_NUMEROTATION: Record<string, string> = {
   decimale: "décimale (1., 1.1, 1.1.1)",
@@ -495,16 +470,57 @@ const LIBELLES_NUMEROTATION: Record<string, string> = {
   indifferente: "cohérente",
 };
 
+/** Titres dont le niveau dépasse de plus d'un celui du titre précédent (Titre 1 puis Titre 3). */
+function sautsDeNiveau(plan: TitrePlan[], complet: boolean): Constat[] {
+  return plan.flatMap((t, i): Constat[] => {
+    const precedent = plan[i - 1];
+    // Une partie déposée seule peut commencer à n'importe quel niveau.
+    if (!precedent && !complet) return [];
+    const attendu = (precedent?.niveau ?? 0) + 1;
+    if (t.niveau <= attendu) return [];
+    return [
+      {
+        erreur: precedent
+          ? `Saut de niveau : un titre de niveau ${t.niveau} suit directement un titre de niveau ${precedent.niveau}.`
+          : `Le premier titre du document est de niveau ${t.niveau} au lieu de 1.`,
+        extrait: t.titre,
+        explication: precedent
+          ? `« ${t.titre} » vient après « ${precedent.titre} » : il manque un titre de niveau ${attendu} entre les deux.`
+          : "La hiérarchie des titres commence au niveau 1.",
+        recommandation: `Appliquez le style « Titre ${attendu} » à ce titre${precedent ? `, ou ajoutez le titre de niveau ${attendu} manquant` : ""}.`,
+      },
+    ];
+  });
+}
+
 function verifierTitres(e: EntreeVerification): Verdict {
   const mf = e.miseEnForme;
-  if (mf?.format !== "docx") return ProblemeDocx(SANS_DOCX);
+  if (!mf) return introuvable("Mise en forme du fichier introuvable.");
+  if (mf.partTitresStyles === null) {
+    // Une courte page déposée seule peut ne pas avoir de titre, pas un document ou un développement.
+    const titresAttendus =
+      e.complet || e.sections.some((s) => s.livrableId === "STR-DEVELOPPEMENT" && s.trouvee);
+    if (!titresAttendus) return OK;
+    return nonRespectee([
+      {
+        erreur: "Aucun titre repéré dans le document.",
+        emplacement: "Ensemble du texte",
+        explication:
+          "Le texte doit être organisé en titres hiérarchisés. Aucun passage n'utilise un style de titre ni n'a l'apparence d'un titre.",
+        recommandation:
+          "Appliquez les styles « Titre 1 », « Titre 2 »... aux titres de vos chapitres et sections (Accueil > Styles).",
+      },
+    ]);
+  }
   const titres = e.extraitCible
     .split("\n")
     .filter((l) => l.startsWith("## "))
     .map((l) => l.slice(3).trim())
-    .filter((t) => !TITRES_NON_NUMEROTES.test(nettoyerTitre(t)) && !TITRES_NON_NUMEROTES.test(t));
+    .filter(
+      (t) => !TITRES_NON_NUMEROTES.test(nettoyerTitre(`## ${t}`)) && !TITRES_NON_NUMEROTES.test(t)
+    );
   const constats: Constat[] = [];
-  if (mf.partTitresStyles !== null && mf.partTitresStyles < 0.8) {
+  if (mf.partTitresStyles < 0.8) {
     constats.push({
       erreur: `${Math.round(mf.partTitresStyles * 100)} % des titres utilisent un style de titre (80 % attendus).`,
       emplacement: "Titres du document",
@@ -528,6 +544,7 @@ function verifierTitres(e: EntreeVerification): Verdict {
         "Numérotez vos titres avec une liste à plusieurs niveaux liée aux styles de titre (Accueil > Liste à plusieurs niveaux).",
     });
   }
+  constats.push(...sautsDeNiveau(mf.plan ?? [], e.complet));
   return nonRespectee(constats);
 }
 
@@ -643,7 +660,7 @@ function verifierVolume(e: EntreeVerification): Verdict {
 // --- Rigueur -------------------------------------------------------------------------------
 
 function verifierEquilibre(e: EntreeVerification): Verdict {
-  const liste = chapitres(e.complet ? e.texteComplet : e.extraitCible);
+  const liste = e.chapitres ?? chapitres(e.complet ? e.texteComplet : e.extraitCible);
   if (liste.length < 2)
     return { statut: "non_evaluee", explication: "Moins de deux chapitres identifiés." };
   const plusLong = liste.reduce((a, b) => (b.longueur > a.longueur ? b : a));

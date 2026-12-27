@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/table";
 import { useEncadrant } from "@/context/auth-context";
 import { useEspaceEncadrant } from "@/hooks/use-donnees";
-import { DialogueNouvelleClasse } from "@/components/classes/dialogue-nouvelle-classe";
+import { DialogueClasse } from "@/components/classes/dialogue-classe";
 import { telechargerModele } from "@/lib/import/modele";
 
 function ListeClasses() {
@@ -39,7 +39,7 @@ function ListeClasses() {
           Importer un fichier Excel
         </Link>
       </Button>
-      <DialogueNouvelleClasse encadrantId={encadrant.id} />
+      <DialogueClasse encadrantId={encadrant.id} />
     </>
   );
 

@@ -147,7 +147,7 @@ export const OPTIONS: readonly OptionRegle[] = [
     libelle: "Police et taille des titres",
     description: "Police et taille de chaque niveau de titre (Titre 1, Titre 2, Titre 3).",
     critere:
-      "Chaque titre utilisant les styles « Titre 1 » à « Titre 3 » a la police et la taille choisies pour son niveau (fichier .docx).",
+      "Chaque titre utilisant les styles « Titre 1 » à « Titre 3 » a la police et la taille choisies pour son niveau.",
     consigne:
       "Titres de niveau 1 en {police1}, {taille1} pt ; de niveau 2 en {police2}, {taille2} pt ; de niveau 3 en {police3}, {taille3} pt.",
     portee: "document",
@@ -294,9 +294,10 @@ export const OPTIONS: readonly OptionRegle[] = [
     regle: "presentation",
     libelle: "Hiérarchie et numérotation des titres",
     description: "Titres hiérarchisés par des styles et numérotés de façon cohérente.",
-    critere: "Les titres utilisent des styles de titre et suivent la numérotation choisie.",
+    critere:
+      "Les titres utilisent des styles de titre, sans saut de niveau (Titre 1 puis Titre 3), et suivent la numérotation choisie.",
     consigne:
-      "Titres hiérarchisés avec les styles de titre et numérotés {numerotation} ; résumé, sommaire, introduction, conclusion et bibliographie non numérotés.",
+      "Titres hiérarchisés avec les styles de titre, sans saut de niveau, et numérotés {numerotation} ; résumé, sommaire, introduction, conclusion et bibliographie non numérotés.",
     portee: "document",
     verification: "automatique",
     parametres: [

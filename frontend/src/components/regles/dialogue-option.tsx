@@ -23,9 +23,10 @@ import {
 } from "@/components/ui/select";
 import { useEnvoiRegle } from "@/hooks/use-envoi-regle";
 import type { RegleCatalogue } from "@/lib/regles/catalogue";
+import type { CiblePage } from "@/lib/pages/bibliotheque";
 import { idLivrable } from "@/lib/regles/profil";
 import { DESCRIPTION_MAX, LIBELLE_MAX, RegleError, enregistrerOption } from "@/lib/regles/service";
-import type { OptionEncadrant, PageStandard } from "@/types";
+import type { OptionEncadrant } from "@/types";
 
 import { ChampTexte } from "./champ-texte";
 
@@ -50,7 +51,7 @@ export function DialogueOption({
   encadrantId: string;
   regle: RegleCatalogue;
   option: OptionEncadrant | null;
-  pages: PageStandard[];
+  pages: CiblePage[];
   onFermer: () => void;
   onEnregistre: () => Promise<void>;
 }) {

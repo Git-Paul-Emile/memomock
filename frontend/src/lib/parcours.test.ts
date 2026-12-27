@@ -1,0 +1,300 @@
+/**
+ * Parcours complet, de l'inscription de l'encadreur au mémoire terminé, avec les vraies fonctions
+ * de l'application et de vrais fichiers .docx. Seules l'IA et la conservation du fichier dans le
+ * navigateur sont simulées. Chaque étape repart de ce que la précédente a enregistré.
+ */
+
+import JSZip from "jszip";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+import type { ReponseAnalyse, RequeteAnalyse } from "@/lib/ia/contrats";
+import { traiterRequete, type Base } from "@/lib/mock-db";
+import type { Classe, Depot, Etudiant, ProfilPedagogique, UtilisateurConnecte } from "@/types";
+
+const appelIa = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/ia/client", () => ({ analyserAvecIa: appelIa }));
+vi.mock("@/lib/stockage-fichiers", () => ({
+  enregistrerFichier: async () => undefined,
+  supprimerFichier: async () => undefined,
+}));
+
+import { apiFind, apiGet, apiPatch, apiPost } from "@/lib/api";
+import {
+  AuthError,
+  connecterEncadrant,
+  connecterEtudiant,
+  deconnecter,
+  inscrireEncadrant,
+  lireSession,
+  trouverClasseParCode,
+} from "@/lib/auth";
+import { supprimerClasse } from "@/lib/classes";
+import { DepotError, classeADesDepots, deposer, profilVerrouille } from "@/lib/depots";
+import {
+  chargerEspaceEncadrant,
+  chargerSuiviEtudiant,
+  situationEtudiant,
+} from "@/hooks/use-donnees";
+import { ajouterEtudiant, creerClasse } from "@/lib/import/service";
+import { enregistrerMemoire } from "@/lib/memoire";
+import { chargerPages } from "@/lib/pages/service";
+import { selectionner } from "@/lib/regles/catalogue";
+import { avecCorpsDuTexte, construireLivrables, validerProfil } from "@/lib/regles/profil";
+import { chargerCatalogue } from "@/lib/regles/service";
+
+const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+
+/** Fichier Word minimal : [titre, texte] par partie, titres en style « Titre 1 ». */
+async function word(...parties: [string, string][]): Promise<File> {
+  const p = (texte: string, style = "") =>
+    `<w:p>${style && `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>`}<w:r><w:t>${texte}</w:t></w:r></w:p>`;
+  const zip = new JSZip();
+  zip.file(
+    "[Content_Types].xml",
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>'
+  );
+  zip.file(
+    "word/styles.xml",
+    `<w:styles xmlns:w="${W}"><w:style w:type="paragraph" w:styleId="Titre1"><w:name w:val="heading 1"/></w:style></w:styles>`
+  );
+  zip.file(
+    "word/document.xml",
+    `<w:document xmlns:w="${W}"><w:body>${parties.map(([t, x]) => p(t, "Titre1") + p(x)).join("")}</w:body></w:document>`
+  );
+  return new File([await zip.generateAsync({ type: "arraybuffer" })], "memoire.docx");
+}
+
+const INTRO: [string, string] = ["Introduction générale", "Le sujet est posé. ".repeat(20).trim()];
+const CADRE: [string, string] = [
+  "Chapitre 1 : Cadre",
+  "Les notions sont définies. ".repeat(20).trim(),
+];
+const TERRAIN: [string, string] = [
+  "Chapitre 2 : Terrain",
+  "Les mesures sont décrites. ".repeat(20).trim(),
+];
+const CONCLUSION: [string, string] = [
+  "Conclusion générale",
+  "Le bilan est dressé. ".repeat(20).trim(),
+];
+
+describe("parcours complet", () => {
+  let base: Base;
+  let encadreur: UtilisateurConnecte;
+  let classe: Classe;
+  let profil: ProfilPedagogique;
+  let identifiants: { codeClasse: string; identifiant: string };
+  let etudiant: UtilisateurConnecte;
+  // Partie dans laquelle l'IA simulée trouve une faute.
+  let fautive: string | null = null;
+
+  const suivi = () => chargerSuiviEtudiant(etudiant.id);
+  const situation = async () => {
+    const espace = await chargerEspaceEncadrant(encadreur.id);
+    return situationEtudiant(espace, espace.etudiants[0])!;
+  };
+  const etat = async (livrableId: string) =>
+    (await suivi()).etats.find((e) => e.livrableId === livrableId)?.etat;
+  async function deposerFichier(fichier: File, livrableId: string | null): Promise<Depot> {
+    const { classe: c, profilClasse } = await suivi();
+    return deposer({
+      etudiantId: etudiant.id,
+      classeId: c.id,
+      profil: profilClasse!,
+      fichier,
+      type: livrableId ? "partiel" : "complet",
+      livrableId,
+    });
+  }
+
+  beforeAll(() => {
+    localStorage.clear();
+    base = Object.fromEntries(
+      [
+        "users",
+        "profils",
+        "classes",
+        "memoires",
+        "groupes",
+        "emails",
+        "depots",
+        "contenus-depots",
+        "analyses",
+        "etats-livrables",
+        "pages-standard",
+        "regles-encadrant",
+        "options-encadrant",
+        "reglages-options",
+      ].map((c) => [c, []])
+    );
+    appelIa.mockImplementation(async (q: RequeteAnalyse): Promise<ReponseAnalyse> => ({
+      source: "gemini",
+      modele: "test",
+      verdicts: q.constats.map((c) => ({ constatId: c.id, confirme: false, justification: null })),
+      evaluations: q.regles.flatMap((r) =>
+        r.parties.map((livrableId) => {
+          const faute = r.id === "LAN-ORTHOGRAPHE" && livrableId === fautive;
+          return {
+            regleId: r.id,
+            livrableId,
+            statut: faute ? ("non_respectee" as const) : ("respectee" as const),
+            erreur: faute ? "Faute d'accord." : null,
+            extrait: null,
+            explication: faute ? "Le sujet est au pluriel." : null,
+            recommandation: faute ? "Accordez le verbe." : null,
+          };
+        })
+      ),
+    }));
+    vi.stubGlobal("fetch", async (adresse: string, init?: RequestInit) => {
+      const url = new URL(adresse, "http://localhost:4000");
+      const r = traiterRequete(
+        base,
+        init?.method ?? "GET",
+        url.pathname.split("/").filter(Boolean).map(decodeURIComponent),
+        url.searchParams,
+        init?.body ? JSON.parse(String(init.body)) : null
+      );
+      return new Response(r.status === 204 ? null : JSON.stringify(r.corps), { status: r.status });
+    });
+  });
+  afterAll(() => vi.unstubAllGlobals());
+
+  it("1. l'encadreur s'inscrit, se déconnecte et se reconnecte", async () => {
+    const compte = {
+      nom: "Diop",
+      prenom: "Awa",
+      email: "Awa@Exemple.org",
+      motDePasse: "motdepasse",
+    };
+    await inscrireEncadrant(compte);
+    await expect(inscrireEncadrant(compte)).rejects.toThrow(AuthError);
+    deconnecter();
+    expect(lireSession()).toBeNull();
+    await expect(connecterEncadrant("awa@exemple.org", "faux")).rejects.toThrow(/incorrect/);
+    encadreur = await connecterEncadrant("awa@exemple.org", "motdepasse");
+    expect(await chargerPages(encadreur.id)).toHaveLength(11);
+  });
+
+  it("2. il crée un profil avec un plan libre", async () => {
+    const [pages, catalogue] = await Promise.all([
+      chargerPages(encadreur.id),
+      chargerCatalogue(encadreur.id),
+    ]);
+    const livrables = avecCorpsDuTexte(
+      construireLivrables(
+        pages.filter((p) => ["STR-INTRO", "STR-CONCLUSION"].includes(p.modele ?? ""))
+      )
+    );
+    const option = catalogue
+      .find((r) => r.id === "langue")!
+      .options.find((o) => o.id === "LAN-ORTHOGRAPHE")!;
+    const brouillon = {
+      encadrantId: encadreur.id,
+      nom: "Master Droit",
+      niveau: "master" as const,
+      filiere: "Droit",
+      livrables,
+      regles: [
+        {
+          regleId: "langue",
+          options: [selectionner(option, new Set(livrables.map((l) => l.id)))],
+        },
+      ],
+      plan: { type: "libre" as const, min: 2, max: 4 },
+    };
+    expect(validerProfil(brouillon)).toEqual([]);
+    profil = await apiPost<ProfilPedagogique>("profils", brouillon);
+  });
+
+  it("3. il crée une classe, y inscrit un étudiant et lui attribue le profil", async () => {
+    classe = await creerClasse("Master 1 Droit", encadreur.id);
+    identifiants = await ajouterEtudiant(
+      classe,
+      { nom: "Fall", prenom: "Modou", email: "modou@exemple.org" },
+      encadreur.id,
+      "http://localhost/login"
+    );
+    const [email] = await apiFind<{ corps: string }>("emails", { expediteurId: encadreur.id });
+    expect(email.corps).toContain(identifiants.identifiant);
+    await apiPatch("classes", classe.id, { profilId: profil.id });
+    deconnecter();
+  });
+
+  it("4. l'étudiant se connecte avec les identifiants reçus", async () => {
+    await expect(trouverClasseParCode("CL-FAUX")).rejects.toThrow(AuthError);
+    const trouvee = await trouverClasseParCode(identifiants.codeClasse.toLowerCase());
+    await expect(connecterEtudiant(trouvee.id, "ET-FAUX")).rejects.toThrow(/incorrect/);
+    etudiant = await connecterEtudiant(trouvee.id, identifiants.identifiant);
+    expect((await suivi()).memoire).toBeNull();
+    expect(await situation()).toMatchObject({ theme: null, aCompleter: true, termine: false });
+  });
+
+  it("5. il doit indiquer son thème et ses chapitres avant de déposer", async () => {
+    await expect(deposerFichier(await word(INTRO), "STR-INTRO")).rejects.toThrow(DepotError);
+    await enregistrerMemoire(etudiant.id, (await suivi()).profilClasse!, {
+      theme: "Le bail commercial",
+      parties: [
+        { id: "ch1", titre: "Cadre" },
+        { id: "ch2", titre: "Terrain" },
+      ],
+    });
+    expect((await suivi()).profil!.livrables.map((l) => l.nom)).toEqual([
+      "Introduction générale",
+      "Cadre",
+      "Terrain",
+      "Conclusion générale",
+    ]);
+    expect(await situation()).toMatchObject({ theme: "Le bail commercial", aCompleter: false });
+  });
+
+  it("6. il dépose ses parties ; le profil se verrouille au premier dépôt", async () => {
+    expect(await profilVerrouille(profil.id)).toBe(false);
+    await expect(
+      deposerFichier(new File(["%PDF-1.7"], "memoire.pdf"), "STR-INTRO")
+    ).rejects.toThrow(/Word/);
+    expect(await profilVerrouille(profil.id)).toBe(false);
+    await deposerFichier(await word(INTRO), "STR-INTRO");
+    expect(await profilVerrouille(profil.id)).toBe(true);
+    expect(await classeADesDepots(classe.id)).toBe(true);
+    await deposerFichier(await word(CADRE), "ch1");
+    await deposerFichier(await word(CONCLUSION), "STR-CONCLUSION");
+    expect(await etat("ch1")).toBe("conforme");
+  });
+
+  it("7. il corrige un chapitre à revoir et dépose une nouvelle version", async () => {
+    fautive = "ch2";
+    await deposerFichier(await word(TERRAIN), "ch2");
+    expect(await etat("ch2")).toBe("a_revoir");
+    const { analyses } = await suivi();
+    expect(analyses.at(-1)!.resultats.find((r) => r.erreur)).toMatchObject({
+      erreur: "Faute d'accord.",
+      recommandation: "Accordez le verbe.",
+    });
+    fautive = null;
+    await deposerFichier(await word([TERRAIN[0], `${TERRAIN[1]} Corrigé.`]), "ch2");
+    expect(await etat("ch2")).toBe("conforme");
+    expect(await situation()).toMatchObject({ resteDocument: true, termine: false });
+  });
+
+  it("8. il réunit ses parties : le mémoire est terminé, sans relecture inutile par l'IA", async () => {
+    appelIa.mockClear();
+    const complet = await word(INTRO, CADRE, [TERRAIN[0], `${TERRAIN[1]} Corrigé.`], CONCLUSION);
+    const depot = await deposerFichier(complet, null);
+    expect(depot).toMatchObject({ numero: 6, statutAnalyse: "terminee" });
+    expect(appelIa).not.toHaveBeenCalled();
+    expect(await situation()).toMatchObject({ pourcentage: 100, termine: true });
+  });
+
+  it("9. l'encadreur retrouve le travail, et la suppression de la classe ne laisse rien", async () => {
+    const { theme, termine } = await situation();
+    expect([theme, termine]).toEqual(["Le bail commercial", true]);
+    expect(await apiGet<Etudiant>("users", etudiant.id)).toMatchObject({ nom: "Fall" });
+    await supprimerClasse(classe);
+    for (const c of ["classes", "memoires", "emails", "depots", "contenus-depots", "analyses"])
+      expect(base[c], c).toEqual([]);
+    expect(base["etats-livrables"]).toEqual([]);
+    expect(base.users.map((u) => u.id)).toEqual([encadreur.id]);
+    expect(await profilVerrouille(profil.id)).toBe(false);
+  });
+});

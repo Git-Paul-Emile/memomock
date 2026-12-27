@@ -71,13 +71,6 @@ export const PAGES_PAR_DEFAUT: readonly PageParDefaut[] = [
     obligatoireParDefaut: true,
   },
   {
-    modele: "STR-DEVELOPPEMENT",
-    titre: "Développement (corps du texte)",
-    description:
-      "Partie centrale du document, située entre l'introduction générale et la conclusion générale (parties, chapitres, sections).",
-    obligatoireParDefaut: true,
-  },
-  {
     modele: "STR-CONCLUSION",
     titre: "Conclusion générale",
     description: "Rappelle les résultats, répond à la problématique et ouvre des perspectives.",
@@ -97,8 +90,32 @@ export const PAGES_PAR_DEFAUT: readonly PageParDefaut[] = [
   },
 ];
 
-const PAR_MODELE = new Map(PAGES_PAR_DEFAUT.map((p) => [p.modele, p]));
+/**
+ * Corps du texte, entre l'introduction et la conclusion. Ce n'est pas une page standard :
+ * l'encadreur ne la choisit pas, elle est ajoutée à chaque profil (lib/regles/profil.ts).
+ */
+export const CORPS_DU_TEXTE: PageParDefaut = {
+  modele: "STR-DEVELOPPEMENT",
+  titre: "Développement (corps du texte)",
+  description:
+    "Partie centrale du document, située entre l'introduction générale et la conclusion générale (parties, chapitres, sections).",
+  obligatoireParDefaut: true,
+};
 
+/** Toutes les parties que le moteur sait repérer dans un document. */
+export const PARTIES_RECONNUES: readonly PageParDefaut[] = [...PAGES_PAR_DEFAUT, CORPS_DU_TEXTE];
+
+export type CiblePage = Pick<PageStandard, "id" | "modele" | "titre">;
+
+/** Endroits qu'une option peut viser : les pages de l'encadreur et le corps du texte. */
+export function ciblesPossibles(pages: CiblePage[]): CiblePage[] {
+  const { modele, titre } = CORPS_DU_TEXTE;
+  return [...pages, { id: modele, modele, titre }];
+}
+
+const PAR_MODELE = new Map(PARTIES_RECONNUES.map((p) => [p.modele, p]));
+
+/** Page de la bibliothèque, ou corps du texte, correspondant à un modèle. */
 export function pageParDefaut(modele: string): PageParDefaut | undefined {
   return PAR_MODELE.get(modele as ModelePage);
 }

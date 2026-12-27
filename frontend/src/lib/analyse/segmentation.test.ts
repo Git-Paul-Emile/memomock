@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { PAGES_PAR_DEFAUT } from "@/lib/pages/bibliotheque";
+import { PARTIES_RECONNUES } from "@/lib/pages/bibliotheque";
 
 import { MEMOIRE } from "./fixtures";
 import { chapitres, nettoyerTitre, segmenter } from "./segmentation";
 
-const IDS = PAGES_PAR_DEFAUT.map((p) => p.modele!);
+const IDS = PARTIES_RECONNUES.map((p) => p.modele!);
 const section = (id: string) => {
   const s = segmenter(MEMOIRE, IDS).find((x) => x.livrableId === id)!;
   return { ...s, texte: MEMOIRE.slice(s.debut, s.fin) };
@@ -53,5 +53,12 @@ describe("segmentation", () => {
   it("retire marqueurs et numérotation des titres", () => {
     expect(nettoyerTitre("## 1.2 - Résumé")).toBe("Résumé");
     expect(nettoyerTitre("## II. Conclusion")).toBe("Conclusion");
+    expect(nettoyerTitre("## 1.1 Contexte")).toBe("Contexte");
+    expect(nettoyerTitre("## 1 Introduction générale")).toBe("Introduction générale");
+    expect(nettoyerTitre("## I Introduction générale")).toBe("Introduction générale");
+    expect(nettoyerTitre("## II.A.1 Contexte")).toBe("Contexte");
+    // Sans marqueur de titre, un nombre peut commencer une phrase ; une lettre seule aussi.
+    expect(nettoyerTitre("12 étudiants ont répondu")).toBe("12 étudiants ont répondu");
+    expect(nettoyerTitre("## A propos du corpus")).toBe("A propos du corpus");
   });
 });

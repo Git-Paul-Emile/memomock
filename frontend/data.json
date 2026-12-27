@@ -329,7 +329,7 @@
         },
         {
           "id": "STR-DEVELOPPEMENT",
-          "pageId": "page-enc-sow-developpement",
+          "pageId": "STR-DEVELOPPEMENT",
           "modele": "STR-DEVELOPPEMENT",
           "nom": "Développement (corps du texte)",
           "description": "Partie centrale du document, située entre l'introduction générale et la conclusion générale (parties, chapitres, sections).",
@@ -368,6 +368,11 @@
           "ordre": 10
         }
       ],
+      "plan": {
+        "type": "libre",
+        "min": 2,
+        "max": 5
+      },
       "createdAt": "2026-11-03T09:00:00.000Z",
       "updatedAt": "2026-11-03T09:00:00.000Z"
     },
@@ -441,7 +446,7 @@
         },
         {
           "id": "STR-DEVELOPPEMENT",
-          "pageId": "page-enc-sow-developpement",
+          "pageId": "STR-DEVELOPPEMENT",
           "modele": "STR-DEVELOPPEMENT",
           "nom": "Développement (corps du texte)",
           "description": "Partie centrale du document, située entre l'introduction générale et la conclusion générale (parties, chapitres, sections).",
@@ -470,6 +475,23 @@
           "ordre": 4
         }
       ],
+      "plan": {
+        "type": "impose",
+        "parties": [
+          {
+            "id": "partie-theorie",
+            "titre": "Cadre théorique et conceptuel"
+          },
+          {
+            "id": "partie-methode",
+            "titre": "Cadre méthodologique"
+          },
+          {
+            "id": "partie-resultats",
+            "titre": "Présentation et analyse des résultats"
+          }
+        ]
+      },
       "createdAt": "2026-11-04T09:00:00.000Z",
       "updatedAt": "2026-11-04T09:00:00.000Z"
     }
@@ -490,6 +512,46 @@
       "profilId": null,
       "encadrantId": "enc-sow",
       "createdAt": "2026-11-05T09:00:00.000Z"
+    }
+  ],
+  "memoires": [
+    {
+      "id": "etu-awa-ba",
+      "etudiantId": "etu-awa-ba",
+      "theme": "Concevoir une plateforme de suivi des mémoires académiques assistée par l'intelligence artificielle",
+      "parties": [
+        {
+          "id": "partie-awa-ba-1",
+          "titre": "État de l'art"
+        },
+        {
+          "id": "partie-awa-ba-2",
+          "titre": "Conception"
+        }
+      ],
+      "createdAt": "2026-11-06T09:00:00.000Z",
+      "updatedAt": "2026-11-06T09:00:00.000Z"
+    },
+    {
+      "id": "etu-moussa-diop",
+      "etudiantId": "etu-moussa-diop",
+      "theme": "Assister l'encadreur dans le suivi à distance des mémoires",
+      "parties": [
+        {
+          "id": "partie-moussa-diop-1",
+          "titre": "Le suivi des mémoires aujourd'hui"
+        },
+        {
+          "id": "partie-moussa-diop-2",
+          "titre": "Analyse des besoins des encadreurs"
+        },
+        {
+          "id": "partie-moussa-diop-3",
+          "titre": "Proposition et essai d'un outil"
+        }
+      ],
+      "createdAt": "2026-11-06T09:00:00.000Z",
+      "updatedAt": "2026-11-06T09:00:00.000Z"
     }
   ],
   "groupes": [
@@ -583,7 +645,6 @@
       "numero": 1,
       "type": "complet",
       "livrableId": null,
-      "nomFichier": "memoire-awa-ba-v1.docx",
       "tailleOctets": 52434,
       "format": "docx",
       "miseEnForme": {
@@ -622,7 +683,19 @@
       },
       "statutAnalyse": "terminee",
       "analyseId": "analyse-depot-awa-1",
-      "createdAt": "2026-11-20T14:00:00.000Z"
+      "createdAt": "2026-11-20T14:00:00.000Z",
+      "parties": [
+        {
+          "id": "partie-awa-ba-1",
+          "titre": "État de l'art"
+        },
+        {
+          "id": "partie-awa-ba-2",
+          "titre": "Conception"
+        }
+      ],
+      "nomFichier": "memoire-awa-ba-v1.docx",
+      "theme": "Concevoir une plateforme de suivi des mémoires académiques assistée par l'intelligence artificielle"
     },
     {
       "id": "depot-awa-2",
@@ -632,7 +705,6 @@
       "numero": 2,
       "type": "complet",
       "livrableId": null,
-      "nomFichier": "memoire-awa-ba-v2.docx",
       "tailleOctets": 52494,
       "format": "docx",
       "miseEnForme": {
@@ -671,7 +743,19 @@
       },
       "statutAnalyse": "terminee",
       "analyseId": "analyse-depot-awa-2",
-      "createdAt": "2026-11-27T14:00:00.000Z"
+      "createdAt": "2026-11-27T14:00:00.000Z",
+      "parties": [
+        {
+          "id": "partie-awa-ba-1",
+          "titre": "État de l'art"
+        },
+        {
+          "id": "partie-awa-ba-2",
+          "titre": "Conception"
+        }
+      ],
+      "nomFichier": "memoire-awa-ba-v2.docx",
+      "theme": "Concevoir une plateforme de suivi des mémoires académiques assistée par l'intelligence artificielle"
     },
     {
       "id": "depot-moussa-1",
@@ -681,7 +765,6 @@
       "numero": 1,
       "type": "partiel",
       "livrableId": "STR-INTRO",
-      "nomFichier": "introduction-moussa-diop.docx",
       "tailleOctets": 48684,
       "format": "docx",
       "miseEnForme": {
@@ -720,7 +803,23 @@
       },
       "statutAnalyse": "terminee",
       "analyseId": "analyse-depot-moussa-1",
-      "createdAt": "2026-11-25T14:00:00.000Z"
+      "createdAt": "2026-11-25T14:00:00.000Z",
+      "parties": [
+        {
+          "id": "partie-moussa-diop-1",
+          "titre": "Le suivi des mémoires aujourd'hui"
+        },
+        {
+          "id": "partie-moussa-diop-2",
+          "titre": "Analyse des besoins des encadreurs"
+        },
+        {
+          "id": "partie-moussa-diop-3",
+          "titre": "Proposition et essai d'un outil"
+        }
+      ],
+      "nomFichier": "introduction-moussa-diop.docx",
+      "theme": "Assister l'encadreur dans le suivi à distance des mémoires"
     }
   ],
   "contenus-depots": [
@@ -800,13 +899,6 @@
           "titre": "Introduction générale"
         },
         {
-          "livrableId": "STR-DEVELOPPEMENT",
-          "trouvee": true,
-          "debut": 780,
-          "fin": 1205,
-          "titre": "Chapitre 1 : État de l'art"
-        },
-        {
           "livrableId": "STR-CONCLUSION",
           "trouvee": true,
           "debut": 1205,
@@ -826,6 +918,27 @@
           "debut": 1443,
           "fin": 1478,
           "titre": "Annexes"
+        },
+        {
+          "livrableId": "STR-DEVELOPPEMENT",
+          "trouvee": true,
+          "debut": 780,
+          "fin": 1205,
+          "titre": "Chapitre 1 : État de l'art"
+        },
+        {
+          "livrableId": "partie-awa-ba-1",
+          "trouvee": true,
+          "debut": 780,
+          "fin": 995,
+          "titre": "Chapitre 1 : État de l'art"
+        },
+        {
+          "livrableId": "partie-awa-ba-2",
+          "trouvee": true,
+          "debut": 995,
+          "fin": 1205,
+          "titre": "Chapitre 2 : Conception"
         }
       ],
       "resultats": [
@@ -880,9 +993,24 @@
         },
         {
           "regleId": "PAGE",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "respectee",
-          "explication": null,
+          "livrableId": "partie-awa-ba-1",
+          "statut": "non_respectee",
+          "erreur": "Ce chapitre ne compte que 34 mot(s).",
+          "extrait": null,
+          "emplacement": "Chapitre entier",
+          "explication": "Un chapitre doit développer le point annoncé par son titre.",
+          "recommandation": "Rédigez le contenu du chapitre avant de le déposer.",
+          "source": "locale"
+        },
+        {
+          "regleId": "PAGE",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_respectee",
+          "erreur": "Ce chapitre ne compte que 35 mot(s).",
+          "extrait": null,
+          "emplacement": "Chapitre entier",
+          "explication": "Un chapitre doit développer le point annoncé par son titre.",
+          "recommandation": "Rédigez le contenu du chapitre avant de le déposer.",
           "source": "locale"
         },
         {
@@ -1021,7 +1149,7 @@
         },
         {
           "regleId": "RIG-EQUILIBRE",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
           "source": "locale",
@@ -1039,7 +1167,16 @@
         },
         {
           "regleId": "LAN-NOUS",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale",
+          "libelle": "Usage du « nous » de modestie",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-NOUS",
+          "livrableId": "partie-awa-ba-2",
           "statut": "non_respectee",
           "erreur": "Emploi de « Je » (première personne du singulier).",
           "extrait": "Je propose une architecture en couches",
@@ -1094,7 +1231,16 @@
         },
         {
           "regleId": "LAN-TYPO",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale",
+          "libelle": "Typographie française",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-TYPO",
+          "livrableId": "partie-awa-ba-2",
           "statut": "respectee",
           "explication": null,
           "source": "locale",
@@ -1130,7 +1276,16 @@
         },
         {
           "regleId": "CIT-DIRECTES",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale",
+          "libelle": "Présentation des citations directes",
+          "regle": "Citations, références et intégrité académique"
+        },
+        {
+          "regleId": "CIT-DIRECTES",
+          "livrableId": "partie-awa-ba-2",
           "statut": "respectee",
           "explication": null,
           "source": "locale",
@@ -1198,15 +1353,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Présentation des citations longues",
           "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-CITATIONS-LONGUES",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Présentation des citations longues",
+          "regle": "Présentation et mise en page"
+        },
+        {
+          "regleId": "PRE-CITATIONS-LONGUES",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Présentation des citations longues",
           "regle": "Présentation et mise en page"
         },
@@ -1216,6 +1383,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Présentation des citations longues",
           "regle": "Présentation et mise en page"
         },
@@ -1225,6 +1393,7 @@
           "statut": "non_evaluee",
           "explication": "Problématique détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Clarté et pertinence de la problématique",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -1234,6 +1403,7 @@
           "statut": "non_evaluee",
           "explication": "Question de recherche détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence des questions de recherche",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -1243,6 +1413,7 @@
           "statut": "non_evaluee",
           "explication": "Hypothèse détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Présence et pertinence des hypothèses",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -1252,6 +1423,7 @@
           "statut": "non_evaluee",
           "explication": "Objectif détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence des objectifs",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -1261,6 +1433,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Logique du plan",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -1270,6 +1443,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence globale du travail",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -1279,15 +1453,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Utilisation de tournures impersonnelles",
           "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-IMPERSONNEL",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Utilisation de tournures impersonnelles",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-IMPERSONNEL",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Utilisation de tournures impersonnelles",
           "regle": "Langue et style rédactionnel"
         },
@@ -1297,6 +1483,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Utilisation de tournures impersonnelles",
           "regle": "Langue et style rédactionnel"
         },
@@ -1306,15 +1493,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Ton objectif et neutre",
           "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TON",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Ton objectif et neutre",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-TON",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Ton objectif et neutre",
           "regle": "Langue et style rédactionnel"
         },
@@ -1324,6 +1523,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Ton objectif et neutre",
           "regle": "Langue et style rédactionnel"
         },
@@ -1333,6 +1533,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Ton objectif et neutre",
           "regle": "Langue et style rédactionnel"
         },
@@ -1342,15 +1543,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Orthographe",
           "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-ORTHOGRAPHE",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Orthographe",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Orthographe",
           "regle": "Langue et style rédactionnel"
         },
@@ -1360,6 +1573,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Orthographe",
           "regle": "Langue et style rédactionnel"
         },
@@ -1369,6 +1583,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Orthographe",
           "regle": "Langue et style rédactionnel"
         },
@@ -1378,6 +1593,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Orthographe",
           "regle": "Langue et style rédactionnel"
         },
@@ -1387,15 +1603,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Grammaire",
           "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-GRAMMAIRE",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Grammaire",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-GRAMMAIRE",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Grammaire",
           "regle": "Langue et style rédactionnel"
         },
@@ -1405,6 +1633,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Grammaire",
           "regle": "Langue et style rédactionnel"
         },
@@ -1414,6 +1643,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Grammaire",
           "regle": "Langue et style rédactionnel"
         },
@@ -1423,6 +1653,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Grammaire",
           "regle": "Langue et style rédactionnel"
         },
@@ -1432,15 +1663,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Syntaxe",
           "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-SYNTAXE",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Syntaxe",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-SYNTAXE",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Syntaxe",
           "regle": "Langue et style rédactionnel"
         },
@@ -1450,6 +1693,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Syntaxe",
           "regle": "Langue et style rédactionnel"
         },
@@ -1459,6 +1703,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Syntaxe",
           "regle": "Langue et style rédactionnel"
         },
@@ -1468,15 +1713,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence des temps verbaux",
           "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TEMPS",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Cohérence des temps verbaux",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-TEMPS",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence des temps verbaux",
           "regle": "Langue et style rédactionnel"
         },
@@ -1486,6 +1743,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence des temps verbaux",
           "regle": "Langue et style rédactionnel"
         },
@@ -1495,6 +1753,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence des temps verbaux",
           "regle": "Langue et style rédactionnel"
         },
@@ -1504,15 +1763,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Référencement des idées et données empruntées",
           "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-REFERENCEMENT",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Référencement des idées et données empruntées",
+          "regle": "Citations, références et intégrité académique"
+        },
+        {
+          "regleId": "CIT-REFERENCEMENT",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Référencement des idées et données empruntées",
           "regle": "Citations, références et intégrité académique"
         },
@@ -1522,6 +1793,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Référencement des idées et données empruntées",
           "regle": "Citations, références et intégrité académique"
         },
@@ -1531,15 +1803,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Référencement des paraphrases",
           "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-PARAPHRASES",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Référencement des paraphrases",
+          "regle": "Citations, références et intégrité académique"
+        },
+        {
+          "regleId": "CIT-PARAPHRASES",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Référencement des paraphrases",
           "regle": "Citations, références et intégrité académique"
         },
@@ -1549,8 +1833,129 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Référencement des paraphrases",
           "regle": "Citations, références et intégrité académique"
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-PAGE-GARDE",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-DEDICACES",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-RESUME",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-MOTS-CLES",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-SOMMAIRE",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-LISTES",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "partie-awa-ba-1",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-BIBLIO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-ANNEXES",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
         }
       ],
       "source": "locale",
@@ -1728,6 +2133,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Présentation des citations longues",
           "regle": "Présentation et mise en page"
         },
@@ -1737,6 +2143,7 @@
           "statut": "non_evaluee",
           "explication": "Problématique détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Clarté et pertinence de la problématique",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -1746,6 +2153,7 @@
           "statut": "non_evaluee",
           "explication": "Question de recherche détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence des questions de recherche",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -1755,6 +2163,7 @@
           "statut": "non_evaluee",
           "explication": "Hypothèse détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Présence et pertinence des hypothèses",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -1764,6 +2173,7 @@
           "statut": "non_evaluee",
           "explication": "Objectif détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence des objectifs",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -1773,6 +2183,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Utilisation de tournures impersonnelles",
           "regle": "Langue et style rédactionnel"
         },
@@ -1782,6 +2193,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Ton objectif et neutre",
           "regle": "Langue et style rédactionnel"
         },
@@ -1791,6 +2203,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Orthographe",
           "regle": "Langue et style rédactionnel"
         },
@@ -1800,6 +2213,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Grammaire",
           "regle": "Langue et style rédactionnel"
         },
@@ -1809,6 +2223,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Syntaxe",
           "regle": "Langue et style rédactionnel"
         },
@@ -1818,6 +2233,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence des temps verbaux",
           "regle": "Langue et style rédactionnel"
         },
@@ -1827,6 +2243,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Référencement des idées et données empruntées",
           "regle": "Citations, références et intégrité académique"
         },
@@ -1836,8 +2253,19 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Référencement des paraphrases",
           "regle": "Citations, références et intégrité académique"
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
         }
       ],
       "source": "locale",
@@ -1906,13 +2334,6 @@
           "titre": "Introduction générale"
         },
         {
-          "livrableId": "STR-DEVELOPPEMENT",
-          "trouvee": true,
-          "debut": 780,
-          "fin": 1225,
-          "titre": "Chapitre 1 : État de l'art"
-        },
-        {
           "livrableId": "STR-CONCLUSION",
           "trouvee": true,
           "debut": 1225,
@@ -1932,6 +2353,27 @@
           "debut": 1463,
           "fin": 1498,
           "titre": "Annexes"
+        },
+        {
+          "livrableId": "STR-DEVELOPPEMENT",
+          "trouvee": true,
+          "debut": 780,
+          "fin": 1225,
+          "titre": "Chapitre 1 : État de l'art"
+        },
+        {
+          "livrableId": "partie-awa-ba-1",
+          "trouvee": true,
+          "debut": 780,
+          "fin": 995,
+          "titre": "Chapitre 1 : État de l'art"
+        },
+        {
+          "livrableId": "partie-awa-ba-2",
+          "trouvee": true,
+          "debut": 995,
+          "fin": 1225,
+          "titre": "Chapitre 2 : Conception"
         }
       ],
       "resultats": [
@@ -1986,9 +2428,24 @@
         },
         {
           "regleId": "PAGE",
-          "livrableId": "STR-DEVELOPPEMENT",
-          "statut": "respectee",
-          "explication": null,
+          "livrableId": "partie-awa-ba-1",
+          "statut": "non_respectee",
+          "erreur": "Ce chapitre ne compte que 34 mot(s).",
+          "extrait": null,
+          "emplacement": "Chapitre entier",
+          "explication": "Un chapitre doit développer le point annoncé par son titre.",
+          "recommandation": "Rédigez le contenu du chapitre avant de le déposer.",
+          "source": "locale"
+        },
+        {
+          "regleId": "PAGE",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_respectee",
+          "erreur": "Ce chapitre ne compte que 38 mot(s).",
+          "extrait": null,
+          "emplacement": "Chapitre entier",
+          "explication": "Un chapitre doit développer le point annoncé par son titre.",
+          "recommandation": "Rédigez le contenu du chapitre avant de le déposer.",
           "source": "locale"
         },
         {
@@ -2122,7 +2579,7 @@
         },
         {
           "regleId": "RIG-EQUILIBRE",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "__document__",
           "statut": "respectee",
           "explication": null,
           "source": "locale",
@@ -2140,7 +2597,16 @@
         },
         {
           "regleId": "LAN-NOUS",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale",
+          "libelle": "Usage du « nous » de modestie",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-NOUS",
+          "livrableId": "partie-awa-ba-2",
           "statut": "respectee",
           "explication": null,
           "source": "locale",
@@ -2190,7 +2656,16 @@
         },
         {
           "regleId": "LAN-TYPO",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale",
+          "libelle": "Typographie française",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-TYPO",
+          "livrableId": "partie-awa-ba-2",
           "statut": "respectee",
           "explication": null,
           "source": "locale",
@@ -2226,7 +2701,16 @@
         },
         {
           "regleId": "CIT-DIRECTES",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
+          "statut": "respectee",
+          "explication": null,
+          "source": "locale",
+          "libelle": "Présentation des citations directes",
+          "regle": "Citations, références et intégrité académique"
+        },
+        {
+          "regleId": "CIT-DIRECTES",
+          "livrableId": "partie-awa-ba-2",
           "statut": "respectee",
           "explication": null,
           "source": "locale",
@@ -2289,15 +2773,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Présentation des citations longues",
           "regle": "Présentation et mise en page"
         },
         {
           "regleId": "PRE-CITATIONS-LONGUES",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Présentation des citations longues",
+          "regle": "Présentation et mise en page"
+        },
+        {
+          "regleId": "PRE-CITATIONS-LONGUES",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Présentation des citations longues",
           "regle": "Présentation et mise en page"
         },
@@ -2307,6 +2803,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Présentation des citations longues",
           "regle": "Présentation et mise en page"
         },
@@ -2316,6 +2813,7 @@
           "statut": "non_evaluee",
           "explication": "Problématique détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Clarté et pertinence de la problématique",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -2325,6 +2823,7 @@
           "statut": "non_evaluee",
           "explication": "Question de recherche détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence des questions de recherche",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -2334,6 +2833,7 @@
           "statut": "non_evaluee",
           "explication": "Hypothèse détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Présence et pertinence des hypothèses",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -2343,6 +2843,7 @@
           "statut": "non_evaluee",
           "explication": "Objectif détectée ; sa pertinence n'a pas pu être évaluée sans l'IA.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence des objectifs",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -2352,6 +2853,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Logique du plan",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -2361,6 +2863,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence globale du travail",
           "regle": "Rigueur scientifique et méthodologie"
         },
@@ -2370,15 +2873,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Utilisation de tournures impersonnelles",
           "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-IMPERSONNEL",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Utilisation de tournures impersonnelles",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-IMPERSONNEL",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Utilisation de tournures impersonnelles",
           "regle": "Langue et style rédactionnel"
         },
@@ -2388,6 +2903,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Utilisation de tournures impersonnelles",
           "regle": "Langue et style rédactionnel"
         },
@@ -2397,15 +2913,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Ton objectif et neutre",
           "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TON",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Ton objectif et neutre",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-TON",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Ton objectif et neutre",
           "regle": "Langue et style rédactionnel"
         },
@@ -2415,6 +2943,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Ton objectif et neutre",
           "regle": "Langue et style rédactionnel"
         },
@@ -2424,6 +2953,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Ton objectif et neutre",
           "regle": "Langue et style rédactionnel"
         },
@@ -2433,15 +2963,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Orthographe",
           "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-ORTHOGRAPHE",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Orthographe",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-ORTHOGRAPHE",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Orthographe",
           "regle": "Langue et style rédactionnel"
         },
@@ -2451,6 +2993,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Orthographe",
           "regle": "Langue et style rédactionnel"
         },
@@ -2460,6 +3003,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Orthographe",
           "regle": "Langue et style rédactionnel"
         },
@@ -2469,6 +3013,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Orthographe",
           "regle": "Langue et style rédactionnel"
         },
@@ -2478,15 +3023,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Grammaire",
           "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-GRAMMAIRE",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Grammaire",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-GRAMMAIRE",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Grammaire",
           "regle": "Langue et style rédactionnel"
         },
@@ -2496,6 +3053,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Grammaire",
           "regle": "Langue et style rédactionnel"
         },
@@ -2505,6 +3063,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Grammaire",
           "regle": "Langue et style rédactionnel"
         },
@@ -2514,6 +3073,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Grammaire",
           "regle": "Langue et style rédactionnel"
         },
@@ -2523,15 +3083,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Syntaxe",
           "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-SYNTAXE",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Syntaxe",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-SYNTAXE",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Syntaxe",
           "regle": "Langue et style rédactionnel"
         },
@@ -2541,6 +3113,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Syntaxe",
           "regle": "Langue et style rédactionnel"
         },
@@ -2550,6 +3123,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Syntaxe",
           "regle": "Langue et style rédactionnel"
         },
@@ -2559,15 +3133,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence des temps verbaux",
           "regle": "Langue et style rédactionnel"
         },
         {
           "regleId": "LAN-TEMPS",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Cohérence des temps verbaux",
+          "regle": "Langue et style rédactionnel"
+        },
+        {
+          "regleId": "LAN-TEMPS",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence des temps verbaux",
           "regle": "Langue et style rédactionnel"
         },
@@ -2577,6 +3163,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence des temps verbaux",
           "regle": "Langue et style rédactionnel"
         },
@@ -2586,6 +3173,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Cohérence des temps verbaux",
           "regle": "Langue et style rédactionnel"
         },
@@ -2595,15 +3183,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Référencement des idées et données empruntées",
           "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-REFERENCEMENT",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Référencement des idées et données empruntées",
+          "regle": "Citations, références et intégrité académique"
+        },
+        {
+          "regleId": "CIT-REFERENCEMENT",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Référencement des idées et données empruntées",
           "regle": "Citations, références et intégrité académique"
         },
@@ -2613,6 +3213,7 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Référencement des idées et données empruntées",
           "regle": "Citations, références et intégrité académique"
         },
@@ -2622,15 +3223,27 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Référencement des paraphrases",
           "regle": "Citations, références et intégrité académique"
         },
         {
           "regleId": "CIT-PARAPHRASES",
-          "livrableId": "STR-DEVELOPPEMENT",
+          "livrableId": "partie-awa-ba-1",
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
+          "libelle": "Référencement des paraphrases",
+          "regle": "Citations, références et intégrité académique"
+        },
+        {
+          "regleId": "CIT-PARAPHRASES",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Référencement des paraphrases",
           "regle": "Citations, références et intégrité académique"
         },
@@ -2640,8 +3253,129 @@
           "statut": "non_evaluee",
           "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
           "source": "locale",
+          "enAttenteIa": true,
           "libelle": "Référencement des paraphrases",
           "regle": "Citations, références et intégrité académique"
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-PAGE-GARDE",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-DEDICACES",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-RESUME",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-MOTS-CLES",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-SOMMAIRE",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-LISTES",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-INTRO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "partie-awa-ba-1",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "partie-awa-ba-2",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-CONCLUSION",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-BIBLIO",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
+        },
+        {
+          "regleId": "PAGE-CONTENU",
+          "livrableId": "STR-ANNEXES",
+          "statut": "non_evaluee",
+          "explication": "Évaluation nécessitant l'IA, non disponible pour cette analyse.",
+          "source": "locale",
+          "libelle": "Contenu de la page",
+          "regle": "Pages standard",
+          "enAttenteIa": true
         }
       ],
       "source": "locale",
@@ -2654,7 +3388,8 @@
       "id": "etu-awa-ba__STR-PAGE-GARDE",
       "etudiantId": "etu-awa-ba",
       "livrableId": "STR-PAGE-GARDE",
-      "etat": "conforme",
+      "etat": "depose",
+      "incomplet": true,
       "depotId": "depot-awa-2",
       "analyseId": "analyse-depot-awa-2",
       "updatedAt": "2026-11-27T14:00:00.000Z"
@@ -2663,7 +3398,8 @@
       "id": "etu-awa-ba__STR-DEDICACES",
       "etudiantId": "etu-awa-ba",
       "livrableId": "STR-DEDICACES",
-      "etat": "conforme",
+      "etat": "depose",
+      "incomplet": true,
       "depotId": "depot-awa-2",
       "analyseId": "analyse-depot-awa-2",
       "updatedAt": "2026-11-27T14:00:00.000Z"
@@ -2672,7 +3408,8 @@
       "id": "etu-awa-ba__STR-RESUME",
       "etudiantId": "etu-awa-ba",
       "livrableId": "STR-RESUME",
-      "etat": "conforme",
+      "etat": "depose",
+      "incomplet": true,
       "depotId": "depot-awa-2",
       "analyseId": "analyse-depot-awa-2",
       "updatedAt": "2026-11-27T14:00:00.000Z"
@@ -2681,7 +3418,8 @@
       "id": "etu-awa-ba__STR-MOTS-CLES",
       "etudiantId": "etu-awa-ba",
       "livrableId": "STR-MOTS-CLES",
-      "etat": "conforme",
+      "etat": "depose",
+      "incomplet": true,
       "depotId": "depot-awa-2",
       "analyseId": "analyse-depot-awa-2",
       "updatedAt": "2026-11-27T14:00:00.000Z"
@@ -2690,7 +3428,8 @@
       "id": "etu-awa-ba__STR-SOMMAIRE",
       "etudiantId": "etu-awa-ba",
       "livrableId": "STR-SOMMAIRE",
-      "etat": "conforme",
+      "etat": "depose",
+      "incomplet": true,
       "depotId": "depot-awa-2",
       "analyseId": "analyse-depot-awa-2",
       "updatedAt": "2026-11-27T14:00:00.000Z"
@@ -2699,7 +3438,8 @@
       "id": "etu-awa-ba__STR-LISTES",
       "etudiantId": "etu-awa-ba",
       "livrableId": "STR-LISTES",
-      "etat": "conforme",
+      "etat": "depose",
+      "incomplet": true,
       "depotId": "depot-awa-2",
       "analyseId": "analyse-depot-awa-2",
       "updatedAt": "2026-11-27T14:00:00.000Z"
@@ -2708,16 +3448,28 @@
       "id": "etu-awa-ba__STR-INTRO",
       "etudiantId": "etu-awa-ba",
       "livrableId": "STR-INTRO",
-      "etat": "conforme",
+      "etat": "depose",
+      "incomplet": true,
       "depotId": "depot-awa-2",
       "analyseId": "analyse-depot-awa-2",
       "updatedAt": "2026-11-27T14:00:00.000Z"
     },
     {
-      "id": "etu-awa-ba__STR-DEVELOPPEMENT",
+      "id": "etu-awa-ba__partie-awa-ba-1",
       "etudiantId": "etu-awa-ba",
-      "livrableId": "STR-DEVELOPPEMENT",
-      "etat": "conforme",
+      "livrableId": "partie-awa-ba-1",
+      "etat": "a_revoir",
+      "incomplet": false,
+      "depotId": "depot-awa-2",
+      "analyseId": "analyse-depot-awa-2",
+      "updatedAt": "2026-11-27T14:00:00.000Z"
+    },
+    {
+      "id": "etu-awa-ba__partie-awa-ba-2",
+      "etudiantId": "etu-awa-ba",
+      "livrableId": "partie-awa-ba-2",
+      "etat": "a_revoir",
+      "incomplet": false,
       "depotId": "depot-awa-2",
       "analyseId": "analyse-depot-awa-2",
       "updatedAt": "2026-11-27T14:00:00.000Z"
@@ -2726,7 +3478,8 @@
       "id": "etu-awa-ba__STR-CONCLUSION",
       "etudiantId": "etu-awa-ba",
       "livrableId": "STR-CONCLUSION",
-      "etat": "conforme",
+      "etat": "depose",
+      "incomplet": true,
       "depotId": "depot-awa-2",
       "analyseId": "analyse-depot-awa-2",
       "updatedAt": "2026-11-27T14:00:00.000Z"
@@ -2736,6 +3489,7 @@
       "etudiantId": "etu-awa-ba",
       "livrableId": "STR-BIBLIO",
       "etat": "a_revoir",
+      "incomplet": false,
       "depotId": "depot-awa-2",
       "analyseId": "analyse-depot-awa-2",
       "updatedAt": "2026-11-27T14:00:00.000Z"
@@ -2744,7 +3498,8 @@
       "id": "etu-awa-ba__STR-ANNEXES",
       "etudiantId": "etu-awa-ba",
       "livrableId": "STR-ANNEXES",
-      "etat": "conforme",
+      "etat": "depose",
+      "incomplet": true,
       "depotId": "depot-awa-2",
       "analyseId": "analyse-depot-awa-2",
       "updatedAt": "2026-11-27T14:00:00.000Z"
@@ -2754,6 +3509,7 @@
       "etudiantId": "etu-awa-ba",
       "livrableId": "__document__",
       "etat": "a_revoir",
+      "incomplet": false,
       "depotId": "depot-awa-2",
       "analyseId": "analyse-depot-awa-2",
       "updatedAt": "2026-11-27T14:00:00.000Z"
@@ -2762,7 +3518,8 @@
       "id": "etu-moussa-diop__STR-INTRO",
       "etudiantId": "etu-moussa-diop",
       "livrableId": "STR-INTRO",
-      "etat": "conforme",
+      "etat": "depose",
+      "incomplet": true,
       "depotId": "depot-moussa-1",
       "analyseId": "analyse-depot-moussa-1",
       "updatedAt": "2026-11-25T14:00:00.000Z"
@@ -2862,18 +3619,6 @@
       "obligatoireParDefaut": true,
       "ordre": 7,
       "id": "page-enc-sow-intro",
-      "createdAt": "2026-11-01T09:00:00.000Z",
-      "updatedAt": "2026-11-01T09:00:00.000Z"
-    },
-    {
-      "encadrantId": "enc-sow",
-      "categorie": "Structure du document",
-      "titre": "Développement (corps du texte)",
-      "description": "Partie centrale du document, située entre l'introduction générale et la conclusion générale (parties, chapitres, sections).",
-      "modele": "STR-DEVELOPPEMENT",
-      "obligatoireParDefaut": true,
-      "ordre": 8,
-      "id": "page-enc-sow-developpement",
       "createdAt": "2026-11-01T09:00:00.000Z",
       "updatedAt": "2026-11-01T09:00:00.000Z"
     },

@@ -26,17 +26,28 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useEncadrant } from "@/context/auth-context";
-import { useEspaceEncadrant } from "@/hooks/use-donnees";
-import { progression } from "@/lib/analyse/kanban";
+import { situationEtudiant, useEspaceEncadrant } from "@/hooks/use-donnees";
 import { formatDate } from "@/lib/utils";
 
 const TOUS = "tous";
+
+type Situation = ReturnType<typeof situationEtudiant>;
+const SITUATIONS: { valeur: string; libelle: string; garde: (s: Situation) => boolean }[] = [
+  { valeur: "termines", libelle: "Mémoires terminés", garde: (s) => Boolean(s?.termine) },
+  { valeur: "en-cours", libelle: "Mémoires en cours", garde: (s) => Boolean(s && !s.termine) },
+  {
+    valeur: "a-completer",
+    libelle: "Thème ou plan à compléter",
+    garde: (s) => Boolean(s?.aCompleter),
+  },
+];
 
 export default function SuiviEtudiantsPage() {
   const encadrant = useEncadrant();
   const { data, isLoading, error } = useEspaceEncadrant(encadrant);
   const [classeId, setClasseId] = React.useState(TOUS);
   const [groupeId, setGroupeId] = React.useState(TOUS);
+  const [situation, setSituation] = React.useState(TOUS);
   const [recherche, setRecherche] = React.useState("");
 
   if (isLoading) return <Chargement />;
@@ -53,13 +64,7 @@ export default function SuiviEtudiantsPage() {
     .filter((e) => !terme || `${e.prenom} ${e.nom} ${e.email}`.toLowerCase().includes(terme))
     .map((e) => {
       const classe = data.classes.find((c) => c.id === e.classeId);
-      const profil = data.profils.find((p) => p.id === classe?.profilId) ?? null;
-      const p = profil
-        ? progression(
-            profil,
-            data.etats.filter((x) => x.etudiantId === e.id)
-          )
-        : null;
+      const p = situationEtudiant(data, e);
       const dernier = data.depots
         .filter((d) => d.etudiantId === e.id)
         .sort((a, b) => b.numero - a.numero)[0];
@@ -70,12 +75,13 @@ export default function SuiviEtudiantsPage() {
         p,
         dernier,
       };
-    });
+    })
+    .filter(({ p }) => SITUATIONS.find((s) => s.valeur === situation)?.garde(p) ?? true);
 
   return (
     <div>
       <PageHeader title="Suivi des étudiants" description="Étudiants de vos classes." />
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <div className="relative sm:w-72">
           <Search
             className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -104,6 +110,19 @@ export default function SuiviEtudiantsPage() {
             {data.classes.map((c) => (
               <SelectItem key={c.id} value={c.id}>
                 {c.nom}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={situation} onValueChange={setSituation}>
+          <SelectTrigger className="sm:w-60" aria-label="Filtrer par situation">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={TOUS}>Toutes les situations</SelectItem>
+            {SITUATIONS.map((s) => (
+              <SelectItem key={s.valeur} value={s.valeur}>
+                {s.libelle}
               </SelectItem>
             ))}
           </SelectContent>
@@ -140,7 +159,8 @@ export default function SuiviEtudiantsPage() {
               <TableRow>
                 <TableHead>Étudiant</TableHead>
                 <TableHead>Classe / groupe</TableHead>
-                <TableHead className="w-56">Livrables conformes</TableHead>
+                <TableHead>Thème</TableHead>
+                <TableHead className="w-56">Avancement</TableHead>
                 <TableHead>À revoir</TableHead>
                 <TableHead>Dernier dépôt</TableHead>
               </TableRow>
@@ -148,7 +168,7 @@ export default function SuiviEtudiantsPage() {
             <TableBody>
               {lignes.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={5} className="py-8 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={6} className="py-8 text-center text-sm text-muted-foreground">
                     Aucun étudiant ne correspond aux filtres.
                   </TableCell>
                 </TableRow>
@@ -170,17 +190,21 @@ export default function SuiviEtudiantsPage() {
                       {groupe?.nom ?? "Sans groupe"}
                     </div>
                   </TableCell>
+                  <TableCell className="max-w-64 whitespace-normal text-sm">
+                    {p?.theme && <p className="line-clamp-2">{p.theme}</p>}
+                    {p?.aCompleter && <Badge variant="warning">Thème ou plan à compléter</Badge>}
+                  </TableCell>
                   <TableCell>
-                    {p ? (
+                    {p?.termine ? (
+                      <Badge variant="success">Terminé</Badge>
+                    ) : p ? (
                       <div className="flex items-center gap-2">
                         <Progress
-                          value={p.total ? (p.conformes / p.total) * 100 : 0}
+                          value={p.pourcentage}
                           className="flex-1"
                           aria-label="Avancement"
                         />
-                        <span className="text-xs tabular-nums">
-                          {p.conformes}/{p.total}
-                        </span>
+                        <span className="text-xs tabular-nums">{p.pourcentage} %</span>
                       </div>
                     ) : (
                       <Badge variant="outline">Classe sans profil</Badge>

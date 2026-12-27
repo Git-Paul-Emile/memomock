@@ -66,7 +66,8 @@ export type UtilisateurConnecte = Omit<Encadrant, "motDePasse"> | Omit<Etudiant,
  * Modèle d'une page de la bibliothèque par défaut (page de garde, introduction...). Il permet de
  * reconnaître la page dans le document même si l'encadreur a modifié son titre, et d'appliquer
  * les contrôles propres à cette page (ex. année sur la page de garde). Une page créée par
- * l'encadreur n'a pas de modèle : elle est reconnue par son titre.
+ * l'encadreur n'a pas de modèle : elle est reconnue par son titre. « STR-DEVELOPPEMENT » désigne
+ * le corps du texte, qui n'est pas une page standard mais un livrable présent dans chaque profil.
  */
 export type ModelePage =
   | "STR-PAGE-GARDE"
@@ -137,6 +138,12 @@ export type ModeVerification = "automatique" | "ia";
  */
 export type PorteeRegle = "partie" | "document";
 
+/**
+ * Pages où une option est vérifiée, quand l'encadreur ne garde pas les pages habituelles : toutes
+ * celles du profil, ou une liste d'identifiants de livrables.
+ */
+export type LieuVerification = "toutes" | string[];
+
 export interface ChoixParametre {
   valeur: string;
   libelle: string;
@@ -172,6 +179,8 @@ export interface OptionRegle {
   // bibliothèque, ou id d'une page créée par l'encadreur).
   cible?: string;
   parametres?: ParametreRegle[];
+  // Pages choisies par l'encadreur ; absent = pages habituelles de l'option.
+  lieu?: LieuVerification | null;
   // Vrai pour une option créée par l'encadreur (toujours évaluée par l'IA).
   personnelle?: boolean;
 }
@@ -219,6 +228,8 @@ export interface ReglageOption {
   textes: TextesOption | null;
   // Valeurs par défaut proposées dans les nouveaux profils.
   parametres: Record<string, string> | null;
+  // Lieu de vérification proposé dans les nouveaux profils.
+  lieu?: LieuVerification | null;
   updatedAt: string;
 }
 
@@ -228,6 +239,8 @@ export interface OptionSelectionnee {
   optionId: string;
   // Valeurs choisies pour les paramètres de l'option (absentes = valeurs par défaut).
   parametres?: Record<string, string> | null;
+  // Pages où vérifier l'option (absent = pages habituelles).
+  lieu?: LieuVerification | null;
   /**
    * Copie des textes au moment de l'enregistrement, quand ils diffèrent de la bibliothèque
    * (option réécrite ou créée par l'encadreur) : un profil verrouillé ne change pas si
@@ -262,6 +275,8 @@ export interface LivrableProfil {
   categorie: string;
   obligatoire: boolean;
   ordre: number;
+  // Numéro du chapitre (à partir de 1) quand le livrable est une partie du corps du texte.
+  chapitre?: number;
 }
 
 /** Identifiant du pseudo-livrable qui porte les règles appliquées à tout le document. */
@@ -269,6 +284,31 @@ export const LIVRABLE_DOCUMENT = "__document__";
 
 /** Identifiant des résultats « présence et contenu attendu » d'une page. */
 export const REGLE_PAGE = "PAGE";
+
+/** Identifiant des résultats « le texte correspond bien à la page attendue » (jugé par l'IA). */
+export const REGLE_CONTENU_PAGE = "PAGE-CONTENU";
+
+/** Partie (ou chapitre) d'un plan imposé. Son numéro est sa position dans la liste. */
+export interface PartiePlan {
+  // Stable même si le titre ou la position change.
+  id: string;
+  titre: string;
+}
+
+/** Plan du corps du texte : limites laissées à l'étudiant, ou parties communes à la classe. */
+export type PlanCorps =
+  { type: "libre"; min: number; max: number } | { type: "impose"; parties: PartiePlan[] };
+
+/** Mémoire d'un étudiant (un seul par étudiant). */
+export interface Memoire {
+  id: string; // = etudiantId
+  etudiantId: string;
+  theme: string;
+  // Chapitres choisis en plan libre ; vide en plan imposé (ils viennent du profil).
+  parties: PartiePlan[];
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface ProfilPedagogique {
   id: string;
@@ -278,6 +318,8 @@ export interface ProfilPedagogique {
   filiere: string;
   regles: RegleProfil[];
   livrables: LivrableProfil[];
+  // Absent des profils enregistrés avant l'ajout du plan.
+  plan?: PlanCorps;
   createdAt: string;
   updatedAt: string;
 }
@@ -315,9 +357,17 @@ export interface EmailSimule {
 
 // --- Dépôts, analyses, Kanban --------------------------------------------------------------
 
+/**
+ * Seul le .docx est accepté. « pdf » ne subsiste que pour consulter d'anciens dépôts, qui ne peuvent
+ * plus être réanalysés.
+ */
 export type FormatFichier = "docx" | "pdf";
 export type TypeDepot = "complet" | "partiel";
-export type StatutAnalyse = "en_cours" | "terminee" | "echec";
+/**
+ * `interrompue` n'est jamais enregistré : c'est un dépôt « en_cours » dont l'analyse ne donne plus
+ * signe de vie (onglet fermé), requalifié au chargement (lib/analyse/activite-analyse.ts).
+ */
+export type StatutAnalyse = "en_cours" | "terminee" | "echec" | "interrompue";
 export type SourceAnalyse = "gemini" | "locale";
 
 /** Titres d'un même niveau ayant la même police et la même taille. */
@@ -329,7 +379,13 @@ export interface MesureTitre {
   exemple: string;
 }
 
-/** Mise en forme lue dans le fichier (absente si le format ne la fournit pas). */
+/** Titre utilisant un style « Titre n », dans l'ordre du document. */
+export interface TitrePlan {
+  niveau: number;
+  titre: string;
+}
+
+/** Mise en forme lue dans le fichier (null : information absente du fichier). */
 export interface MiseEnForme {
   format: FormatFichier;
   pages: number | null;
@@ -345,12 +401,10 @@ export interface MiseEnForme {
   partTitresStyles: number | null; // 0..1 des titres détectés qui utilisent un style de titre
   retraitDominantCm?: number | null; // retrait de première ligne le plus fréquent
   positionNumerotation?: "pied" | "entete" | null; // emplacement du numéro de page
-  // Police et taille des titres par niveau (« Titre 1 », « Titre 2 »...) ; absent dans un PDF,
-  // qui ne conserve pas les niveaux de titre.
+  // Police et taille des titres par niveau (« Titre 1 », « Titre 2 »...).
   titres?: MesureTitre[];
-  // Vrai quand les valeurs sont mesurées à partir de la position du texte (PDF) et non lues dans
-  // les styles du document : ce sont alors des estimations.
-  estimee?: boolean;
+  // Absent des dépôts antérieurs au contrôle des niveaux de titre.
+  plan?: TitrePlan[];
 }
 
 /** Une version déposée par un étudiant. Chaque nouveau dépôt devient la version courante. */
@@ -362,11 +416,17 @@ export interface Depot {
   numero: number;
   type: TypeDepot;
   livrableId: string | null; // renseigné pour un dépôt partiel
+  // Chapitres du mémoire au moment du dépôt (absent sans plan, et des anciens dépôts).
+  parties?: PartiePlan[];
+  // Thème au moment du dépôt (absent des anciens dépôts).
+  theme?: string;
   nomFichier: string;
   tailleOctets: number;
   format: FormatFichier;
   miseEnForme: MiseEnForme | null;
   statutAnalyse: StatutAnalyse;
+  // Dernier signe de vie de l'analyse en cours, qui s'exécute dans le navigateur de l'étudiant.
+  analyseActiveLe?: string;
   analyseId: string | null;
   createdAt: string;
 }
@@ -397,11 +457,19 @@ export interface ResultatRegle {
   recommandation?: string | null;
   source: SourceAnalyse;
   /**
+   * Vrai quand la règle attend encore un avis de l'IA (indisponible, réponse partielle) : le
+   * livrable ne peut pas être « Conforme ». Absent pour une règle non mesurable dans le fichier
+   * (ex. police des titres sans style de titre), qu'une nouvelle analyse ne résoudrait pas.
+   */
+  enAttenteIa?: boolean;
+  /**
    * Pour une erreur issue d'un contrôle textuel automatique (motif, comptage) : l'IA l'a-t-elle
    * confirmée au vu du contexte ? Absent pour les mesures exactes (marges, police...) et pour les
    * résultats produits par l'IA elle-même.
    */
   confirmation?: "confirmee_ia" | "non_confirmee" | null;
+  // Repris de l'évaluation précédente : le texte de cette partie n'a pas changé.
+  repris?: boolean;
 }
 
 /** Découpage du texte d'un dépôt en parties (livrables). Positions dans `ContenuDepot.texte`. */
@@ -440,6 +508,8 @@ export interface EtatLivrable {
   etudiantId: string;
   livrableId: string;
   etat: EtatKanban;
+  // « Déposé » et analysé, mais l'IA n'a pas pu tout vérifier.
+  incomplet?: boolean;
   depotId: string | null;
   analyseId: string | null;
   updatedAt: string;

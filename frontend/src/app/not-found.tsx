@@ -54,13 +54,6 @@ export default function NotFound() {
           <Link href={destinationPrincipale}>{libellePrincipal}</Link>
         </Button>
       </div>
-
-      <p className="text-xs text-muted-foreground">
-        Besoin d&apos;aide ?{" "}
-        <Link href="/aide" className="font-medium text-primary hover:underline">
-          Consultez la FAQ
-        </Link>
-      </p>
     </div>
   );
 }

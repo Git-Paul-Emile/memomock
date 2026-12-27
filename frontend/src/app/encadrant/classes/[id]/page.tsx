@@ -3,7 +3,8 @@
 import * as React from "react";
 import { use } from "react";
 import Link from "next/link";
-import { ArrowLeft, Lock, Shuffle, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Loader2, Lock, Pencil, Shuffle, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Chargement } from "@/components/shared/chargement";
@@ -29,13 +30,19 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DialogueClasse } from "@/components/classes/dialogue-classe";
+import { DialogueEtudiant } from "@/components/classes/dialogue-etudiant";
 import { FormulaireEtudiant } from "@/components/classes/formulaire-etudiant";
+import { ConsignesProfil } from "@/components/suivi/consignes-profil";
 import { useEncadrant } from "@/context/auth-context";
 import { useConfirmation } from "@/context/confirmation-context";
+import { useAvertissementFermeture } from "@/hooks/use-avertissement-fermeture";
 import { useEspaceEncadrant, useInvalidation, type EspaceEncadrant } from "@/hooks/use-donnees";
 import { apiDelete, apiPatch, apiPost } from "@/lib/api";
+import { compterPertes, decrireTravaux, supprimerClasse, supprimerEtudiant } from "@/lib/classes";
+import { classeADesDepots } from "@/lib/depots";
 import { proposerTailles, repartirAleatoirement, verifierTailles } from "@/lib/groupes";
-import { LIBELLES_NIVEAU, type Classe, type Groupe } from "@/types";
+import { LIBELLES_NIVEAU, type Classe, type Etudiant, type Groupe } from "@/types";
 
 function OngletProfil({
   classe,
@@ -51,62 +58,88 @@ function OngletProfil({
   const profils = espace.profils.filter((p) => p.encadrantId === encadrant.id);
   const [choix, setChoix] = React.useState(classe.profilId ?? "");
 
+  const profilChoisi = espace.profils.find((p) => p.id === choix);
+
   async function enregistrer() {
+    // Revérification au moment de l'enregistrement : un dépôt a pu arriver entre-temps.
+    if (await classeADesDepots(classe.id)) {
+      toast.error("Des dépôts ont commencé : le profil de la classe ne peut plus changer.");
+      await onChange();
+      return;
+    }
     await apiPatch<Classe>("classes", classe.id, { profilId: choix || null });
     toast.success("Profil associé à la classe.");
     await onChange();
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Profil pédagogique</CardTitle>
-        <CardDescription>
-          Une classe est associée à un seul profil : ses règles s&apos;appliquent à tous les
-          étudiants de la classe.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {verrouille && (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Lock className="size-4" aria-hidden="true" /> Des dépôts ont commencé : le profil de la
-            classe ne peut plus changer.
-          </p>
-        )}
-        {profils.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Aucun profil disponible.{" "}
-            <Link href="/encadrant/profils/nouveau" className="underline">
-              Créer un profil
-            </Link>
-          </p>
-        ) : (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="space-y-2 sm:w-96">
-              <Label htmlFor="profil-classe">Profil</Label>
-              <Select value={choix} onValueChange={setChoix} disabled={verrouille}>
-                <SelectTrigger id="profil-classe" className="w-full">
-                  <SelectValue placeholder="Choisir un profil" />
-                </SelectTrigger>
-                <SelectContent>
-                  {profils.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.nom} ({LIBELLES_NIVEAU[p.niveau]} · {p.filiere})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Profil pédagogique</CardTitle>
+          <CardDescription>
+            Une classe est associée à un seul profil : ses règles s&apos;appliquent à tous les
+            étudiants de la classe.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {verrouille && (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Lock className="size-4" aria-hidden="true" /> Des dépôts ont commencé : le profil de
+              la classe ne peut plus changer.
+            </p>
+          )}
+          {profils.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Aucun profil disponible.{" "}
+              <Link href="/encadrant/profils/nouveau" className="underline">
+                Créer un profil
+              </Link>
+            </p>
+          ) : (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <div className="space-y-2 sm:w-96">
+                <Label htmlFor="profil-classe">Profil</Label>
+                <Select value={choix} onValueChange={setChoix} disabled={verrouille}>
+                  <SelectTrigger id="profil-classe" className="w-full">
+                    <SelectValue placeholder="Choisir un profil" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {profils.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.nom} ({LIBELLES_NIVEAU[p.niveau]} · {p.filiere})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button
+                onClick={enregistrer}
+                disabled={verrouille || !choix || choix === classe.profilId}
+              >
+                Associer
+              </Button>
             </div>
-            <Button
-              onClick={enregistrer}
-              disabled={verrouille || !choix || choix === classe.profilId}
-            >
-              Associer
-            </Button>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+          )}
+          {profilChoisi && choix !== classe.profilId && (
+            <p className="text-sm text-muted-foreground">
+              Aperçu ci-dessous. Cliquez sur « Associer » pour l&apos;appliquer à la classe.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+      {profilChoisi && (
+        <>
+          <ConsignesProfil key={profilChoisi.id} profil={profilChoisi} lecteur="encadrant" />
+          <Link
+            href={`/encadrant/profils/${profilChoisi.id}`}
+            className="inline-block text-sm underline"
+          >
+            Ouvrir le profil
+          </Link>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -303,6 +336,12 @@ function DetailClasse({ id }: { id: string }) {
   const encadrant = useEncadrant();
   const { data, isLoading, error } = useEspaceEncadrant(encadrant);
   const invalider = useInvalidation();
+  const confirmer = useConfirmation();
+  const router = useRouter();
+  const [modifie, setModifie] = React.useState<Etudiant | null>(null);
+  // Identifiant de l'étudiant ou de la classe en cours de suppression.
+  const [suppression, setSuppression] = React.useState<string | null>(null);
+  useAvertissementFermeture(suppression !== null);
   if (isLoading) return <Chargement />;
   if (error || !data)
     return <p className="text-sm text-destructive">{error ?? "Chargement impossible."}</p>;
@@ -311,8 +350,66 @@ function DetailClasse({ id }: { id: string }) {
   const etudiants = data.etudiants.filter((e) => e.classeId === classe.id);
   const profil = data.profils.find((p) => p.id === classe.profilId);
 
+  async function retirerEtudiant(etudiant: Etudiant) {
+    const nom = `${etudiant.prenom} ${etudiant.nom}`;
+    setSuppression(etudiant.id);
+    try {
+      const travaux = decrireTravaux(await compterPertes([etudiant.id]));
+      const ok = await confirmer({
+        titre: `Supprimer ${nom} ?`,
+        description: `${travaux ? `Son travail sera perdu définitivement : ${travaux}.` : "Cet étudiant n'a rien déposé."} Son identifiant de connexion ne fonctionnera plus.`,
+        action: "Supprimer",
+        destructive: true,
+      });
+      if (!ok) return;
+      await supprimerEtudiant(etudiant, encadrant.id);
+      toast.success(`${nom} a été supprimé(e).`);
+      await invalider();
+    } catch {
+      toast.error("La suppression a été interrompue. Réessayez pour la terminer.");
+      await invalider();
+    } finally {
+      setSuppression(null);
+    }
+  }
+
+  async function retirerClasse(cible: Classe) {
+    setSuppression(cible.id);
+    let attente: string | number | undefined;
+    try {
+      const pertes = await compterPertes(etudiants.map((e) => e.id));
+      const travaux = decrireTravaux(pertes);
+      const n = pertes.etudiants;
+      const ok = await confirmer({
+        titre: `Supprimer la classe « ${cible.nom} » ?`,
+        description:
+          n === 0
+            ? "Cette classe ne contient aucun étudiant."
+            : `${n > 1 ? `Ses ${n} étudiants seront supprimés et ne pourront` : "Son étudiant sera supprimé et ne pourra"} plus se connecter. ${travaux ? `Travail perdu définitivement : ${travaux}.` : "Rien n'a encore été déposé."}`,
+        action: "Supprimer la classe",
+        destructive: true,
+      });
+      if (!ok) return;
+      attente = toast.loading("Suppression de la classe en cours : gardez cet onglet ouvert.");
+      await supprimerClasse(cible);
+      toast.success(`Classe « ${cible.nom} » supprimée.`, { id: attente });
+      router.replace("/encadrant/classes");
+      await invalider();
+    } catch {
+      toast.error("La suppression a été interrompue. Réessayez pour la terminer.", {
+        id: attente,
+      });
+      await invalider();
+    } finally {
+      setSuppression(null);
+    }
+  }
+
   return (
     <div>
+      {modifie && (
+        <DialogueEtudiant etudiant={modifie} classe={classe} onFermer={() => setModifie(null)} />
+      )}
       <Button variant="ghost" size="sm" className="mb-2 -ml-2" asChild>
         <Link href="/encadrant/classes">
           <ArrowLeft className="size-4" />
@@ -322,6 +419,23 @@ function DetailClasse({ id }: { id: string }) {
       <PageHeader
         title={classe.nom}
         description={`Identifiant de classe : ${classe.code} · ${etudiants.length} étudiant(s) · ${profil ? `profil « ${profil.nom} »` : "aucun profil associé"}`}
+        actions={
+          <>
+            <DialogueClasse encadrantId={encadrant.id} classe={classe} />
+            <Button
+              variant="outline"
+              disabled={suppression !== null}
+              onClick={() => retirerClasse(classe)}
+            >
+              {suppression === classe.id ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Trash2 className="size-4" />
+              )}
+              Supprimer la classe
+            </Button>
+          </>
+        }
       />
       <Tabs defaultValue={etudiants.length > 0 && !profil ? "profil" : "etudiants"}>
         <TabsList className="flex-wrap">
@@ -348,6 +462,9 @@ function DetailClasse({ id }: { id: string }) {
                     <TableHead>E-mail</TableHead>
                     <TableHead>Groupe</TableHead>
                     <TableHead>Identifiant personnel</TableHead>
+                    <TableHead>
+                      <span className="sr-only">Actions</span>
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -368,6 +485,30 @@ function DetailClasse({ id }: { id: string }) {
                         )}
                       </TableCell>
                       <TableCell className="font-mono text-sm">{e.identifiant}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Modifier ${e.prenom} ${e.nom}`}
+                          disabled={suppression !== null}
+                          onClick={() => setModifie(e)}
+                        >
+                          <Pencil className="size-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Supprimer ${e.prenom} ${e.nom}`}
+                          disabled={suppression !== null}
+                          onClick={() => retirerEtudiant(e)}
+                        >
+                          {suppression === e.id ? (
+                            <Loader2 className="size-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="size-4" />
+                          )}
+                        </Button>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

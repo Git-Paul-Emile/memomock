@@ -45,7 +45,7 @@ export function emailIdentifiants(
 }
 
 /** Données communes nécessaires à la création de classes et d'étudiants. */
-async function chargerContexte(encadrantId: string) {
+export async function chargerContexte(encadrantId: string) {
   const [toutesClasses, tousEtudiants, encadrants] = await Promise.all([
     apiFind<Classe>("classes"),
     apiFind<Etudiant>("users", { role: "etudiant" }),
@@ -129,18 +129,23 @@ export class InscriptionError extends Error {
 
 const LONGUEUR_MAX_NOM_CLASSE = 100;
 
-/** Création manuelle d'une classe (nom unique parmi les classes de l'encadreur). */
-export async function creerClasse(nom: string, encadrantId: string): Promise<Classe> {
+/** Nom de classe nettoyé, ou erreur : obligatoire et unique parmi `mesClasses`. */
+export function verifierNomClasse(nom: string, mesClasses: Map<string, Classe>): string {
   const propre = nom.trim().replace(/\s+/g, " ");
   if (!propre) throw new InscriptionError("Donnez un nom à la classe.", "classe");
   if (propre.length > LONGUEUR_MAX_NOM_CLASSE) {
     throw new InscriptionError(`${LONGUEUR_MAX_NOM_CLASSE} caractères maximum.`, "classe");
   }
-  const contexte = await chargerContexte(encadrantId);
-  if (contexte.mesClasses.has(cleClasse(propre))) {
+  if (mesClasses.has(cleClasse(propre))) {
     throw new InscriptionError("Vous avez déjà une classe portant ce nom.", "classe");
   }
-  return enregistrerClasse(propre, encadrantId, contexte);
+  return propre;
+}
+
+/** Création manuelle d'une classe. */
+export async function creerClasse(nom: string, encadrantId: string): Promise<Classe> {
+  const contexte = await chargerContexte(encadrantId);
+  return enregistrerClasse(verifierNomClasse(nom, contexte.mesClasses), encadrantId, contexte);
 }
 
 /**

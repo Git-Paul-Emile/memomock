@@ -14,6 +14,8 @@ import { POST } from "./route";
 const requete = {
   niveau: "master",
   filiere: "Informatique",
+  theme: "Le suivi des mémoires",
+  plan: ["État de l'art", "Conception"],
   type: "complet",
   parties: [
     {
@@ -64,6 +66,17 @@ describe("POST /api/ia/analyse", () => {
 
   it("refuse une requête sans règle ni constat", async () => {
     expect((await appel({ ...requete, regles: [], constats: [] })).status).toBe(400);
+  });
+
+  it("transmet le thème et les chapitres comme des données, pas comme des instructions", async () => {
+    genererJson.mockResolvedValue({ resultat: { evaluations: [], verdicts: [] }, modele: "m" });
+    expect((await appel(requete)).status).toBe(200);
+    const [prompt, , options] = genererJson.mock.calls[0];
+    expect(prompt).toContain('"theme": "Le suivi des mémoires"');
+    expect(prompt).toContain("État de l'art");
+    expect(options.systeme).toMatch(/thème et du plan/);
+    expect((await appel({ ...requete, theme: null, plan: [] })).status).toBe(200);
+    expect((await appel({ ...requete, theme: "x".repeat(301) })).status).toBe(400);
   });
 
   it("filtre les évaluations et verdicts inconnus, et les extraits introuvables", async () => {

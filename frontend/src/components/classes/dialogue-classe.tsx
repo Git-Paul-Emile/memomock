@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Plus } from "lucide-react";
+import { Loader2, Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -18,14 +18,19 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useInvalidation } from "@/hooks/use-donnees";
+import { renommerClasse } from "@/lib/classes";
 import { InscriptionError, creerClasse } from "@/lib/import/service";
+import type { Classe } from "@/types";
 
-/** Création manuelle d'une classe ; les étudiants s'ajoutent ensuite depuis sa page. */
-export function DialogueNouvelleClasse({ encadrantId }: { encadrantId: string }) {
+/**
+ * Création d'une classe (les étudiants s'ajoutent ensuite depuis sa page), ou changement de nom
+ * si `classe` est fournie.
+ */
+export function DialogueClasse({ encadrantId, classe }: { encadrantId: string; classe?: Classe }) {
   const router = useRouter();
   const invalider = useInvalidation();
   const [ouvert, setOuvert] = React.useState(false);
-  const [nom, setNom] = React.useState("");
+  const [nom, setNom] = React.useState(classe?.nom ?? "");
   const [erreur, setErreur] = React.useState<string | null>(null);
   const [envoi, setEnvoi] = React.useState(false);
 
@@ -34,13 +39,22 @@ export function DialogueNouvelleClasse({ encadrantId }: { encadrantId: string })
     setErreur(null);
     setEnvoi(true);
     try {
-      const classe = await creerClasse(nom, encadrantId);
+      if (classe) {
+        await renommerClasse(classe, nom);
+        await invalider();
+        toast.success("Classe renommée.");
+        setOuvert(false);
+        return;
+      }
+      const creee = await creerClasse(nom, encadrantId);
       await invalider();
-      toast.success(`Classe « ${classe.nom} » créée (identifiant ${classe.code}).`);
+      toast.success(`Classe « ${creee.nom} » créée (identifiant ${creee.code}).`);
       setOuvert(false);
-      router.push(`/encadrant/classes/${classe.id}`);
+      router.push(`/encadrant/classes/${creee.id}`);
     } catch (err) {
-      setErreur(err instanceof InscriptionError ? err.message : "Création impossible. Réessayez.");
+      setErreur(
+        err instanceof InscriptionError ? err.message : "Enregistrement impossible. Réessayez."
+      );
     } finally {
       setEnvoi(false);
     }
@@ -51,25 +65,31 @@ export function DialogueNouvelleClasse({ encadrantId }: { encadrantId: string })
       open={ouvert}
       onOpenChange={(v) => {
         setOuvert(v);
-        if (!v) {
-          setNom("");
-          setErreur(null);
-        }
+        setNom(classe?.nom ?? "");
+        setErreur(null);
       }}
     >
       <DialogTrigger asChild>
-        <Button>
-          <Plus className="size-4" />
-          Nouvelle classe
-        </Button>
+        {classe ? (
+          <Button variant="outline">
+            <Pencil className="size-4" />
+            Renommer
+          </Button>
+        ) : (
+          <Button>
+            <Plus className="size-4" />
+            Nouvelle classe
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={soumettre} noValidate>
           <DialogHeader>
-            <DialogTitle>Nouvelle classe</DialogTitle>
+            <DialogTitle>{classe ? "Renommer la classe" : "Nouvelle classe"}</DialogTitle>
             <DialogDescription>
-              Un identifiant de classe est généré automatiquement. Vous ajouterez ensuite les
-              étudiants un par un depuis la page de la classe.
+              {classe
+                ? `L'identifiant de la classe (${classe.code}) ne change pas : vos étudiants se connectent comme avant.`
+                : "Un identifiant de classe est généré automatiquement. Vous ajouterez ensuite les étudiants un par un depuis la page de la classe."}
             </DialogDescription>
           </DialogHeader>
           <div className="my-4 space-y-2">
@@ -92,7 +112,7 @@ export function DialogueNouvelleClasse({ encadrantId }: { encadrantId: string })
           <DialogFooter>
             <Button type="submit" disabled={envoi}>
               {envoi && <Loader2 className="size-4 animate-spin" />}
-              Créer la classe
+              {classe ? "Enregistrer" : "Créer la classe"}
             </Button>
           </DialogFooter>
         </form>

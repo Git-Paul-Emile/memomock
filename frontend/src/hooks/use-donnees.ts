@@ -2,13 +2,16 @@
 
 /**
  * Chargement des données d'écran, regroupé par usage (un étudiant suivi, l'espace d'un
- * encadreur). Les règles de visibilité (lib/acces.ts) sont appliquées ici, une seule fois.
+ * encadreur). Les règles de visibilité sont appliquées ici, une seule fois.
  */
 
 import { useQueryClient } from "@tanstack/react-query";
 
 import { useApiResource } from "@/hooks/use-api-resource";
-import { apiFind, apiGet } from "@/lib/api";
+import { avecStatutReel } from "@/lib/analyse/activite-analyse";
+import { progression } from "@/lib/analyse/kanban";
+import { apiFind, apiFindParLots, apiGet } from "@/lib/api";
+import { chargerMemoire, erreursMemoire, profilDuMemoire } from "@/lib/memoire";
 import type {
   Analyse,
   Classe,
@@ -16,6 +19,7 @@ import type {
   EtatLivrable,
   Etudiant,
   Groupe,
+  Memoire,
   ProfilPedagogique,
   UtilisateurConnecte,
 } from "@/types";
@@ -24,7 +28,11 @@ export interface SuiviEtudiant {
   etudiant: Etudiant;
   classe: Classe;
   groupe: Groupe | null;
+  // Profil adapté à l'étudiant : ses chapitres remplacent le corps du texte.
   profil: ProfilPedagogique | null;
+  // Profil tel que l'encadreur l'a défini pour la classe.
+  profilClasse: ProfilPedagogique | null;
+  memoire: Memoire | null;
   etats: EtatLivrable[];
   depots: Depot[]; // du plus récent au plus ancien
   analyses: Analyse[];
@@ -32,19 +40,23 @@ export interface SuiviEtudiant {
 
 export async function chargerSuiviEtudiant(etudiantId: string): Promise<SuiviEtudiant> {
   const etudiant = await apiGet<Etudiant>("users", etudiantId);
-  const [classe, groupe, etats, depots, analyses] = await Promise.all([
+  const [classe, groupe, etats, depots, analyses, memoire] = await Promise.all([
     apiGet<Classe>("classes", etudiant.classeId),
     etudiant.groupeId
       ? apiGet<Groupe>("groupes", etudiant.groupeId).catch(() => null)
       : Promise.resolve(null),
     apiFind<EtatLivrable>("etats-livrables", { etudiantId }),
-    apiFind<Depot>("depots", { etudiantId, _sort: "numero", _order: "desc" }),
+    apiFind<Depot>("depots", { etudiantId, _sort: "numero", _order: "desc" }).then((liste) =>
+      liste.map((d) => avecStatutReel(d))
+    ),
     apiFind<Analyse>("analyses", { etudiantId }),
+    chargerMemoire(etudiantId),
   ]);
-  const profil = classe.profilId
+  const profilClasse = classe.profilId
     ? await apiGet<ProfilPedagogique>("profils", classe.profilId).catch(() => null)
     : null;
-  return { etudiant, classe, groupe, profil, etats, depots, analyses };
+  const profil = profilClasse && profilDuMemoire(profilClasse, memoire);
+  return { etudiant, classe, groupe, profil, profilClasse, memoire, etats, depots, analyses };
 }
 
 /** Suivi d'un étudiant ; rafraîchi toutes les 3 s tant qu'une analyse est en cours. */
@@ -63,12 +75,7 @@ export interface EspaceEncadrant {
   etudiants: Etudiant[];
   etats: EtatLivrable[];
   depots: Depot[];
-}
-
-async function parLots<T>(ids: string[], charger: (lot: string[]) => Promise<T[]>): Promise<T[]> {
-  const resultats: T[] = [];
-  for (let i = 0; i < ids.length; i += 80) resultats.push(...(await charger(ids.slice(i, i + 80))));
-  return resultats;
+  memoires: Memoire[];
 }
 
 /**
@@ -87,11 +94,29 @@ export async function chargerEspaceEncadrant(encadrantId: string): Promise<Espac
     apiFind<Etudiant>("users", { role: "etudiant", classeId: classeIds, _sort: "nom" }),
   ]);
   const ids = etudiants.map((e) => e.id);
-  const [etats, depots] = await Promise.all([
-    parLots(ids, (lot) => apiFind<EtatLivrable>("etats-livrables", { etudiantId: lot })),
-    parLots(ids, (lot) => apiFind<Depot>("depots", { etudiantId: lot })),
+  const [etats, depots, memoires] = await Promise.all([
+    apiFindParLots<EtatLivrable>("etats-livrables", "etudiantId", ids),
+    apiFindParLots<Depot>("depots", "etudiantId", ids),
+    apiFindParLots<Memoire>("memoires", "etudiantId", ids),
   ]);
-  return { classes, groupes, profils, etudiants, etats, depots };
+  return { classes, groupes, profils, etudiants, etats, depots, memoires };
+}
+
+/** Thème et avancement d'un étudiant, selon son plan ; null si sa classe n'a pas de profil. */
+export function situationEtudiant(espace: EspaceEncadrant, etudiant: Etudiant) {
+  const classe = espace.classes.find((c) => c.id === etudiant.classeId);
+  const profil = espace.profils.find((p) => p.id === classe?.profilId);
+  if (!profil) return null;
+  const memoire = espace.memoires.find((m) => m.etudiantId === etudiant.id) ?? null;
+  return {
+    theme: memoire?.theme ?? null,
+    // Thème absent, ou plan hors des limites du profil : l'étudiant ne peut pas déposer.
+    aCompleter: erreursMemoire(profil, memoire).length > 0,
+    ...progression(
+      profilDuMemoire(profil, memoire),
+      espace.etats.filter((e) => e.etudiantId === etudiant.id)
+    ),
+  };
 }
 
 export function useEspaceEncadrant(encadrant: UtilisateurConnecte) {

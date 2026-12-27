@@ -71,7 +71,7 @@ describe("estAutorise / espaceParDefaut", () => {
   });
 
   it("oriente chaque rôle vers son espace", () => {
-    expect(espaceParDefaut("etudiant")).toBe("/etudiant/suivi");
+    expect(espaceParDefaut("etudiant")).toBe("/etudiant/memoire");
     expect(espaceParDefaut("encadrant")).toBe("/encadrant/dashboard");
   });
 });

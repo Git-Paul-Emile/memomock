@@ -41,7 +41,7 @@ function Emails() {
         <EmptyState
           icon={Mail}
           title="Aucun e-mail"
-          description="Les identifiants générés lors des imports apparaîtront ici."
+          description="Les identifiants envoyés à vos étudiants, à leur ajout ou lors d'un import, apparaîtront ici."
         />
       ) : (
         <>
@@ -58,6 +58,11 @@ function Emails() {
               className="pl-8"
             />
           </div>
+          {emails.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              Aucun e-mail ne correspond à cette recherche.
+            </p>
+          )}
           <ul className="space-y-2">
             {emails.map((e) => (
               <li key={e.id}>

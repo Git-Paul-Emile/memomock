@@ -1,0 +1,304 @@
+o ne pas intégrer maintenant
+Voici la synthèse complète des retours concernant **MemoAssistant AI**, organisée comme un document de référence fonctionnel. L'objectif est de conserver toutes les propositions pour pouvoir les exploiter au moment opportun, sans les transformer prématurément en fonctionnalités obligatoires.
+
+# **MemoAssistant AI — Synthèse des retours et propositions d'amélioration**
+
+
+
+6 axes fonctionnels identifiés
+
+Propositions à conserver
+
+
+
+## **1. Suivi du travail personnel de l'apprenant**
+
+**Retour reçu :** L'encadrant doit pouvoir disposer d'une jauge indiquant le pourcentage de travail réalisé personnellement par l'apprenant.
+
+**En quoi consiste cette proposition ?**
+
+Mettre à disposition de l'encadrant un indicateur visuel lui permettant de connaître la proportion de travail personnel réalisée par l'apprenant.
+
+Exemple évoqué :
+
+\- 80 % de travail personnel.
+
+L'objectif exprimé est que l'encadrant puisse apprécier la part du travail effectuée par l'apprenant.
+
+**Éléments à retenir :**
+
+- Une jauge de progression ou de répartition.
+- Une indication en pourcentage.
+- Une visualisation accessible à l'encadrant.
+- Une mesure portant sur le travail personnel de l'apprenant.
+
+**Point restant à préciser :** Le retour ne définit pas comment ce pourcentage doit être calculé ni les critères utilisés pour déterminer la part de travail personnel.
+
+## **2. Amélioration du processus de soumission des livrables**
+
+**Retour reçu :** L'apprenant ne devrait pas être obligé de soumettre systématiquement le document complet.
+
+**En quoi consiste cette proposition ?**
+
+Revoir le fonctionnement actuel de la soumission afin de ne pas imposer à l'apprenant de transmettre à nouveau l'intégralité de son document à chaque intervention.
+
+Le retour insiste également sur le fait qu'il ne faut pas régénérer systématiquement tout le document lorsqu'une modification concerne seulement une partie du travail.
+
+**Éléments à retenir :**
+
+- Éviter les soumissions répétitives du document complet.
+- Permettre de travailler sur les éléments concernés par la soumission.
+- Éviter de régénérer l'intégralité du document pour une modification ponctuelle.
+- Conserver le travail déjà réalisé par l'apprenant.
+
+**Point restant à préciser :** Le mode de fonctionnement exact n'est pas encore défini : modification directe du document existant, soumission partielle ou autre mécanisme.
+
+## **3. Gestion des dates limites des livrables**
+
+**Retour reçu :** Il faut pouvoir définir des dates pour chaque livrable.
+
+**En quoi consiste cette proposition ?**
+
+Chaque livrable doit disposer de sa propre date limite de soumission.
+
+L'exemple donné concerne une progression par étapes : lorsqu'une échéance de livrable est passée, l'apprenant peut passer au livrable suivant.
+
+**Éléments à retenir :**
+
+- Associer une date limite à chaque livrable.
+- Permettre de définir des échéances distinctes.
+- Organiser la progression de l'apprenant d'un livrable à un autre.
+- Permettre le passage au livrable suivant lorsque la date du précédent est passée.
+
+**Exemple de fonctionnement évoqué :**
+
+| Livrable   | Échéance            |
+| ---------- | ------------------- |
+| Livrable 1 | Date limite définie |
+| Livrable 2 | Date limite définie |
+| Livrable 3 | Date limite définie |
+
+Lorsque la date du premier livrable est passée, l'apprenant peut accéder au deuxième.
+
+**Point restant à préciser :** Il faudra déterminer si le passage au livrable suivant dépend uniquement du dépassement de la date ou également de la soumission et de la validation du précédent. Le retour ne tranche pas cette question.
+
+## **4. Correction ciblée des travaux par l'encadrant**
+
+**Retour reçu :** L'encadrant doit pouvoir intervenir directement sur les passages qui nécessitent une correction.
+
+**En quoi consiste cette proposition ?**
+
+Au lieu de formuler des observations générales sur l'ensemble du document, l'encadrant doit pouvoir sélectionner précisément un passage du travail de l'apprenant et y associer un commentaire.
+
+La correction doit être rattachée au passage concerné.
+
+**Éléments à retenir :**
+
+- Possibilité de sélectionner un passage précis du document.
+- Association d'un commentaire à ce passage.
+- Identification claire des parties nécessitant une correction.
+- Conservation du lien entre le commentaire et le passage concerné.
+
+**Exemple de fonctionnement :**
+
+1. L'apprenant soumet son travail.
+2. L'encadrant consulte le document.
+3. Il sélectionne un passage qui nécessite une correction.
+4. Il ajoute un commentaire sur ce passage.
+5. L'apprenant retrouve le passage concerné et le commentaire associé.
+
+Cette proposition concerne donc une correction précise et contextualisée, plutôt qu'une simple observation générale sur le document.
+
+## **5. Suivi et historique des corrections**
+
+**Retour reçu :** Après avoir reçu les commentaires de l'encadrant, l'apprenant doit pouvoir apporter ses corrections et les soumettre à nouveau. L'encadrant doit ensuite retrouver les anciennes observations et les modifications réalisées.
+
+**En quoi consiste cette proposition ?**
+
+Mettre en place un suivi des corrections permettant de conserver l'historique des échanges entre l'apprenant et son encadrant.
+
+Pour chaque passage corrigé, les informations suivantes doivent pouvoir être retrouvées :
+
+- Le passage initial concerné.
+- Le commentaire formulé par l'encadrant.
+- La correction apportée par l'apprenant.
+- La nouvelle soumission destinée à la correction.
+
+**Exemple de fonctionnement :**
+
+1. **Première soumission**
+
+   L'apprenant transmet son travail à l'encadrant.
+2. **Observation de l'encadrant**
+
+   L'encadrant sélectionne un passage et y ajoute un commentaire.
+3. **Correction de l'apprenant**
+
+   L'apprenant retrouve le passage concerné et effectue la modification demandée.
+4. **Nouvelle soumission**
+
+   L'apprenant soumet sa correction pour une nouvelle vérification.
+5. **Consultation de l'historique**
+
+   L'encadrant retrouve le passage initial, son commentaire et la correction apportée par l'apprenant.
+
+**Question technique soulevée dans le retour :**
+
+Deux possibilités d'intégration ont été évoquées, sans qu'une décision soit prise :
+
+- **Option A :** l'apprenant soumet un nouveau document après avoir effectué ses corrections.
+- **Option B :** l'apprenant modifie directement le document déjà téléversé sur la plateforme.
+
+Le choix doit permettre de conserver l'historique des différentes interventions.
+
+**Point important :** Le retour insiste sur la nécessité de retrouver les différentes étapes de correction, et pas seulement la dernière version du document.
+
+## **6. Génération de documents à partir de templates**
+
+Proposition d'évolution
+
+**Origine des suggestions :** Une proposition d'Ali, évoquée avant-hier, et une suggestion antérieure du Coach May.
+
+**Retour reçu :** Mettre à disposition des apprenants des modèles de documents prêts à être utilisés, avec la possibilité de générer automatiquement certaines parties ou l'intégralité du document.
+
+**En quoi consiste cette proposition ?**
+
+Proposer une fonctionnalité permettant à l'apprenant de choisir un modèle de document préétabli et de le générer à partir des informations qu'il fournit.
+
+### **6.1. Choix d'un modèle**
+
+La plateforme proposerait plusieurs templates de base.
+
+L'apprenant pourrait :
+
+- Consulter les modèles disponibles.
+- Choisir celui qui lui convient.
+- Demander la génération de son document.
+
+### **6.2. Personnalisation de la page de garde**
+
+Après avoir choisi un modèle, l'apprenant pourrait renseigner les informations nécessaires à la génération de sa page de garde.
+
+Les informations explicitement citées sont :
+
+- Nom et prénom de l'apprenant.
+- Nom de l'établissement.
+- Nom du formateur.
+
+Le document serait ensuite généré avec ces informations.
+
+### **6.3. Génération du contenu**
+
+La génération pourrait se faire à différents niveaux, selon le besoin de l'apprenant :
+
+- Génération de grandes sections du document.
+- Génération de certaines parties.
+- Génération de l'intégralité du document.
+
+Il ne s'agit donc pas uniquement de générer une page de garde, mais également de proposer une assistance à la production du contenu.
+
+### **6.4. Vérification et modification du document**
+
+Après la génération, l'apprenant pourrait :
+
+- Vérifier le document généré.
+- Contrôler sa pagination.
+- Modifier certaines parties.
+- Compléter ou adapter les sections générées.
+
+Le retour évoque ainsi une possibilité de génération suivie d'une vérification et d'une intervention de l'apprenant.
+
+### **6.5. Templates avec parties vérifiées et parties à modifier**
+
+Une autre possibilité a été évoquée : proposer des documents templates comprenant une partie déjà vérifiée et une partie que l'apprenant doit modifier.
+
+Cette suggestion est à conserver comme une piste complémentaire. Le retour ne précise pas encore comment ces différentes parties seraient organisées.
+
+## **7. Dimension commerciale : faire participer l'apprenant au paiement**
+
+Cette dimension est directement liée à la proposition de génération de documents.
+
+**Retour reçu :** La fonctionnalité pourrait permettre de ne pas faire reposer uniquement le paiement sur l'encadrant, mais aussi de proposer un service payant à l'apprenant.
+
+**En quoi consiste cette proposition ?**
+
+La génération de documents à partir des templates pourrait constituer un service payant accessible aux apprenants.
+
+L'idée exprimée est de diversifier les personnes susceptibles de payer pour les services proposés par la plateforme.
+
+**Éléments à retenir :**
+
+- La génération de documents serait une fonctionnalité proposée à l'apprenant.
+- Son utilisation serait déclenchée à la demande de celui-ci.
+- Cette possibilité pourrait être monétisée.
+- L'apprenant pourrait également devenir un utilisateur payant de la plateforme.
+
+**Point restant à préciser :** Les modalités de paiement, la tarification et les conditions d'accès à cette fonctionnalité n'ont pas été définies.
+
+# **8. Ordre de mise en œuvre évoqué dans les retours**
+
+Un élément important ressort des échanges : il a été proposé de ne pas chercher à intégrer toutes les nouvelles fonctionnalités immédiatement.
+
+La priorité est de terminer le processus déjà en cours et de vérifier son bon fonctionnement.
+
+| Ordre | Travail concerné                     | Orientation                                                     |
+| ----- | ------------------------------------ | --------------------------------------------------------------- |
+| 1     | Processus actuel de soumission       | Terminer le fonctionnement existant                             |
+| 2     | Validation des livrables             | Vérifier le déroulement de la validation                        |
+| 3     | Mise en situation de l'apprenant     | Laisser l'apprenant réaliser son travail sur la plateforme      |
+| 4     | Évaluation du fonctionnement         | Observer comment se déroule réellement le processus             |
+| 5     | Templates et génération documentaire | Envisager leur intégration après validation du processus actuel |
+
+Cette priorité a été explicitement exprimée : terminer le processus de soumission et de validation avant de revenir sur les autres évolutions.
+
+# **9. Registre récapitulatif des retours**
+
+Voici tous les sujets à conserver dans le backlog fonctionnel de MemoAssistant AI.
+
+| N° | Sujet                              | Ce qui est attendu                                                                             |
+| -- | ---------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 01 | Jauge de travail personnel         | Visualiser le pourcentage de travail réalisé personnellement par l'apprenant.                  |
+| 02 | Soumission des livrables           | Éviter de soumettre systématiquement le document complet.                                      |
+| 03 | Régénération documentaire          | Éviter de régénérer tout le document pour une modification ponctuelle.                         |
+| 04 | Échéances                          | Définir une date limite pour chaque livrable.                                                  |
+| 05 | Progression des livrables          | Permettre le passage au livrable suivant après l'échéance du précédent.                        |
+| 06 | Correction ciblée                  | Sélectionner un passage précis et lui associer un commentaire.                                 |
+| 07 | Modification des passages          | Permettre à l'apprenant de corriger les passages concernés.                                    |
+| 08 | Historique des corrections         | Conserver le passage initial, les commentaires et les corrections apportées.                   |
+| 09 | Nouvelle soumission                | Permettre de soumettre à nouveau le travail corrigé.                                           |
+| 10 | Mode de correction                 | Déterminer entre nouvelle soumission de document et modification directe du document existant. |
+| 11 | Templates documentaires            | Proposer des modèles de documents prêts à être utilisés.                                       |
+| 12 | Page de garde automatique          | Générer une page de garde à partir des informations de l'apprenant et de son établissement.    |
+| 13 | Génération des sections            | Permettre de générer certaines grandes sections du document.                                   |
+| 14 | Génération complète                | Proposer la génération du document complet à la demande de l'apprenant.                        |
+| 15 | Modification des documents générés | Permettre à l'apprenant de vérifier, modifier et compléter le document généré.                 |
+| 16 | Templates partiellement préparés   | Proposer des documents comportant des parties vérifiées et des parties à modifier.             |
+| 17 | Monétisation                       | Proposer éventuellement un service payant de génération documentaire à l'apprenant.            |
+
+# **10. Points à ne pas perdre de vue**
+
+Pour éviter les confusions au moment du développement :
+
+**A. Les fonctionnalités liées au suivi et à la correction**
+
+La jauge de travail personnel, les échéances, les corrections ciblées et l'historique constituent des propositions portant sur le suivi du travail de l'apprenant et la collaboration avec l'encadrant.
+
+**B. Les fonctionnalités liées à la génération documentaire**
+
+Les templates, la génération de page de garde et la génération de contenu constituent un autre ensemble de propositions. Leur intégration a été envisagée après la finalisation du processus actuel.
+
+**C. Les décisions qui restent ouvertes**
+
+Plusieurs aspects ne sont pas encore définis :
+
+- La méthode de calcul de la jauge de travail personnel.
+- Le fonctionnement exact des soumissions partielles.
+- Les conditions de passage d'un livrable au suivant.
+- Le fonctionnement technique des annotations et des corrections.
+- Le choix entre modification directe et nouvelle soumission.
+- La structure des templates.
+- Les modalités de monétisation de la génération documentaire.
+
+**Bilan :** Les retours reçus portent principalement sur deux évolutions de MemoAssistant AI : améliorer le suivi, la soumission et la correction des travaux des apprenants, puis proposer un service de génération documentaire à la demande.
+
+Je retiens surtout que ces propositions ne doivent pas être considérées comme des fonctionnalités déjà validées ou intégrées au cahier des charges. Elles constituent un **registre d'évolutions fonctionnelles à conserver pour les prochaines étapes du projet**.

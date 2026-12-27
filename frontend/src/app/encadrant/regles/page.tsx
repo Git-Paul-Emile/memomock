@@ -18,6 +18,7 @@ import { useEncadrant } from "@/context/auth-context";
 import { useConfirmation } from "@/context/confirmation-context";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useInvalidation } from "@/hooks/use-donnees";
+import { ciblesPossibles, type CiblePage } from "@/lib/pages/bibliotheque";
 import { chargerPages } from "@/lib/pages/service";
 import type { OptionCatalogue, RegleCatalogue } from "@/lib/regles/catalogue";
 import {
@@ -27,7 +28,7 @@ import {
   supprimerRegle,
   supprimerStandard,
 } from "@/lib/regles/service";
-import type { OptionEncadrant, PageStandard } from "@/types";
+import type { OptionEncadrant } from "@/types";
 
 type Edition =
   | { type: "regle"; regle: RegleCatalogue | null }
@@ -43,7 +44,7 @@ export default function MesReglesPage() {
       chargerCatalogue(encadrant.id),
       chargerPages(encadrant.id),
     ]);
-    return { catalogue, pages };
+    return { catalogue, pages: ciblesPossibles(pages) };
   });
   const [recherche, setRecherche] = React.useState("");
   const [onglet, setOnglet] = React.useState("standard");
@@ -251,6 +252,7 @@ export default function MesReglesPage() {
         <DialogueOptionStandard
           encadrantId={encadrant.id}
           option={edition.option}
+          pages={pages}
           onFermer={() => setEdition(null)}
           onEnregistre={invalider}
         />
@@ -266,7 +268,7 @@ function LigneOption({
   onSupprimer,
 }: {
   option: OptionCatalogue;
-  pages: PageStandard[];
+  pages: CiblePage[];
   onModifier: () => void;
   onSupprimer: () => void;
 }) {

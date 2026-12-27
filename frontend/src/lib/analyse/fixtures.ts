@@ -1,6 +1,6 @@
-import { PAGES_PAR_DEFAUT } from "@/lib/pages/bibliotheque";
+import { CORPS_DU_TEXTE, PAGES_PAR_DEFAUT } from "@/lib/pages/bibliotheque";
 import { optionParId } from "@/lib/regles/bibliotheque";
-import { construireLivrables } from "@/lib/regles/profil";
+import { avecCorpsDuTexte, construireLivrables } from "@/lib/regles/profil";
 import {
   CATEGORIE_PAGE_PAR_DEFAUT,
   type PageStandard,
@@ -50,7 +50,7 @@ export const MEMOIRE = [
 
 /**
  * Profil de test : les identifiants « STR-… » désignent des pages de la bibliothèque (livrables),
- * les autres des options de règles. `parametres` : valeurs choisies par option.
+ * (« STR-DEVELOPPEMENT » ajoute le corps du texte), les autres des options de règles. `parametres` : valeurs choisies par option.
  */
 export function profilDeTest(
   ids: string[],
@@ -101,7 +101,9 @@ export function profilDeTest(
     niveau: "master",
     filiere: "Informatique",
     regles,
-    livrables: construireLivrables(pages),
+    livrables: modeles.has(CORPS_DU_TEXTE.modele)
+      ? avecCorpsDuTexte(construireLivrables(pages))
+      : construireLivrables(pages),
     createdAt: "",
     updatedAt: "",
   };

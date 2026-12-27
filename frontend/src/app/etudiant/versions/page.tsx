@@ -33,6 +33,7 @@ export default function VersionsPage() {
         <HistoriqueVersions
           depots={data.depots}
           analyses={data.analyses}
+          etats={data.etats}
           profil={data.profil}
           lienAnalyse={(id) => `/etudiant/analyses/${id}`}
           peutRelancer

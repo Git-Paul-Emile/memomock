@@ -7,12 +7,17 @@
  * cette cascade pour connaître la police, la taille, l'interligne, l'alignement et le retrait
  * réellement appliqués au corps du texte, puis on retient la valeur dominante.
  *
+ * Le numéro automatique d'un titre est ajouté devant son texte (voir numerotation-word.ts) : le
+ * texte extrait est ainsi celui que voit le lecteur.
+ *
  * Fonction pure sur des chaînes XML : testable sans fichier réel.
  */
 
-import type { MesureTitre, MiseEnForme } from "@/types";
+import type { MesureTitre, MiseEnForme, TitrePlan } from "@/types";
 
-export const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+import { creerCompteur, lireReference, type ReferenceListe } from "./numerotation-word";
+import { W, attr, enfant, nombre, parser } from "./xml-word";
+
 const A = "http://schemas.openxmlformats.org/drawingml/2006/main";
 
 const TWIPS_PAR_CM = 1440 / 2.54;
@@ -26,6 +31,7 @@ export interface FichiersDocx {
   stylesXml?: string | null;
   themeXml?: string | null;
   appXml?: string | null;
+  numberingXml?: string | null;
   // En-têtes (word/header*.xml) et pieds de page (word/footer*.xml).
   enTetesXml?: string[];
   piedsXml?: string[];
@@ -48,29 +54,9 @@ interface Style {
   id: string;
   nom: string;
   basePour?: string;
+  liste: ReferenceListe;
   p: ProprietesParagraphe;
   r: ProprietesTexte;
-}
-
-function parser(xml: string): Document {
-  return new DOMParser().parseFromString(xml, "application/xml");
-}
-
-function enfant(el: Element | null | undefined, nom: string): Element | null {
-  if (!el) return null;
-  for (const c of Array.from(el.children))
-    if (c.localName === nom && c.namespaceURI === W) return c;
-  return null;
-}
-
-function attr(el: Element | null | undefined, nom: string): string | null {
-  return el?.getAttributeNS(W, nom) ?? el?.getAttribute(`w:${nom}`) ?? null;
-}
-
-function nombre(valeur: string | null): number | undefined {
-  if (valeur === null) return undefined;
-  const n = Number(valeur);
-  return Number.isFinite(n) ? n : undefined;
 }
 
 function lirePPr(pPr: Element | null): ProprietesParagraphe {
@@ -143,6 +129,7 @@ function lireStyles(stylesXml: string | null | undefined, theme: ReturnType<type
       id,
       nom: attr(enfant(s, "name"), "val") ?? id,
       basePour: attr(enfant(s, "basedOn"), "val") ?? undefined,
+      liste: lireReference(enfant(s, "pPr")),
       p: lirePPr(enfant(s, "pPr")),
       r: lireRPr(enfant(s, "rPr"), theme),
     });
@@ -238,17 +225,21 @@ export function analyserDocx(fichiers: FichiersDocx): ResultatDocx {
   const polices: { cle: string; poids: number }[] = [];
   const tailles: { cle: string; poids: number }[] = [];
   const mesuresTitres = new Map<string, MesureTitre>();
+  const plan: TitrePlan[] = [];
+  const numeroter = creerCompteur(fichiers.numberingXml);
   let titres = 0;
   let titresStyles = 0;
 
   for (const p of Array.from(doc.getElementsByTagNameNS(W, "p"))) {
-    const texte = texteParagraphe(p);
-    if (!texte) continue;
     const pPr = enfant(p, "pPr");
     const direct = lirePPr(pPr);
     const styleId = attr(enfant(pPr, "pStyle"), "val") ?? styleParDefaut;
     const stylesP = chaine(styleId);
     const style = stylesP[0];
+    // Compté même pour un paragraphe vide : Word lui attribue aussi un numéro.
+    const numero = numeroter(lireReference(pPr), stylesP);
+    const texte = texteParagraphe(p);
+    if (!texte) continue;
     const runs = Array.from(p.getElementsByTagNameNS(W, "r"));
     const proprietesRuns = runs.map((r) => ({
       r: lireRPr(enfant(r, "rPr"), theme),
@@ -278,8 +269,10 @@ export function analyserDocx(fichiers: FichiersDocx): ResultatDocx {
     if (ressembleTitre && !estSommaire && !dansTableau) {
       titres += 1;
       if (titreParStyle) titresStyles += 1;
+      const titre = numero ? `${numero} ${texte}` : texte;
       const niveau = niveauDeTitre(stylesP.find((s) => estStyleDeTitre(s)));
       if (niveau !== null) {
+        plan.push({ niveau, titre });
         // Police et taille du passage le plus long du titre.
         const principal = [...proprietesRuns].sort((a, b) => b.longueur - a.longueur)[0]?.r ?? {};
         const police = rEffectif(principal, stylesP, "police") ?? null;
@@ -287,9 +280,9 @@ export function analyserDocx(fichiers: FichiersDocx): ResultatDocx {
         const cle = `${niveau}|${police}|${taillePt}`;
         const mesure = mesuresTitres.get(cle);
         if (mesure) mesure.nombre += 1;
-        else mesuresTitres.set(cle, { niveau, police, taillePt, nombre: 1, exemple: texte });
+        else mesuresTitres.set(cle, { niveau, police, taillePt, nombre: 1, exemple: titre });
       }
-      lignes.push(`## ${texte}`);
+      lignes.push(`## ${titre}`);
       continue;
     }
     lignes.push(texte);
@@ -369,6 +362,7 @@ export function analyserDocx(fichiers: FichiersDocx): ResultatDocx {
       positionNumerotation: dansPied ? "pied" : dansEnTete ? "entete" : null,
       retraitDominantCm: dominant(valeursRetrait),
       titres: [...mesuresTitres.values()].sort((a, b) => a.niveau - b.niveau),
+      plan,
       partTitresStyles: titres > 0 ? arrondi(titresStyles / titres) : null,
     },
   };

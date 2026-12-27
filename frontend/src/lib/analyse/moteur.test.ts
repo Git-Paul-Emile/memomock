@@ -1,11 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { LIVRABLE_DOCUMENT, REGLE_PAGE } from "@/types";
+import { LIVRABLE_DOCUMENT, REGLE_CONTENU_PAGE, REGLE_PAGE } from "@/types";
 
 import { MEMOIRE, profilDeTest as profilAvec } from "./fixtures";
 import { analyserDepot } from "./moteur";
 
 const depotComplet = { type: "complet" as const, livrableId: null, miseEnForme: null };
+
+/** Règles d'une requête, sans celles qui vérifient le contenu de chaque page. */
+const sansContenu = (regles: { id: string }[]) =>
+  regles.filter((r) => !r.id.startsWith("CONTENU:"));
 
 describe("moteur d'analyse", () => {
   it("rattache chaque résultat au bon livrable et signale une partie obligatoire absente", async () => {
@@ -84,10 +88,11 @@ describe("moteur d'analyse", () => {
     }));
     const r = await analyserDepot({ depot: depotComplet, texte: MEMOIRE, profil }, appelIa);
     const requete = appelIa.mock.calls[0][0];
-    expect(requete.regles.map((x: { id: string }) => x.id).sort()).toEqual([
-      "LAN-ORTHOGRAPHE",
-      "RIG-PROBLEMATIQUE",
-    ]);
+    expect(
+      sansContenu(requete.regles)
+        .map((x) => x.id)
+        .sort()
+    ).toEqual(["LAN-ORTHOGRAPHE", "RIG-PROBLEMATIQUE"]);
     expect(requete.parties.map((x: { livrableId: string }) => x.livrableId)).toContain("STR-INTRO");
     // L'IA reçoit la consigne détaillée de l'option, pas seulement son nom.
     expect(
@@ -124,6 +129,7 @@ describe("moteur d'analyse", () => {
     expect([...new Set(r.resultats.map((x) => x.regleId))].sort()).toEqual([
       "CIT-NORME",
       REGLE_PAGE,
+      REGLE_CONTENU_PAGE,
     ]);
     expect(r.resultats.every((x) => x.livrableId === "STR-BIBLIO")).toBe(true);
   });
@@ -188,7 +194,7 @@ describe("confirmation des détections automatiques par l'IA", () => {
     const appelIa = iaAvecVerdict(true);
     await analyserDepot({ depot, texte: MEMOIRE, profil }, appelIa);
     const { constats, regles } = appelIa.mock.calls[0][0];
-    expect(regles).toEqual([]);
+    expect(sansContenu(regles)).toEqual([]);
     expect(constats).toHaveLength(1);
     expect(constats[0].contexte).toContain("Je propose une architecture");
     expect(constats[0].regle).toContain("nous");

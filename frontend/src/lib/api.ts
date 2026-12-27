@@ -37,7 +37,7 @@ const API_ROOT_URL = resolveApiRootUrl();
 // Déploiement distant : le mock s'exécute dans le navigateur (données persistées localement),
 // car la mémoire des fonctions serverless n'est pas partagée entre requêtes - voir
 // lib/mock-navigateur.ts. Installé ici, avant toute requête, puisque tous les appels à l'API
-// (y compris lib/firebase.ts et le contexte d'authentification) passent par ce module.
+// (y compris le contexte d'authentification) passent par ce module.
 if (typeof window !== "undefined" && API_ROOT_URL === "/api/mock") {
   installerMockNavigateur();
 }
@@ -59,13 +59,17 @@ export class ApiError extends Error {
  * Les erreurs (erreur réseau, 404, etc.) sont signalées par un status HTTP.
  */
 async function erreurDepuisReponse(res: Response): Promise<ApiError> {
-  let message = res.statusText;
+  // Message par défaut en français : `statusText` est en anglais (« Not Found »).
+  let message =
+    res.status === 404
+      ? "Cet élément n'existe pas ou a été supprimé."
+      : `Le serveur n'a pas pu traiter la demande (erreur ${res.status}).`;
   try {
     const body = (await res.json()) as { message?: string } | null;
     // json-server retourne parfois un message d'erreur en JSON
     if (body?.message) message = body.message;
   } catch {
-    // Si le JSON n'est pas parsable, utiliser le statusText
+    // Réponse sans JSON : garder le message par défaut
   }
   return new ApiError(message, res.status);
 }
@@ -86,6 +90,15 @@ export async function getToken(): Promise<string | null> {
   }
 }
 
+/** `fetch`, avec un message compréhensible si le serveur ne répond pas. */
+async function joindre(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch {
+    throw new ApiError("Serveur injoignable. Vérifiez votre connexion, puis rechargez la page.", 0);
+  }
+}
+
 // Chaque requête est déclarée au suivi global des opérations (barre de progression, voir
 // lib/activite.ts) : l'utilisateur voit qu'un chargement ou un enregistrement est en cours.
 function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -94,7 +107,7 @@ function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 async function executer<T>(path: string, init?: RequestInit): Promise<T> {
   const token = await getToken();
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await joindre(`${API_BASE_URL}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -202,12 +215,30 @@ export async function apiFind<T>(
   return request<T[]>(`/${resource}${query ? `?${query}` : ""}`);
 }
 
+/**
+ * Éléments dont `cle` vaut l'un des identifiants donnés, demandés par lots : une longue liste
+ * dépasserait la taille permise pour une URL.
+ */
+export async function apiFindParLots<T>(
+  resource: string,
+  cle: string,
+  ids: string[]
+): Promise<T[]> {
+  const resultats: T[] = [];
+  for (let i = 0; i < ids.length; i += 80) {
+    resultats.push(...(await apiFind<T>(resource, { [cle]: ids.slice(i, i + 80) })));
+  }
+  return resultats;
+}
+
 export function apiGet<T>(resource: string, id: string): Promise<T> {
   return request<T>(`/${resource}/${encodeURIComponent(id)}`);
 }
 
-export function apiPost<T>(resource: string, body: unknown): Promise<T> {
-  return request<T>(`/${resource}`, { method: "POST", body: JSON.stringify(body) });
+/** Crée un élément, daté ici : json-server n'ajoute pas de date de création. */
+export function apiPost<T>(resource: string, body: object): Promise<T> {
+  const date = { createdAt: new Date().toISOString() };
+  return request<T>(`/${resource}`, { method: "POST", body: JSON.stringify({ ...date, ...body }) });
 }
 
 export function apiPatch<T>(resource: string, id: string, body: unknown): Promise<T> {
@@ -215,21 +246,19 @@ export function apiPatch<T>(resource: string, id: string, body: unknown): Promis
 }
 
 /**
- * json-server supprime toujours la ressource demandée en premier, puis fait un balayage complet
- * de la base pour purger les enfants orphelins (clé étrangère `xxxId` pointant vers un id absent)
- * - ce balayage plante avec une 500 dès qu'une clé `xxxId` vaut `null` quelque part dans la base
- * (cas légitime et courant ici, ex. `RegleApprise.documentId: null` pour une règle à portée
- * générale) : voir node_modules/json-server/lib/server/router/plural.js `destroy()` et
- * mixins.js `getRemovable`. La suppression elle-même a donc déjà réussi quand cette 500 survient ;
- * on ne doit pas la remonter comme une erreur.
+ * Supprime un élément ; un élément déjà absent (404) n'est pas une erreur. Les données liées sont
+ * à supprimer explicitement : la suppression en cascade de json-server est désactivée par
+ * `--foreignKeySuffix` (script `mock:server`), car elle échoue dès qu'une référence vaut `null`
+ * (étudiant sans groupe), sans enregistrer la suppression dans data.json.
  */
 export async function apiDelete(resource: string, id: string): Promise<void> {
   const token = await getToken();
-  await fetch(`${API_BASE_URL}/${resource}/${id}`, {
+  const res = await joindre(`${API_BASE_URL}/${resource}/${id}`, {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   });
+  if (!res.ok && res.status !== 404) throw await erreurDepuisReponse(res);
 }

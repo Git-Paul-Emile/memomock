@@ -4,8 +4,10 @@
  * stocke que les différences, pour qu'une amélioration de la bibliothèque profite à tous.
  */
 
+import { lieuReglable } from "@/lib/analyse/cibles";
 import { apiDelete, apiFind, apiPatch, apiPost } from "@/lib/api";
 import type {
+  LieuVerification,
   OptionEncadrant,
   PorteeRegle,
   ReglageOption,
@@ -158,7 +160,7 @@ export function supprimerOption(option: OptionEncadrant): Promise<void> {
 async function regler(
   encadrantId: string,
   optionId: string,
-  modifications: Partial<Pick<ReglageOption, "masquee" | "textes" | "parametres">>
+  modifications: Partial<Pick<ReglageOption, "masquee" | "textes" | "parametres" | "lieu">>
 ): Promise<void> {
   const [existant] = await apiFind<ReglageOption>("reglages-options", { encadrantId, optionId });
   const updatedAt = new Date().toISOString();
@@ -172,6 +174,7 @@ async function regler(
     masquee: false,
     textes: null,
     parametres: null,
+    lieu: null,
     ...modifications,
     updatedAt,
   });
@@ -209,18 +212,21 @@ export async function adapterRegle(
   await regler(encadrantId, regleId, { textes: memes ? null : propres });
 }
 
-/** Enregistre les textes et valeurs par défaut ; ce qui est identique à l'origine est ignoré. */
+/** Enregistre les textes, les valeurs et le lieu par défaut ; ce qui est identique à l'origine est ignoré. */
 export async function adapterOption(
   encadrantId: string,
   optionId: string,
   textes: TextesOption,
-  parametres: Record<string, string>
+  parametres: Record<string, string>,
+  lieu: LieuVerification | null = null
 ): Promise<void> {
   const origine = optionParId(optionId);
   if (!origine) throw new RegleError("Option inconnue.");
   const regle = (await chargerCatalogue(encadrantId)).find((r) => r.id === origine.regle)!;
   const erreur = verifierTextes(textes, regle.options, optionId);
   if (erreur) throw erreur;
+  if (Array.isArray(lieu) && lieu.length === 0)
+    throw new RegleError("Choisissez au moins une page où vérifier cette option.");
   const propres = nettoyer(textes);
   const memesTextes =
     propres.libelle === origine.libelle && propres.description === origine.description;
@@ -234,10 +240,11 @@ export async function adapterOption(
   await regler(encadrantId, optionId, {
     textes: memesTextes ? null : propres,
     parametres: Object.keys(defauts).length > 0 ? defauts : null,
+    lieu: lieuReglable(origine) ? lieu : null,
   });
 }
 
 /** Rétablit les textes et valeurs d'origine d'une règle ou d'une option standard. */
 export function reinitialiserStandard(encadrantId: string, id: string) {
-  return regler(encadrantId, id, { textes: null, parametres: null });
+  return regler(encadrantId, id, { textes: null, parametres: null, lieu: null });
 }

@@ -11,6 +11,7 @@ import { libelleRegleStandard, optionParId } from "@/lib/regles/bibliotheque";
 import { livrablesSuivis } from "@/lib/regles/profil";
 import { cn } from "@/lib/utils";
 import {
+  REGLE_CONTENU_PAGE,
   REGLE_PAGE,
   LIVRABLE_DOCUMENT,
   type Analyse,
@@ -93,7 +94,9 @@ function LigneResultat({ resultat, texte }: { resultat: ResultatRegle; texte: st
             <p className="text-xs text-muted-foreground">
               {resultat.regleId === REGLE_PAGE
                 ? "Pages standard"
-                : nomRegle && `Règle « ${nomRegle} »`}
+                : resultat.regleId === REGLE_CONTENU_PAGE
+                  ? nomRegle
+                  : nomRegle && `Règle « ${nomRegle} »`}
             </p>
             <OrigineResultat resultat={resultat} />
           </div>
@@ -196,6 +199,7 @@ export function ResultatsAnalyse({
         const tous = analyse.resultats.filter((r) => r.livrableId === livrableId);
         const visibles =
           filtre === "tout" ? tous : tous.filter((r) => r.statut === "non_respectee");
+        const nbEnAttente = tous.filter((r) => r.enAttenteIa).length;
         const nbErreurs = tous.filter((r) => r.statut === "non_respectee").length;
         return (
           <Card
@@ -214,7 +218,11 @@ export function ResultatsAnalyse({
             </CardHeader>
             <CardContent>
               {visibles.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Rien à corriger pour cette partie.</p>
+                <p className="text-sm text-muted-foreground">
+                  {nbEnAttente > 0
+                    ? `Aucune erreur relevée pour l'instant, mais ${nbEnAttente} contrôle${nbEnAttente > 1 ? "s restent" : " reste"} à faire par l'IA.`
+                    : "Rien à corriger pour cette partie."}
+                </p>
               ) : (
                 <ul className="space-y-3">
                   {visibles.map((r, i) => (

@@ -5,28 +5,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { KeyRound, Loader2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useInvalidation } from "@/hooks/use-donnees";
 import { InscriptionError, ajouterEtudiant, type IdentifiantsGeneres } from "@/lib/import/service";
 import type { Classe } from "@/types";
 
-const schema = z.object({
-  prenom: z.string().trim().min(1, "Prénom requis").max(80),
-  nom: z.string().trim().min(1, "Nom requis").max(80),
-  email: z.string().trim().toLowerCase().email("Adresse e-mail invalide"),
-});
-type Formulaire = z.infer<typeof schema>;
-
-const CHAMPS: { cle: keyof Formulaire; libelle: string; type: string; autocomplete: string }[] = [
-  { cle: "prenom", libelle: "Prénom", type: "text", autocomplete: "off" },
-  { cle: "nom", libelle: "Nom", type: "text", autocomplete: "off" },
-  { cle: "email", libelle: "E-mail", type: "email", autocomplete: "off" },
-];
+import { ChampsEtudiant, schemaEtudiant, type SaisieEtudiant } from "./champs-etudiant";
 
 /** Ajout manuel d'un étudiant (alternative à l'import Excel), identifiants générés. */
 export function FormulaireEtudiant({
@@ -39,12 +25,12 @@ export function FormulaireEtudiant({
   const invalider = useInvalidation();
   const [cree, setCree] = React.useState<IdentifiantsGeneres | null>(null);
   const [erreur, setErreur] = React.useState<string | null>(null);
-  const form = useForm<Formulaire>({
-    resolver: zodResolver(schema),
+  const form = useForm<SaisieEtudiant>({
+    resolver: zodResolver(schemaEtudiant),
     defaultValues: { prenom: "", nom: "", email: "" },
   });
 
-  async function soumettre(valeurs: Formulaire) {
+  async function soumettre(valeurs: SaisieEtudiant) {
     setErreur(null);
     try {
       const resultat = await ajouterEtudiant(
@@ -80,21 +66,7 @@ export function FormulaireEtudiant({
           className="grid gap-4 md:grid-cols-4 md:items-start"
           noValidate
         >
-          {CHAMPS.map(({ cle, libelle, type, autocomplete }) => (
-            <div key={cle} className="space-y-2">
-              <Label htmlFor={`etudiant-${cle}`}>{libelle}</Label>
-              <Input
-                id={`etudiant-${cle}`}
-                type={type}
-                autoComplete={autocomplete}
-                aria-invalid={Boolean(form.formState.errors[cle])}
-                {...form.register(cle)}
-              />
-              {form.formState.errors[cle] && (
-                <p className="text-xs text-destructive">{form.formState.errors[cle]?.message}</p>
-              )}
-            </div>
-          ))}
+          <ChampsEtudiant form={form} prefixe="etudiant" />
           <Button type="submit" className="md:mt-6" disabled={form.formState.isSubmitting}>
             {form.formState.isSubmitting ? (
               <Loader2 className="size-4 animate-spin" />

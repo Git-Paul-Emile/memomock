@@ -1,11 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
-import { FileUp, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { FileUp, ListOrdered, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Chargement } from "@/components/shared/chargement";
+import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,28 +21,35 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useEtudiant } from "@/context/auth-context";
+import { useAvertissementFermeture } from "@/hooks/use-avertissement-fermeture";
 import { useInvalidation, useSuiviEtudiant } from "@/hooks/use-donnees";
 import { ExtractionError } from "@/lib/analyse/extraction";
 import { DepotError, MAX_VERSIONS, TAILLE_MAX_PAR_NIVEAU, deposer } from "@/lib/depots";
+import { erreursMemoire } from "@/lib/memoire";
+import { libelleLivrable } from "@/lib/regles/profil";
 import { cn } from "@/lib/utils";
-import { LIBELLES_NIVEAU, type TypeDepot } from "@/types";
+import { LIBELLES_NIVEAU, LIVRABLE_DOCUMENT, type TypeDepot } from "@/types";
 
-export default function DepotPage() {
+function Depot() {
   const etudiant = useEtudiant();
   const router = useRouter();
   const invalider = useInvalidation();
   const { data, isLoading, error } = useSuiviEtudiant(etudiant.id);
-  const [type, setType] = React.useState<TypeDepot>("complet");
-  const [livrableId, setLivrableId] = React.useState<string>("");
+  // Arrivée depuis une carte du Kanban : son livrable est déjà choisi.
+  const demande = useSearchParams().get("livrable");
+  const partiel = demande !== null && demande !== LIVRABLE_DOCUMENT;
+  const [type, setType] = React.useState<TypeDepot>(partiel ? "partiel" : "complet");
+  const [choix, setChoix] = React.useState<string>(partiel ? demande : "");
   const [fichier, setFichier] = React.useState<File | null>(null);
   const [envoi, setEnvoi] = React.useState(false);
   const [erreur, setErreur] = React.useState<string | null>(null);
+  useAvertissementFermeture(envoi);
 
   if (isLoading) return <Chargement />;
   if (error || !data)
     return <p className="text-sm text-destructive">{error ?? "Chargement impossible."}</p>;
-  const { profil, classe } = data;
-  if (!profil) {
+  const { profil, profilClasse, classe } = data;
+  if (!profil || !profilClasse) {
     return (
       <div>
         <PageHeader title="Déposer un document" />
@@ -51,6 +60,26 @@ export default function DepotPage() {
       </div>
     );
   }
+  const manques = erreursMemoire(profilClasse, data.memoire);
+  if (manques.length > 0) {
+    return (
+      <div>
+        <PageHeader title="Déposer un document" />
+        <EmptyState
+          icon={ListOrdered}
+          title="Complétez d'abord votre thème et votre plan"
+          description={manques.join(" ")}
+          action={
+            <Button asChild>
+              <Link href="/etudiant/memoire/plan">Compléter</Link>
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
+  // Un lien ancien peut viser un chapitre retiré du plan : il faut alors choisir dans la liste.
+  const livrableId = profil.livrables.some((l) => l.id === choix) ? choix : "";
   const tailleMaxMo = TAILLE_MAX_PAR_NIVEAU[profil.niveau] / (1024 * 1024);
   const enCours = data.depots.some((d) => d.statutAnalyse === "en_cours");
 
@@ -64,7 +93,7 @@ export default function DepotPage() {
       const depot = await deposer({
         etudiantId: etudiant.id,
         classeId: classe.id,
-        profil: profil!,
+        profil: profilClasse!,
         fichier,
         type,
         livrableId: type === "partiel" ? livrableId : null,
@@ -138,7 +167,7 @@ export default function DepotPage() {
             {type === "partiel" && (
               <div className="space-y-2">
                 <Label htmlFor="livrable">Livrable concerné</Label>
-                <Select value={livrableId} onValueChange={setLivrableId}>
+                <Select value={livrableId} onValueChange={setChoix}>
                   <SelectTrigger id="livrable" className="w-full">
                     <SelectValue placeholder="Choisir le livrable" />
                   </SelectTrigger>
@@ -147,7 +176,7 @@ export default function DepotPage() {
                       .sort((a, b) => a.ordre - b.ordre)
                       .map((l) => (
                         <SelectItem key={l.id} value={l.id}>
-                          {l.nom}
+                          {libelleLivrable(l)}
                           {!l.obligatoire && " (facultatif)"}
                         </SelectItem>
                       ))}
@@ -162,9 +191,7 @@ export default function DepotPage() {
           <CardHeader>
             <CardTitle className="text-base">Fichier</CardTitle>
             <CardDescription>
-              Formats .docx ou .pdf, {tailleMaxMo} Mo maximum ({LIBELLES_NIVEAU[profil.niveau]}).
-              Préférez le .docx : sa mise en page est lue exactement, alors que sur un PDF elle est
-              estimée à partir de la position du texte.
+              {`Fichier Word (.docx), ${tailleMaxMo} Mo maximum (${LIBELLES_NIVEAU[profil.niveau]}). Depuis Google Docs ou LibreOffice, exportez votre document en .docx.`}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -172,13 +199,11 @@ export default function DepotPage() {
             <Input
               id="fichier"
               type="file"
-              accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               onChange={(e) => setFichier(e.target.files?.[0] ?? null)}
             />
             <p className="text-xs text-muted-foreground">
-              L&apos;IA ne modifie pas votre document : elle relève les écarts aux règles et propose
-              des corrections, que vous appliquez avant de déposer une nouvelle version. Les{" "}
-              {MAX_VERSIONS} dernières versions sont conservées.
+              {`L'IA ne modifie pas votre document : elle relève les écarts aux règles et propose des corrections, que vous appliquez avant de déposer une nouvelle version. Les ${MAX_VERSIONS} dernières versions sont conservées.`}
             </p>
           </CardContent>
         </Card>
@@ -192,12 +217,26 @@ export default function DepotPage() {
           {envoi ? <Loader2 className="size-4 animate-spin" /> : <FileUp className="size-4" />}
           {envoi ? "Dépôt et analyse en cours…" : "Déposer et analyser"}
         </Button>
+        {envoi && (
+          <p className="text-sm text-muted-foreground">
+            Gardez cet onglet ouvert jusqu&apos;à la fin de l&apos;analyse.
+          </p>
+        )}
         {enCours && !envoi && (
           <p className="text-sm text-muted-foreground">
-            Une analyse est déjà en cours : patientez avant un nouveau dépôt.
+            Une analyse est déjà en cours : patientez avant un nouveau dépôt. Si elle a été
+            interrompue, le dépôt sera de nouveau possible dans quelques minutes.
           </p>
         )}
       </form>
     </div>
+  );
+}
+
+export default function DepotPage() {
+  return (
+    <React.Suspense fallback={<Chargement />}>
+      <Depot />
+    </React.Suspense>
   );
 }

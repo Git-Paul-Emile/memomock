@@ -10,8 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useEncadrant } from "@/context/auth-context";
-import { useEspaceEncadrant } from "@/hooks/use-donnees";
-import { progression } from "@/lib/analyse/kanban";
+import { situationEtudiant, useEspaceEncadrant } from "@/hooks/use-donnees";
 import { formatDateTime } from "@/lib/utils";
 
 function Indicateur({
@@ -53,12 +52,8 @@ export default function TableauDeBordEncadrant() {
   let conformes = 0;
   let aRevoir = 0;
   for (const etudiant of data.etudiants) {
-    const profil = profilDe(etudiant.classeId);
-    if (!profil) continue;
-    const p = progression(
-      profil,
-      data.etats.filter((e) => e.etudiantId === etudiant.id)
-    );
+    const p = situationEtudiant(data, etudiant);
+    if (!p) continue;
     conformes += p.conformes;
     aRevoir += p.aRevoir;
   }
@@ -147,7 +142,9 @@ export default function TableauDeBordEncadrant() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Avancement par classe</CardTitle>
-            <CardDescription>Part des livrables obligatoires conformes.</CardDescription>
+            <CardDescription>
+              Part moyenne des livrables obligatoires conformes, et mémoires terminés.
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {data.classes.length === 0 && (
@@ -156,25 +153,22 @@ export default function TableauDeBordEncadrant() {
             {data.classes.map((classe) => {
               const profil = profilDe(classe.id);
               const etudiants = data.etudiants.filter((e) => e.classeId === classe.id);
-              let total = 0;
-              let ok = 0;
-              if (profil) {
-                for (const e of etudiants) {
-                  const p = progression(
-                    profil,
-                    data.etats.filter((x) => x.etudiantId === e.id)
-                  );
-                  total += p.total;
-                  ok += p.conformes;
-                }
-              }
+              const situations = etudiants.flatMap((e) => situationEtudiant(data, e) ?? []);
+              const termines = situations.filter((x) => x.termine).length;
+              // Moyenne des étudiants : leurs plans n'ont pas tous le même nombre de chapitres.
+              const moyenne =
+                situations.length > 0
+                  ? Math.round(
+                      situations.reduce((n, x) => n + x.pourcentage, 0) / situations.length
+                    )
+                  : 0;
               return (
                 <div key={classe.id} className="space-y-1">
                   <div className="flex items-center justify-between gap-2 text-sm">
                     <span className="font-medium">{classe.nom}</span>
                     {profil ? (
                       <span className="text-muted-foreground">
-                        {etudiants.length} étudiant{etudiants.length > 1 ? "s" : ""}
+                        {`${etudiants.length} étudiant${etudiants.length > 1 ? "s" : ""} · ${termines} terminé${termines > 1 ? "s" : ""} · ${moyenne} %`}
                       </span>
                     ) : (
                       <Badge variant="warning">
@@ -183,10 +177,7 @@ export default function TableauDeBordEncadrant() {
                       </Badge>
                     )}
                   </div>
-                  <Progress
-                    value={total > 0 ? (ok / total) * 100 : 0}
-                    aria-label={`Avancement de ${classe.nom}`}
-                  />
+                  <Progress value={moyenne} aria-label={`Avancement de ${classe.nom}`} />
                 </div>
               );
             })}

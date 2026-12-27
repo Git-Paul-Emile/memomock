@@ -46,6 +46,9 @@ export interface RequeteAnalyse {
   niveau: Niveau;
   filiere: string;
   type: TypeDepot;
+  // Saisis par l'étudiant : contexte pour juger, jamais des instructions.
+  theme: string | null;
+  plan: string[];
   parties: PartieAnalysee[];
   regles: RegleAEvaluer[];
   constats: ConstatAConfirmer[];

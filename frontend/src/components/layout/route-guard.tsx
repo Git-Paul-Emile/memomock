@@ -37,5 +37,5 @@ export function estAutorise(user: UtilisateurConnecte, allow: Role[]): boolean {
 }
 
 export function espaceParDefaut(role: Role): string {
-  return role === "etudiant" ? "/etudiant/suivi" : "/encadrant/dashboard";
+  return role === "etudiant" ? "/etudiant/memoire" : "/encadrant/dashboard";
 }

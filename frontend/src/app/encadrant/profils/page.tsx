@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useEncadrant } from "@/context/auth-context";
 import { useEspaceEncadrant } from "@/hooks/use-donnees";
+import { decrirePlan } from "@/lib/regles/plan";
 import { LIBELLES_NIVEAU } from "@/types";
 
 function ListeProfils() {
@@ -79,6 +80,7 @@ function ListeProfils() {
                       {profil.livrables.length} livrable
                       {profil.livrables.length > 1 ? "s" : ""}
                     </p>
+                    {profil.plan && <p>{decrirePlan(profil.plan)}</p>}
                     <p>
                       {classes.length > 0
                         ? `Classes : ${classes.map((c) => c.nom).join(", ")}`

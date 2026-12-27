@@ -6,16 +6,20 @@ import { FolderKanban, Upload } from "lucide-react";
 import { Chargement } from "@/components/shared/chargement";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { BandeauMemoire } from "@/components/suivi/bandeau-memoire";
 import { VueSuivi } from "@/components/suivi/vue-suivi";
 import { Button } from "@/components/ui/button";
 import { useEtudiant } from "@/context/auth-context";
 import { useSuiviEtudiant } from "@/hooks/use-donnees";
+import { usePreparationMemoire } from "@/hooks/use-preparation-memoire";
 
 export default function MonSuiviPage() {
   const etudiant = useEtudiant();
   const { data, isLoading, error } = useSuiviEtudiant(etudiant.id);
 
-  if (isLoading) return <Chargement />;
+  const aPreparer = usePreparationMemoire(data);
+
+  if (isLoading || aPreparer) return <Chargement />;
   if (error || !data)
     return (
       <p className="text-sm text-destructive">{error ?? "Impossible de charger votre suivi."}</p>
@@ -37,12 +41,14 @@ export default function MonSuiviPage() {
           )
         }
       />
+      <BandeauMemoire suivi={data} />
       {data.profil ? (
         <VueSuivi
           suivi={{ ...data, profil: data.profil }}
           lienAnalyse={(analyseId, livrableId) =>
             `/etudiant/analyses/${analyseId}?livrable=${encodeURIComponent(livrableId)}`
           }
+          lienDepot={(livrableId) => `/etudiant/depot?livrable=${encodeURIComponent(livrableId)}`}
         />
       ) : (
         <EmptyState

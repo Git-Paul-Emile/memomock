@@ -70,6 +70,7 @@ export default function DetailEtudiantPage({ params }: { params: Promise<{ id: s
               <HistoriqueVersions
                 depots={data.depots}
                 analyses={data.analyses}
+                etats={data.etats}
                 profil={data.profil}
                 lienAnalyse={(analyseId) => `/encadrant/etudiants/${id}/analyses/${analyseId}`}
                 // L'encadreur consulte : il ne valide ni ne relance rien (MVP).

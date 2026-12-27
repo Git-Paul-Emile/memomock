@@ -7,7 +7,9 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronDown, FileText, Library, Lock, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ChoixLieu } from "@/components/regles/choix-lieu";
 import { DescriptionChoix, InfoVerification } from "@/components/regles/fiche-regle";
+import { PlanDuCorps } from "@/components/regles/plan-corps";
 import { Chargement } from "@/components/shared/chargement";
 import { InfoBulle } from "@/components/shared/info-bulle";
 import { PageHeader } from "@/components/shared/page-header";
@@ -28,16 +30,21 @@ import { useEncadrant } from "@/context/auth-context";
 import { useConfirmation } from "@/context/confirmation-context";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useInvalidation } from "@/hooks/use-donnees";
+import { lieuReglable } from "@/lib/analyse/cibles";
 import { apiDelete, apiFind, apiGet, apiPatch, apiPost } from "@/lib/api";
 import { profilVerrouille } from "@/lib/depots";
-import { grouperParCategorie } from "@/lib/pages/bibliotheque";
+import { CORPS_DU_TEXTE, ciblesPossibles, grouperParCategorie } from "@/lib/pages/bibliotheque";
 import { chargerPages } from "@/lib/pages/service";
 import { nomACopier, selectionner, type RegleCatalogue } from "@/lib/regles/catalogue";
 import { choixDecrits, critereRegle, parametresEffectifs } from "@/lib/regles/consignes";
+import { planDepuisSaisie, saisieDepuisPlan, type SaisiePlan } from "@/lib/regles/plan";
 import {
+  avecCorpsDuTexte,
   construireLivrables,
+  estCorpsDuTexte,
   libelleRegle,
   optionEnregistree,
+  sansPagesRetirees,
   validerProfil,
 } from "@/lib/regles/profil";
 import { chargerCatalogue } from "@/lib/regles/service";
@@ -45,6 +52,7 @@ import { cn } from "@/lib/utils";
 import {
   LIBELLES_NIVEAU,
   type Classe,
+  type LieuVerification,
   type LivrableProfil,
   type Niveau,
   type OptionRegle,
@@ -63,9 +71,18 @@ interface Brouillon {
   filiere: string;
   regles: RegleProfil[];
   livrables: LivrableProfil[];
+  // Null : profil verrouillé avant l'ajout du plan.
+  plan: SaisiePlan | null;
 }
 
-const VIDE: Brouillon = { nom: "", niveau: "master", filiere: "", regles: [], livrables: [] };
+const VIDE: Brouillon = {
+  nom: "",
+  niveau: "master",
+  filiere: "",
+  regles: [],
+  livrables: [],
+  plan: saisieDepuisPlan(),
+};
 
 interface RegleAffichee {
   id: RegleId;
@@ -116,7 +133,11 @@ function reglesAffichees(
 }
 
 /** Recopie les textes à jour de « Mes règles » ; les valeurs choisies dans le profil restent. */
-function avecTextesActuels(regles: RegleProfil[], catalogue: RegleCatalogue[]): RegleProfil[] {
+function avecTextesActuels(
+  regles: RegleProfil[],
+  catalogue: RegleCatalogue[],
+  livrables: Set<string>
+): RegleProfil[] {
   return regles.map((r) => {
     const regle = catalogue.find((c) => c.id === r.regleId);
     return {
@@ -124,7 +145,7 @@ function avecTextesActuels(regles: RegleProfil[], catalogue: RegleCatalogue[]): 
       ...(regle ? { libelle: nomACopier(regle) } : {}),
       options: r.options.map((s) => {
         const option = regle?.options.find((o) => o.id === s.optionId);
-        return option ? selectionner(option, s) : s;
+        return option ? selectionner(option, livrables, s) : s;
       }),
     };
   });
@@ -166,9 +187,10 @@ function Editeur({ id }: { id: string }) {
             niveau: p.niveau,
             filiere: p.filiere,
             regles: p.regles,
-            livrables: p.livrables,
+            livrables: data.verrouille ? p.livrables : avecCorpsDuTexte(p.livrables),
+            plan: data.verrouille && !p.plan ? null : saisieDepuisPlan(p.plan),
           }
-        : { ...VIDE, livrables: construireLivrables(data.pages) }
+        : { ...VIDE, livrables: avecCorpsDuTexte(construireLivrables(data.pages)) }
     );
   }
 
@@ -179,24 +201,34 @@ function Editeur({ id }: { id: string }) {
 
   const verrouille = data.verrouille;
   const pages = data.pages;
+  const idsLivrables = new Set(brouillon.livrables.map((l) => l.id));
+  const pagesDuProfil = brouillon.livrables.map((l) => ({
+    id: l.id,
+    modele: l.modele,
+    titre: l.nom,
+  }));
   const idsPages = new Set(pages.map((p) => p.id));
-  const pagesChoisies = new Set(brouillon.livrables.map((l) => l.pageId));
+  // Le corps du texte est ajouté automatiquement : il ne se choisit pas parmi les pages.
+  const livrablesPages = brouillon.livrables.filter((l) => !estCorpsDuTexte(l));
+  const pagesChoisies = new Set(livrablesPages.map((l) => l.pageId));
   // Livrables dont la page a été supprimée depuis : ils restent dans le profil tant qu'on ne
   // les retire pas.
-  const orphelins = brouillon.livrables.filter((l) => !idsPages.has(l.pageId));
+  const orphelins = livrablesPages.filter((l) => !idsPages.has(l.pageId));
   const regles = new Map(brouillon.regles.map((r) => [r.regleId, r]));
   const affichees = reglesAffichees(data.catalogue, brouillon.regles, verrouille);
   const ordreRegles = affichees.map((r) => r.id);
 
-  const majLivrables = (choisies: Set<string>, existants = brouillon.livrables) => {
-    const nouveaux = [
+  const majLivrables = (choisies: Set<string>, existants = livrablesPages) => {
+    const nouveaux = avecCorpsDuTexte([
       ...construireLivrables(
         pages.filter((p) => choisies.has(p.id)),
         existants
       ),
       ...existants.filter((l) => !idsPages.has(l.pageId) && choisies.has(l.pageId)),
-    ].map((l, ordre) => ({ ...l, ordre }));
-    setBrouillon((b) => b && { ...b, livrables: nouveaux });
+    ]);
+    setBrouillon(
+      (b) => b && { ...b, livrables: nouveaux, regles: sansPagesRetirees(b.regles, nouveaux) }
+    );
   };
 
   const basculerPage = (pageId: string, coche: boolean) => {
@@ -225,7 +257,9 @@ function Editeur({ id }: { id: string }) {
             {
               regleId,
               libelle: nomACopier(regle),
-              options: regle.options.filter((o) => !o.masquee).map((o) => selectionner(o)),
+              options: regle.options
+                .filter((o) => !o.masquee)
+                .map((o) => selectionner(o, idsLivrables)),
             },
           ]
         : autres
@@ -244,12 +278,20 @@ function Editeur({ id }: { id: string }) {
     majOptions(
       regleId,
       coche && option
-        ? [...actuelles, selectionner(option)].sort(
+        ? [...actuelles, selectionner(option, idsLivrables)].sort(
             (a, b) => ordre.indexOf(a.optionId) - ordre.indexOf(b.optionId)
           )
         : actuelles.filter((o) => o.optionId !== optionId)
     );
   };
+
+  const majLieu = (regleId: RegleId, optionId: string, lieu: LieuVerification | null) =>
+    majOptions(
+      regleId,
+      (regles.get(regleId)?.options ?? []).map((o) =>
+        o.optionId === optionId ? { ...o, lieu } : o
+      )
+    );
 
   const majParametre = (regleId: RegleId, optionId: string, cle: string, valeur: string) =>
     majOptions(
@@ -261,7 +303,8 @@ function Editeur({ id }: { id: string }) {
 
   async function enregistrer() {
     const b = brouillon!;
-    const problemes = validerProfil(b);
+    const plan = b.plan ? planDepuisSaisie(b.plan) : undefined;
+    const problemes = validerProfil({ ...b, plan });
     setErreurs(problemes);
     if (problemes.length > 0) return;
     setEnregistrement(true);
@@ -275,8 +318,9 @@ function Editeur({ id }: { id: string }) {
         nom: b.nom.trim(),
         niveau: b.niveau,
         filiere: b.filiere.trim(),
-        regles: avecTextesActuels(b.regles, data!.catalogue),
+        regles: avecTextesActuels(b.regles, data!.catalogue, idsLivrables),
         livrables: b.livrables,
+        plan,
         updatedAt: new Date().toISOString(),
       };
       if (creation) {
@@ -322,7 +366,7 @@ function Editeur({ id }: { id: string }) {
         </Button>
         <PageHeader
           title={creation ? "Nouveau profil pédagogique" : brouillon.nom || "Profil pédagogique"}
-          description="Choisissez les pages attendues (les livrables suivis dans le Kanban) et les règles appliquées à leur contenu."
+          description="Choisissez les pages attendues (les livrables suivis dans le Kanban), le plan du corps et les règles appliquées."
           actions={
             !verrouille && (
               <>
@@ -415,9 +459,9 @@ function Editeur({ id }: { id: string }) {
             <CardTitle className="text-base">Pages standard (livrables)</CardTitle>
             <CardDescription>
               Chaque page cochée devient un livrable suivi dans le Kanban. L&apos;interrupteur la
-              rend obligatoire. {brouillon.livrables.length} page
-              {brouillon.livrables.length > 1 ? "s" : ""} sélectionnée
-              {brouillon.livrables.length > 1 ? "s" : ""}.
+              rend obligatoire. {livrablesPages.length} page
+              {livrablesPages.length > 1 ? "s" : ""} sélectionnée
+              {livrablesPages.length > 1 ? "s" : ""}.
             </CardDescription>
           </div>
           <Button variant="outline" size="sm" asChild>
@@ -498,8 +542,23 @@ function Editeur({ id }: { id: string }) {
               </ul>
             </fieldset>
           ))}
+          {brouillon.livrables.some(estCorpsDuTexte) && (
+            <div className="rounded-md border bg-muted/40 p-3 text-sm">
+              <p className="font-medium">{CORPS_DU_TEXTE.titre}</p>
+              <p className="text-muted-foreground">
+                Ajouté automatiquement à chaque profil, entre l&apos;introduction et la conclusion.
+                Toujours obligatoire. Son plan se définit ci-dessous.
+              </p>
+            </div>
+          )}
         </CardContent>
       </Card>
+
+      <PlanDuCorps
+        saisie={brouillon.plan}
+        disabled={verrouille}
+        onChange={(plan) => setBrouillon((b) => b && { ...b, plan })}
+      />
 
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
@@ -566,7 +625,10 @@ function Editeur({ id }: { id: string }) {
                               >
                                 {option.libelle}
                               </Label>
-                              <InfoVerification option={option} pages={pages} />
+                              <InfoVerification
+                                option={choix ? { ...option, lieu: choix.lieu } : option}
+                                pages={ciblesPossibles(pages)}
+                              />
                             </div>
                             {choix && option.parametres && (
                               <div className="mt-2 flex flex-wrap gap-3">
@@ -607,6 +669,18 @@ function Editeur({ id }: { id: string }) {
                                     </div>
                                   );
                                 })}
+                              </div>
+                            )}
+                            {choix && lieuReglable(option) && (
+                              <div className="mt-2">
+                                <ChoixLieu
+                                  id={`lieu-${option.id}`}
+                                  option={option}
+                                  lieu={choix.lieu}
+                                  pages={pagesDuProfil}
+                                  disabled={verrouille}
+                                  onChange={(l) => majLieu(regleId, option.id, l)}
+                                />
                               </div>
                             )}
                             {choix &&

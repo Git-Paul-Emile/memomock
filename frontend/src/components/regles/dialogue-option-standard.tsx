@@ -22,6 +22,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useEnvoiRegle } from "@/hooks/use-envoi-regle";
+import { lieuReglable } from "@/lib/analyse/cibles";
+import type { CiblePage } from "@/lib/pages/bibliotheque";
 import type { OptionCatalogue } from "@/lib/regles/catalogue";
 import {
   DESCRIPTION_MAX,
@@ -31,19 +33,22 @@ import {
 } from "@/lib/regles/service";
 
 import { ChampTexte } from "./champ-texte";
+import { ChoixLieu } from "./choix-lieu";
 
 // Le volume n'a pas de valeur unique d'origine : elle dépend du niveau du profil.
 const SELON_NIVEAU = "selon-niveau";
 
-/** Adaptation d'une option standard : textes et valeurs par défaut (le contrôle reste le même). */
+/** Adaptation d'une option standard : textes, valeurs et lieu par défaut (le contrôle reste le même). */
 export function DialogueOptionStandard({
   encadrantId,
   option,
+  pages,
   onFermer,
   onEnregistre,
 }: {
   encadrantId: string;
   option: OptionCatalogue;
+  pages: CiblePage[];
   onFermer: () => void;
   onEnregistre: () => Promise<void>;
 }) {
@@ -53,13 +58,14 @@ export function DialogueOptionStandard({
   const [valeurs, setValeurs] = React.useState<Record<string, string>>(() =>
     Object.fromEntries(parametres.map((p) => [p.cle, option.defauts[p.cle] ?? p.defaut]))
   );
+  const [lieu, setLieu] = React.useState(option.lieu ?? null);
   const terminer = async (message: string) => {
     await onEnregistre();
     toast.success(message);
     onFermer();
   };
   const { envoi, envoyer, erreurDe } = useEnvoiRegle(async () => {
-    await adapterOption(encadrantId, option.id, { libelle, description }, valeurs);
+    await adapterOption(encadrantId, option.id, { libelle, description }, valeurs, lieu);
     await terminer("Option modifiée.");
   });
   return (
@@ -124,6 +130,21 @@ export function DialogueOptionStandard({
                   </div>
                 ))}
               </div>
+            </fieldset>
+          )}
+          {lieuReglable(option) && (
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">Pages concernées</legend>
+              <ChoixLieu
+                id="standard-lieu"
+                option={option}
+                lieu={lieu}
+                pages={pages}
+                onChange={setLieu}
+              />
+              <p className="text-xs text-muted-foreground">
+                Proposé dans vos nouveaux profils ; vous pourrez l&apos;ajuster dans chacun.
+              </p>
             </fieldset>
           )}
           {erreurDe(null) && (

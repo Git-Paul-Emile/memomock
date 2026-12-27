@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { apiGet } from "@/lib/api";
-import { nomLivrable } from "@/lib/regles/profil";
+import { avecChapitres, nomLivrable } from "@/lib/regles/profil";
 import { formatDateTime } from "@/lib/utils";
 import type { Analyse, ContenuDepot, Depot, ProfilPedagogique } from "@/types";
 
@@ -39,14 +39,22 @@ export function DetailAnalyse({
       apiGet<ProfilPedagogique>("profils", depot.profilId),
       apiGet<ContenuDepot>("contenus-depots", depot.id).catch(() => null),
     ]);
-    return { analyse, depot, profil, texte: contenu?.texte ?? null };
+    // Les chapitres tels qu'ils étaient au moment du dépôt.
+    return {
+      analyse,
+      depot,
+      profil: avecChapitres(profil, depot.parties ?? []),
+      texte: contenu?.texte ?? null,
+    };
   });
 
   if (isLoading) return <Chargement />;
   if (error || !data)
     return <p className="text-sm text-destructive">{error ?? "Analyse introuvable."}</p>;
   const { analyse, depot, profil, texte } = data;
-  const nonEvaluees = analyse.resultats.filter((r) => r.statut === "non_evaluee").length;
+  const inchangees = new Set(analyse.resultats.filter((r) => r.repris).map((r) => r.livrableId))
+    .size;
+  const enAttente = analyse.resultats.filter((r) => r.enAttenteIa).length;
 
   return (
     <div>
@@ -67,26 +75,31 @@ export function DetailAnalyse({
           </Badge>
         }
       />
-      {(analyse.source === "locale" && nonEvaluees > 0) || depot.format === "pdf" ? (
+      {enAttente > 0 || depot.format === "pdf" ? (
         <div className="mb-4 flex gap-2 rounded-md border bg-muted/40 p-3 text-sm">
           <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
           <div className="space-y-1">
-            {analyse.source === "locale" && nonEvaluees > 0 && (
+            {enAttente > 0 && (
               <p>
-                {`L'IA n'était pas disponible : ${nonEvaluees} règle${nonEvaluees > 1 ? "s n'ont" : " n'a"} pas pu être évaluée${nonEvaluees > 1 ? "s" : ""} (orthographe, rigueur…). Elles ne bloquent pas le livrable ; une nouvelle analyse pourra les évaluer. Les détections automatiques n'ont pas pu être confirmées par l'IA : un faux positif reste possible.`}
+                {`Vérification incomplète : ${analyse.source === "locale" ? "l'IA n'était pas disponible" : "l'IA n'a pas tout évalué"}. ${enAttente} contrôle${enAttente > 1 ? "s restent" : " reste"} à faire. En attendant, un livrable sans erreur reste « Déposé ». L'étudiant peut relancer l'analyse depuis « Versions et analyses ».`}
+                {analyse.source === "locale" &&
+                  " Les erreurs repérées automatiquement n'ont pas été confirmées par l'IA : un faux positif reste possible."}
               </p>
             )}
             {depot.format === "pdf" && (
               <p>
-                Fichier PDF : la mise en page (police, marges, interligne, alignement) est mesurée à
-                partir de la position du texte. Ce sont des estimations, contrôlées avec une
-                tolérance plus large ; la hiérarchie des titres n&apos;est contrôlée que sur un
-                .docx.
+                Ancien dépôt PDF : sa mise en page a été estimée et il ne peut plus être réanalysé.
+                Déposez le fichier Word (.docx) pour un contrôle complet.
               </p>
             )}
           </div>
         </div>
       ) : null}
+      {inchangees > 0 && (
+        <p className="mb-4 text-sm text-muted-foreground">
+          {`${inchangees} partie${inchangees > 1 ? "s" : ""} au texte inchangé : l'évaluation précédente de ${inchangees > 1 ? "leur" : "son"} contenu est conservée.`}
+        </p>
+      )}
       <ResultatsAnalyse
         analyse={analyse}
         profil={profil}

@@ -4,9 +4,17 @@
  */
 
 import { apiDelete, apiFind, apiGet, apiPatch, apiPost } from "@/lib/api";
-import { extraireContenu, formatDuFichier, signatureValide } from "@/lib/analyse/extraction";
+import { SIGNE_DE_VIE_MS, avecStatutReel } from "@/lib/analyse/activite-analyse";
+import {
+  MESSAGE_FORMAT,
+  aExtensionDocx,
+  aSignatureDocx,
+  extraireContenu,
+} from "@/lib/analyse/extraction";
 import { etatsApresAnalyse, etatsApresDepot } from "@/lib/analyse/kanban";
 import { analyserDepot } from "@/lib/analyse/moteur";
+import type { VersionEvaluee } from "@/lib/analyse/parties-inchangees";
+import { chapitresDuMemoire, chargerMemoire, erreursMemoire, profilDuMemoire } from "@/lib/memoire";
 import { analyserAvecIa } from "@/lib/ia/client";
 import { enregistrerFichier, supprimerFichier } from "@/lib/stockage-fichiers";
 import type {
@@ -14,13 +22,16 @@ import type {
   ContenuDepot,
   Depot,
   EtatLivrable,
-  FormatFichier,
+  Memoire,
   Niveau,
   ProfilPedagogique,
   TypeDepot,
 } from "@/types";
 
-/** Nombre de versions conservées par étudiant ; au-delà, la plus ancienne est supprimée. */
+/**
+ * Nombre de versions récentes conservées par étudiant. Une version plus ancienne est gardée tant
+ * qu'elle détermine encore l'état d'un livrable dans le Kanban.
+ */
 export const MAX_VERSIONS = 10;
 
 const MO = 1024 * 1024;
@@ -33,9 +44,8 @@ export const TAILLE_MAX_PAR_NIVEAU: Record<Niveau, number> = {
 
 export class DepotError extends Error {}
 
-export async function verifierFichier(fichier: File, niveau: Niveau): Promise<FormatFichier> {
-  const format = formatDuFichier(fichier.name);
-  if (!format) throw new DepotError("Format non accepté : déposez un fichier .docx ou .pdf.");
+export async function verifierFichier(fichier: File, niveau: Niveau): Promise<void> {
+  if (!aExtensionDocx(fichier.name)) throw new DepotError(`Format non accepté. ${MESSAGE_FORMAT}`);
   if (fichier.size === 0) throw new DepotError("Le fichier est vide.");
   const max = TAILLE_MAX_PAR_NIVEAU[niveau];
   if (fichier.size > max) {
@@ -43,12 +53,11 @@ export async function verifierFichier(fichier: File, niveau: Niveau): Promise<Fo
       `Le fichier dépasse la taille maximale autorisée (${max / MO} Mo pour ce niveau).`
     );
   }
-  if (!(await signatureValide(fichier, format))) {
+  if (!(await aSignatureDocx(fichier))) {
     throw new DepotError(
-      `Le contenu du fichier ne correspond pas à un ${format === "docx" ? ".docx" : "PDF"}.`
+      "Ce fichier n'est pas un .docx lisible. S'il est protégé par un mot de passe, retirez la protection puis déposez-le à nouveau."
     );
   }
-  return format;
 }
 
 /** Vrai dès qu'un dépôt existe pour ce profil : le profil n'est alors plus modifiable. */
@@ -61,54 +70,123 @@ export async function classeADesDepots(classeId: string): Promise<boolean> {
   return (await apiFind<Depot>("depots", { classeId, _limit: 1 })).length > 0;
 }
 
+const etatsDe = (etudiantId: string) => apiFind<EtatLivrable>("etats-livrables", { etudiantId });
+
 /** Crée ou met à jour les états du Kanban (un état par étudiant et par livrable). */
 async function enregistrerEtats(etats: EtatLivrable[]) {
   if (etats.length === 0) return;
-  const existants = new Set(
-    (await apiFind<EtatLivrable>("etats-livrables", { etudiantId: etats[0].etudiantId })).map(
-      (e) => e.id
-    )
-  );
+  const existants = new Set((await etatsDe(etats[0].etudiantId)).map((e) => e.id));
   for (const etat of etats) {
     if (existants.has(etat.id)) await apiPatch<EtatLivrable>("etats-livrables", etat.id, etat);
     else await apiPost<EtatLivrable>("etats-livrables", etat);
   }
 }
 
-/** Analyse un dépôt déjà enregistré et met à jour le Kanban. */
-export async function analyserEtSuivre(
-  depot: Depot,
-  profil: ProfilPedagogique,
-  texte: string
-): Promise<Depot> {
+/** Exécute une analyse en signalant régulièrement qu'elle est toujours active. */
+async function avecSignesDeVie<T>(depotId: string, action: () => Promise<T>): Promise<T> {
+  const minuterie = setInterval(() => {
+    // Un signe manqué est sans conséquence : le suivant prend le relais.
+    apiPatch("depots", depotId, { analyseActiveLe: new Date().toISOString() }).catch(() => {});
+  }, SIGNE_DE_VIE_MS);
   try {
-    const resultat = await analyserDepot({ depot, texte, profil }, analyserAvecIa);
-    const analyse = await apiPost<Analyse>("analyses", {
-      depotId: depot.id,
-      etudiantId: depot.etudiantId,
-      ...resultat,
-    });
-    const majDepot = await apiPatch<Depot>("depots", depot.id, {
-      statutAnalyse: "terminee",
-      analyseId: analyse.id,
-    });
-    await enregistrerEtats(etatsApresAnalyse(profil, depot, analyse));
-    return majDepot;
-  } catch {
-    return apiPatch<Depot>("depots", depot.id, { statutAnalyse: "echec" });
+    return await action();
+  } finally {
+    clearInterval(minuterie);
   }
 }
 
-/** Supprime les versions les plus anciennes au-delà de MAX_VERSIONS. */
+const calculer = (
+  depot: Depot,
+  profil: ProfilPedagogique,
+  texte: string,
+  theme: string | undefined,
+  versions?: Map<string, VersionEvaluee>
+) =>
+  avecSignesDeVie(depot.id, () =>
+    analyserDepot({ depot, texte, profil, theme, versions }, analyserAvecIa)
+  );
+
+type ResultatAnalyse = Awaited<ReturnType<typeof calculer>>;
+
+/**
+ * Enregistre l'analyse d'un dépôt et met à jour le Kanban, uniquement pour les livrables dont ce
+ * dépôt est toujours la version courante : une version plus récente ne doit pas être écrasée.
+ */
+async function enregistrerAnalyse(
+  depot: Depot,
+  profil: ProfilPedagogique,
+  resultat: ResultatAnalyse
+): Promise<Depot> {
+  // L'encadreur a pu supprimer l'étudiant pendant l'analyse : rien ne doit alors être recréé.
+  await apiGet<Depot>("depots", depot.id);
+  const analyse = await apiPost<Analyse>("analyses", {
+    depotId: depot.id,
+    etudiantId: depot.etudiantId,
+    ...resultat,
+  });
+  const majDepot = await apiPatch<Depot>("depots", depot.id, {
+    statutAnalyse: "terminee",
+    analyseId: analyse.id,
+  });
+  const courants = new Set(
+    (await etatsDe(depot.etudiantId)).filter((e) => e.depotId === depot.id).map((e) => e.id)
+  );
+  await enregistrerEtats(
+    etatsApresAnalyse(profil, depot, analyse).filter((e) => courants.has(e.id))
+  );
+  return majDepot;
+}
+
+/** Supprime les versions trop anciennes, sauf celles que le Kanban affiche encore. */
 async function purgerVersions(etudiantId: string) {
-  const depots = await apiFind<Depot>("depots", { etudiantId, _sort: "numero", _order: "asc" });
-  const enTrop = depots.slice(0, Math.max(0, depots.length - MAX_VERSIONS));
+  const [depots, etats] = await Promise.all([
+    apiFind<Depot>("depots", { etudiantId, _sort: "numero", _order: "asc" }),
+    etatsDe(etudiantId),
+  ]);
+  const utilises = new Set(etats.map((e) => e.depotId));
+  const enTrop = depots
+    .slice(0, Math.max(0, depots.length - MAX_VERSIONS))
+    .filter((d) => !utilises.has(d.id));
   for (const ancien of enTrop) {
     if (ancien.analyseId) await apiDelete("analyses", ancien.analyseId);
     await apiDelete("contenus-depots", ancien.id);
     await apiDelete("depots", ancien.id);
     await supprimerFichier(ancien.id);
   }
+}
+
+/** Dernière version évaluée de chaque livrable : son texte et les résultats de son analyse. */
+async function versionsEvaluees(
+  profil: ProfilPedagogique,
+  memoire: Memoire,
+  depots: Depot[]
+): Promise<Map<string, VersionEvaluee>> {
+  const etats = (await etatsDe(memoire.etudiantId)).filter((e) => e.analyseId);
+  const utiles = depots.filter((d) => etats.some((e) => e.depotId === d.id));
+  const charges = await Promise.all(
+    utiles.map(async (depot) => ({
+      depot,
+      texte: (await apiGet<ContenuDepot>("contenus-depots", depot.id)).texte,
+      analyse: await apiGet<Analyse>("analyses", depot.analyseId!),
+    }))
+  );
+  const versions = new Map<string, VersionEvaluee>();
+  for (const etat of etats) {
+    const source = charges.find((c) => c.depot.id === etat.depotId);
+    const livrable = profil.livrables.find((l) => l.id === etat.livrableId);
+    const section = source?.analyse.sections.find(
+      (s) => s.livrableId === etat.livrableId && s.trouvee
+    );
+    if (!source || !livrable || !section) continue;
+    const { depot, analyse, texte } = source;
+    const titre = depot.parties?.find((p) => p.id === livrable.id)?.titre;
+    versions.set(livrable.id, {
+      texte: texte.slice(section.debut, section.fin),
+      resultats: analyse.resultats.filter((r) => r.livrableId === livrable.id),
+      memeSujet: depot.theme === memoire.theme && (!livrable.chapitre || titre === livrable.nom),
+    });
+  }
+  return versions;
 }
 
 export interface DemandeDepot {
@@ -121,15 +199,30 @@ export interface DemandeDepot {
 }
 
 export async function deposer(demande: DemandeDepot): Promise<Depot> {
-  const { profil, fichier, type } = demande;
+  const { fichier, type } = demande;
+  // Relu maintenant : le plan a pu changer dans un autre onglet.
+  const memoire = await chargerMemoire(demande.etudiantId);
+  const [manque] = erreursMemoire(demande.profil, memoire);
+  if (manque)
+    throw new DepotError(`Complétez votre thème et votre plan avant de déposer. ${manque}`);
+  const profil = profilDuMemoire(demande.profil, memoire);
+  const parties = chapitresDuMemoire(profil, memoire);
   if (type === "partiel" && !profil.livrables.some((l) => l.id === demande.livrableId)) {
-    throw new DepotError("Sélectionnez le livrable concerné par ce dépôt partiel.");
+    throw new DepotError(
+      "Sélectionnez le livrable concerné par ce dépôt partiel. S'il manque dans la liste, rechargez la page."
+    );
   }
-  const format = await verifierFichier(fichier, profil.niveau);
+  await verifierFichier(fichier, profil.niveau);
   const contenu = await extraireContenu(fichier);
 
   const precedents = await apiFind<Depot>("depots", { etudiantId: demande.etudiantId });
   const numero = Math.max(0, ...precedents.map((d) => d.numero)) + 1;
+
+  // À lire avant de poser les nouveaux états, qui effacent le lien vers ces évaluations.
+  const versions =
+    type === "complet" && memoire
+      ? await versionsEvaluees(profil, memoire, precedents).catch(() => undefined)
+      : undefined;
 
   const depot = await apiPost<Depot>("depots", {
     etudiantId: demande.etudiantId,
@@ -138,37 +231,92 @@ export async function deposer(demande: DemandeDepot): Promise<Depot> {
     numero,
     type,
     livrableId: type === "partiel" ? demande.livrableId : null,
+    ...(parties.length > 0 ? { parties } : {}),
+    theme: memoire?.theme,
     nomFichier: fichier.name,
     tailleOctets: fichier.size,
-    format,
+    format: "docx",
     miseEnForme: contenu.miseEnForme,
     statutAnalyse: "en_cours",
+    analyseActiveLe: new Date().toISOString(),
     analyseId: null,
   });
   await apiPost<ContenuDepot>("contenus-depots", { id: depot.id, texte: contenu.texte });
   await enregistrerFichier(depot.id, fichier).catch(() => undefined);
   await enregistrerEtats(etatsApresDepot(profil, depot));
 
-  const final = await analyserEtSuivre(depot, profil, contenu.texte);
+  let final: Depot;
+  try {
+    final = await enregistrerAnalyse(
+      depot,
+      profil,
+      await calculer(depot, profil, contenu.texte, memoire?.theme, versions)
+    );
+  } catch {
+    final = await apiPatch<Depot>("depots", depot.id, { statutAnalyse: "echec" });
+  }
   await purgerVersions(demande.etudiantId);
   return final;
 }
 
-/** Relance l'analyse d'un dépôt (ex. après un échec ou une indisponibilité de l'IA). */
+/** Un dépôt Word peut être réanalysé tant qu'il détermine l'état d'au moins un livrable. */
+export function peutEtreRelance(
+  depot: Pick<Depot, "id" | "statutAnalyse" | "format">,
+  etats: Pick<EtatLivrable, "depotId">[]
+): boolean {
+  return (
+    depot.format === "docx" &&
+    depot.statutAnalyse !== "en_cours" &&
+    etats.some((e) => e.depotId === depot.id)
+  );
+}
+
+const nbNonEvaluees = (analyse: Pick<Analyse, "resultats">) =>
+  analyse.resultats.filter((r) => r.statut === "non_evaluee").length;
+
+/**
+ * Relance l'analyse d'un dépôt (échec, interruption, vérification incomplète). L'analyse
+ * précédente n'est remplacée que par une analyse au moins aussi complète : relancer pendant une
+ * panne de l'IA ne fait pas perdre un résultat déjà obtenu.
+ */
 export async function relancerAnalyse(depotId: string): Promise<Depot> {
-  const depot = await apiGet<Depot>("depots", depotId);
-  const plusRecents = await apiFind<Depot>("depots", { etudiantId: depot.etudiantId });
-  if (plusRecents.some((d) => d.numero > depot.numero)) {
-    throw new DepotError(
-      "Seule la dernière version peut être réanalysée : elle détermine le Kanban."
-    );
+  const depot = avecStatutReel(await apiGet<Depot>("depots", depotId));
+  if (depot.statutAnalyse === "en_cours") throw new DepotError("Une analyse est déjà en cours.");
+  if (depot.format !== "docx")
+    throw new DepotError(`Un PDF ne peut plus être analysé. ${MESSAGE_FORMAT}`);
+  if (!peutEtreRelance(depot, await etatsDe(depot.etudiantId))) {
+    throw new DepotError("Cette version a été remplacée : elle ne détermine plus le Kanban.");
   }
-  const profil = await apiGet<ProfilPedagogique>("profils", depot.profilId);
+  const memoire = await chargerMemoire(depot.etudiantId);
+  const profil = profilDuMemoire(
+    await apiGet<ProfilPedagogique>("profils", depot.profilId),
+    memoire
+  );
   const { texte } = await apiGet<ContenuDepot>("contenus-depots", depotId);
-  if (depot.analyseId) await apiDelete("analyses", depot.analyseId);
-  const enCours = await apiPatch<Depot>("depots", depotId, {
+  const precedente = depot.analyseId
+    ? await apiGet<Analyse>("analyses", depot.analyseId).catch(() => null)
+    : null;
+  await apiPatch<Depot>("depots", depotId, {
     statutAnalyse: "en_cours",
-    analyseId: null,
+    analyseActiveLe: new Date().toISOString(),
   });
-  return analyserEtSuivre(enCours, profil, texte);
+
+  try {
+    const resultat = await calculer(depot, profil, texte, memoire?.theme);
+    if (precedente && nbNonEvaluees(resultat) > nbNonEvaluees(precedente)) {
+      throw new DepotError("L'IA est indisponible : l'analyse précédente est conservée.");
+    }
+    const final = await enregistrerAnalyse(depot, profil, resultat);
+    if (precedente) await apiDelete("analyses", precedente.id);
+    return final;
+  } catch (err) {
+    const retabli = await apiPatch<Depot>("depots", depotId, {
+      statutAnalyse: precedente ? "terminee" : "echec",
+      analyseId: precedente?.id ?? null,
+    });
+    if (err instanceof DepotError) throw err;
+    if (precedente)
+      throw new DepotError("La relance a échoué : l'analyse précédente est conservée.");
+    return retabli;
+  }
 }
