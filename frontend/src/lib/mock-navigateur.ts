@@ -136,7 +136,3 @@ export async function reinitialiserDonneesDemo(): Promise<void> {
   chargement = null;
   await obtenirBase();
 }
-
-export function mockNavigateurActif(): boolean {
-  return fetchOriginal !== null;
-}

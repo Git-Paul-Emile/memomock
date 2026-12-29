@@ -631,18 +631,21 @@ function verifierFigures(e: EntreeVerification): Verdict {
   return nonRespectee(constats);
 }
 
+/** Une page très dense, en interligne simple, contient environ 700 mots. */
+const MOTS_PAR_PAGE_MAX = 800;
+
 function verifierVolume(e: EntreeVerification): Verdict {
   const min = Number(e.parametres.min);
   const max = Number(e.parametres.max);
+  const mots = e.texteComplet.split(/\s+/).filter(Boolean).length;
   let pages = e.miseEnForme?.pages ?? null;
-  let estimation = false;
-  if (!pages) {
-    // Sans nombre de pages enregistré dans le fichier : estimation à 300 mots par page.
-    const mots = e.texteComplet.split(/\s+/).filter(Boolean).length;
-    pages = Math.max(1, Math.round(mots / 300));
-    estimation = true;
-  }
-  if (pages >= min && pages <= max) return OK;
+  // Le nombre de pages est écrit par le logiciel, qui ne le met pas toujours à jour (« 1 page » pour
+  // un mémoire entier). Absent ou invraisemblable : estimation à 300 mots par page.
+  const estimation = !pages || mots / pages > MOTS_PAR_PAGE_MAX;
+  if (!pages || estimation) pages = Math.max(1, Math.round(mots / 300));
+  // Une estimation ne justifie pas de refuser un document proche des limites.
+  const marge = estimation ? 0.2 : 0;
+  if (pages >= min * (1 - marge) && pages <= max * (1 + marge)) return OK;
   const precision = estimation ? " (estimation à partir du nombre de mots)" : "";
   return nonRespectee([
     {

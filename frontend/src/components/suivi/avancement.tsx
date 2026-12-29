@@ -1,12 +1,14 @@
 import type * as React from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CalendarClock, CheckCircle2, TriangleAlert } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import type { SuiviEtudiant } from "@/hooks/use-donnees";
-import { progression } from "@/lib/analyse/kanban";
+import { cartesKanban, progression } from "@/lib/analyse/kanban";
+import { delai, formatJour, pointCalendrier } from "@/lib/calendrier";
 import { erreursMemoire } from "@/lib/memoire";
+import { libelleLivrable } from "@/lib/regles/profil";
 import { LIBELLES_NIVEAU, type ProfilPedagogique } from "@/types";
 
 /** Thème et part des livrables obligatoires conformes. */
@@ -22,6 +24,10 @@ export function Avancement({
 }) {
   const { profil, profilClasse, memoire, etats } = suivi;
   const p = progression(profil, etats);
+  const { retards, prochaine } = pointCalendrier(
+    cartesKanban(profil, etats),
+    suivi.classe.echeances
+  );
   const chapitres = profil.livrables.filter((l) => l.chapitre).sort((a, b) => a.ordre - b.ordre);
   const aCompleter = avecPlan && erreursMemoire(profilClasse ?? profil, memoire).length > 0;
   return (
@@ -71,10 +77,29 @@ export function Avancement({
         <p className="text-sm text-muted-foreground">
           {`${p.conformes} livrable${p.conformes > 1 ? "s" : ""} obligatoire${p.conformes > 1 ? "s" : ""} conforme${p.conformes > 1 ? "s" : ""} sur ${p.total} · ${p.aRevoir} à revoir · ${p.deposes} déposé${p.deposes > 1 ? "s" : ""}${p.incomplets > 0 ? ` (vérification incomplète : ${p.incomplets})` : ""} · ${p.aDeposer} à déposer`}
         </p>
+        {retards.length > 0 && (
+          <p className="flex gap-2 text-sm text-destructive">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>
+              <span className="font-medium">En retard :</span>{" "}
+              {retards.map(libelleLivrable).join(", ")}.
+              {!avecPlan && " Vous pouvez toujours déposer, ou passer au livrable suivant."}
+            </span>
+          </p>
+        )}
+        {prochaine && (
+          <p className="flex gap-2 text-sm">
+            <CalendarClock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+            <span>
+              <span className="font-medium">Prochaine date limite :</span>{" "}
+              {`${libelleLivrable(prochaine.livrable)}, le ${formatJour(prochaine.date)} (${delai(prochaine.date)})`}
+            </span>
+          </p>
+        )}
         {p.termine && (
           <p className="text-sm">
             Tous les livrables obligatoires et l&apos;ensemble du document sont conformes. Un
-            nouveau dépôt non conforme annulerait cet état.
+            nouveau dépôt non conforme, ou une partie modifiée, annulerait cet état.
           </p>
         )}
         {p.resteDocument && !avecPlan && (

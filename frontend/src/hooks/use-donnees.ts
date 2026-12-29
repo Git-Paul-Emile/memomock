@@ -9,8 +9,9 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { useApiResource } from "@/hooks/use-api-resource";
 import { avecStatutReel } from "@/lib/analyse/activite-analyse";
-import { progression } from "@/lib/analyse/kanban";
+import { cartesKanban, progression } from "@/lib/analyse/kanban";
 import { apiFind, apiFindParLots, apiGet } from "@/lib/api";
+import { pointCalendrier } from "@/lib/calendrier";
 import { chargerMemoire, erreursMemoire, profilDuMemoire } from "@/lib/memoire";
 import type {
   Analyse,
@@ -108,14 +109,15 @@ export function situationEtudiant(espace: EspaceEncadrant, etudiant: Etudiant) {
   const profil = espace.profils.find((p) => p.id === classe?.profilId);
   if (!profil) return null;
   const memoire = espace.memoires.find((m) => m.etudiantId === etudiant.id) ?? null;
+  const profilEtudiant = profilDuMemoire(profil, memoire);
+  const etats = espace.etats.filter((e) => e.etudiantId === etudiant.id);
   return {
     theme: memoire?.theme ?? null,
     // Thème absent, ou plan hors des limites du profil : l'étudiant ne peut pas déposer.
     aCompleter: erreursMemoire(profil, memoire).length > 0,
-    ...progression(
-      profilDuMemoire(profil, memoire),
-      espace.etats.filter((e) => e.etudiantId === etudiant.id)
-    ),
+    // Nombre de livrables obligatoires non déposés à leur date limite.
+    retards: pointCalendrier(cartesKanban(profilEtudiant, etats), classe?.echeances).retards.length,
+    ...progression(profilEtudiant, etats),
   };
 }
 

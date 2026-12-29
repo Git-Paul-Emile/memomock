@@ -4,9 +4,16 @@
  */
 
 import { apiDelete, apiFind, apiPatch, apiPost } from "@/lib/api";
+import { etatDocumentDepasse } from "@/lib/analyse/kanban";
 import { erreursParties, nettoyerTitrePartie, nombreDeParties } from "@/lib/regles/plan";
 import { avecChapitres, livrablesSuivis } from "@/lib/regles/profil";
-import type { EtatLivrable, Memoire, PartiePlan, ProfilPedagogique } from "@/types";
+import {
+  LIVRABLE_DOCUMENT,
+  type EtatLivrable,
+  type Memoire,
+  type PartiePlan,
+  type ProfilPedagogique,
+} from "@/types";
 
 export const THEME_MAX = 300;
 
@@ -75,7 +82,8 @@ export async function enregistrerMemoire(
 
   const maintenant = new Date().toISOString();
   // Même identifiant que l'étudiant : deux onglets ne peuvent pas créer deux mémoires.
-  if (await chargerMemoire(etudiantId)) {
+  const precedent = await chargerMemoire(etudiantId);
+  if (precedent) {
     await apiPatch<Memoire>("memoires", etudiantId, { ...propre, updatedAt: maintenant });
   } else {
     await apiPost<Memoire>("memoires", {
@@ -90,4 +98,15 @@ export async function enregistrerMemoire(
   const suivis = new Set(livrablesSuivis(profilDuMemoire(profil, propre)).map((l) => l.id));
   const etats = await apiFind<EtatLivrable>("etats-livrables", { etudiantId });
   for (const e of etats) if (!suivis.has(e.livrableId)) await apiDelete("etats-livrables", e.id);
+
+  // Le document complet a été contrôlé avec l'ancien thème et l'ancien plan.
+  const document = etats.find((e) => e.livrableId === LIVRABLE_DOCUMENT);
+  const change =
+    precedent?.theme !== propre.theme ||
+    JSON.stringify(precedent.parties) !== JSON.stringify(propre.parties);
+  if (change && document?.depotId && document.etat === "conforme") {
+    await apiPatch<EtatLivrable>("etats-livrables", document.id, {
+      ...etatDocumentDepasse(etudiantId, document.depotId),
+    });
+  }
 }

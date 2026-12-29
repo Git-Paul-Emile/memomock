@@ -11,21 +11,22 @@ import {
   aSignatureDocx,
   extraireContenu,
 } from "@/lib/analyse/extraction";
-import { etatsApresAnalyse, etatsApresDepot } from "@/lib/analyse/kanban";
+import { etatDocumentDepasse, etatsApresAnalyse, etatsApresDepot } from "@/lib/analyse/kanban";
 import { analyserDepot } from "@/lib/analyse/moteur";
-import type { VersionEvaluee } from "@/lib/analyse/parties-inchangees";
+import { texteComparable, type VersionEvaluee } from "@/lib/analyse/parties-inchangees";
 import { chapitresDuMemoire, chargerMemoire, erreursMemoire, profilDuMemoire } from "@/lib/memoire";
 import { analyserAvecIa } from "@/lib/ia/client";
 import { enregistrerFichier, supprimerFichier } from "@/lib/stockage-fichiers";
-import type {
-  Analyse,
-  ContenuDepot,
-  Depot,
-  EtatLivrable,
-  Memoire,
-  Niveau,
-  ProfilPedagogique,
-  TypeDepot,
+import {
+  LIVRABLE_DOCUMENT,
+  type Analyse,
+  type ContenuDepot,
+  type Depot,
+  type EtatLivrable,
+  type Memoire,
+  type Niveau,
+  type ProfilPedagogique,
+  type TypeDepot,
 } from "@/types";
 
 /**
@@ -189,6 +190,24 @@ async function versionsEvaluees(
   return versions;
 }
 
+/**
+ * Vrai si cette partie, déposée seule, diffère de celle du dernier document complet accepté. Un
+ * document encore « À revoir » n'est pas concerné : il est de toute façon à redéposer.
+ */
+async function depasseLeDocument(etudiantId: string, livrableId: string, texte: string) {
+  const etat = (await etatsDe(etudiantId)).find((e) => e.livrableId === LIVRABLE_DOCUMENT);
+  if (!etat?.analyseId || !etat.depotId || etat.etat === "a_revoir") return false;
+  const [analyse, contenu] = await Promise.all([
+    apiGet<Analyse>("analyses", etat.analyseId),
+    apiGet<ContenuDepot>("contenus-depots", etat.depotId),
+  ]);
+  const section = analyse.sections.find((s) => s.livrableId === livrableId && s.trouvee);
+  return (
+    !section ||
+    texteComparable(contenu.texte.slice(section.debut, section.fin)) !== texteComparable(texte)
+  );
+}
+
 export interface DemandeDepot {
   etudiantId: string;
   classeId: string;
@@ -224,6 +243,10 @@ export async function deposer(demande: DemandeDepot): Promise<Depot> {
       ? await versionsEvaluees(profil, memoire, precedents).catch(() => undefined)
       : undefined;
 
+  const documentDepasse =
+    type === "partiel" &&
+    (await depasseLeDocument(demande.etudiantId, demande.livrableId!, contenu.texte));
+
   const depot = await apiPost<Depot>("depots", {
     etudiantId: demande.etudiantId,
     classeId: demande.classeId,
@@ -243,7 +266,10 @@ export async function deposer(demande: DemandeDepot): Promise<Depot> {
   });
   await apiPost<ContenuDepot>("contenus-depots", { id: depot.id, texte: contenu.texte });
   await enregistrerFichier(depot.id, fichier).catch(() => undefined);
-  await enregistrerEtats(etatsApresDepot(profil, depot));
+  await enregistrerEtats([
+    ...etatsApresDepot(profil, depot),
+    ...(documentDepasse ? [etatDocumentDepasse(depot.etudiantId, depot.id)] : []),
+  ]);
 
   let final: Depot;
   try {

@@ -53,11 +53,6 @@ export function genererIdentifiantEtudiant(existants: Set<string>): string {
   return genererUnique("ET", LONGUEUR_IDENTIFIANT_ETUDIANT, existants);
 }
 
-/** Mot de passe provisoire d'un encadreur supplémentaire (14 caractères). */
-export function genererMotDePasseProvisoire(): string {
-  return chaineAleatoire(14);
-}
-
 /** Normalise une saisie (espaces, casse) avant comparaison avec un identifiant stocké. */
 export function normaliserIdentifiant(saisie: string): string {
   return saisie.trim().toUpperCase().replace(/\s+/g, "");

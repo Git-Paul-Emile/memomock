@@ -43,6 +43,34 @@ describe("segmentation", () => {
     expect(segmenter("## Introduction\nTexte.", ["STR-CONCLUSION"])[0].trouvee).toBe(false);
   });
 
+  it("laisse au dernier chapitre sa propre conclusion", () => {
+    const texte = (titreFinal: string) =>
+      [
+        "## Introduction générale",
+        "Début.",
+        "## Chapitre 1 : Cadre",
+        "Texte.",
+        "## Conclusion",
+        "Fin du chapitre 1.",
+        "## Chapitre 2 : Terrain",
+        "Texte.",
+        "## Conclusion",
+        "Fin du chapitre 2.",
+        `## ${titreFinal}`,
+        "Bilan.",
+        "## Annexes",
+        "Annexe 1",
+        "## Conclusion",
+        "Fin de l'annexe.",
+      ].join("\n");
+    for (const titre of ["Conclusion générale", "Conclusion"]) {
+      const t = texte(titre);
+      const [corps, conclusion] = segmenter(t, ["STR-DEVELOPPEMENT", "STR-CONCLUSION"]);
+      expect(t.slice(conclusion.debut, conclusion.fin)).toBe(`## ${titre}\nBilan.\n`);
+      expect(t.slice(corps.debut, corps.fin)).toContain("Fin du chapitre 2.");
+    }
+  });
+
   it("compte les chapitres du développement", () => {
     expect(chapitres(MEMOIRE).map((c) => c.titre)).toEqual([
       "Chapitre 1 : État de l'art",

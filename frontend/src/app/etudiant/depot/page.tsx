@@ -23,6 +23,7 @@ import {
 import { useEtudiant } from "@/context/auth-context";
 import { useAvertissementFermeture } from "@/hooks/use-avertissement-fermeture";
 import { useInvalidation, useSuiviEtudiant } from "@/hooks/use-donnees";
+import { delai, echeanceDe, formatJour } from "@/lib/calendrier";
 import { ExtractionError } from "@/lib/analyse/extraction";
 import { DepotError, MAX_VERSIONS, TAILLE_MAX_PAR_NIVEAU, deposer } from "@/lib/depots";
 import { erreursMemoire } from "@/lib/memoire";
@@ -80,6 +81,11 @@ function Depot() {
   }
   // Un lien ancien peut viser un chapitre retiré du plan : il faut alors choisir dans la liste.
   const livrableId = profil.livrables.some((l) => l.id === choix) ? choix : "";
+  const cible =
+    type === "complet"
+      ? { id: LIVRABLE_DOCUMENT }
+      : profil.livrables.find((l) => l.id === livrableId);
+  const echeance = cible ? echeanceDe(classe.echeances, cible) : null;
   const tailleMaxMo = TAILLE_MAX_PAR_NIVEAU[profil.niveau] / (1024 * 1024);
   const enCours = data.depots.some((d) => d.statutAnalyse === "en_cours");
 
@@ -183,6 +189,12 @@ function Depot() {
                   </SelectContent>
                 </Select>
               </div>
+            )}
+            {echeance && (
+              <p className="text-sm text-muted-foreground">
+                {`Date limite : ${formatJour(echeance)} (${delai(echeance)}).`}
+                {delai(echeance) === "passée" && " Le dépôt reste possible."}
+              </p>
             )}
           </CardContent>
         </Card>

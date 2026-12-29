@@ -503,7 +503,16 @@
       "code": "CL-M2GEN7",
       "profilId": "profil-m2-info",
       "encadrantId": "enc-sow",
-      "createdAt": "2026-11-05T09:00:00.000Z"
+      "createdAt": "2026-11-05T09:00:00.000Z",
+      "echeances": {
+        "STR-PAGE-GARDE": "2026-12-15",
+        "STR-INTRO": "2026-12-15",
+        "chapitre-1": "2027-01-15",
+        "chapitre-2": "2027-02-15",
+        "chapitre-3": "2027-03-15",
+        "STR-CONCLUSION": "2027-04-15",
+        "__document__": "2027-05-15"
+      }
     },
     {
       "id": "classe-l3-gestion",

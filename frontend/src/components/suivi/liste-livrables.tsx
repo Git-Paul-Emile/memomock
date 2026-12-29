@@ -5,9 +5,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { SuiviEtudiant } from "@/hooks/use-donnees";
 import { cartesKanban, peutDeposer, precisionCarte } from "@/lib/analyse/kanban";
+import { echeanceDe } from "@/lib/calendrier";
 import { VARIANTE_ETAT } from "@/lib/constants";
 import { formatDate } from "@/lib/utils";
 import { LIBELLES_ETAT_KANBAN, type ProfilPedagogique } from "@/types";
+
+import { Echeance } from "./echeance";
 
 /** Tout le mémoire dans l'ordre du document : état et dernière version de chaque livrable. */
 export function ListeLivrables({
@@ -44,6 +47,7 @@ export function ListeLivrables({
                   ? `Version ${depot.numero}, déposée le ${formatDate(depot.createdAt)}`
                   : "Aucune version"}
               </p>
+              <Echeance carte={carte} date={echeanceDe(suivi.classe.echeances, livrable)} />
             </div>
             <div className="md:w-56">
               <Badge variant={VARIANTE_ETAT[etat]}>{LIBELLES_ETAT_KANBAN[etat]}</Badge>

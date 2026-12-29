@@ -239,6 +239,19 @@ describe("vérifications de présentation", () => {
     const v = verifier("PRE-VOLUME", MEMOIRE, { miseEnForme: { ...MISE_EN_FORME, pages: null } });
     expect(erreurs(v)[0]).toContain("estimation");
   });
+
+  it("n'utilise pas un nombre de pages invraisemblable, et tolère un écart sur une estimation", () => {
+    const volume = (mots: number, pages: number) =>
+      verifier("PRE-VOLUME", "mot ".repeat(mots), {
+        texteComplet: "mot ".repeat(mots),
+        miseEnForme: { ...MISE_EN_FORME, pages },
+        parametres: { min: "60", max: "120" },
+      });
+    expect(volume(21_000, 1).statut).toBe("respectee"); // 70 pages estimées
+    expect(volume(16_500, 1).statut).toBe("respectee"); // 55 pages estimées
+    expect(erreurs(volume(9_000, 1))[0]).toContain("30 pages (estimation");
+    expect(erreurs(volume(16_500, 55))[0]).toMatch(/^55 pages, hors/); // nombre fiable : exact
+  });
 });
 
 describe("vérifications de structure", () => {

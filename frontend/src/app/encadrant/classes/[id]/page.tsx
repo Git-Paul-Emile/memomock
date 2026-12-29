@@ -30,6 +30,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CalendrierClasse } from "@/components/classes/calendrier";
 import { DialogueClasse } from "@/components/classes/dialogue-classe";
 import { DialogueEtudiant } from "@/components/classes/dialogue-etudiant";
 import { FormulaireEtudiant } from "@/components/classes/formulaire-etudiant";
@@ -441,6 +442,7 @@ function DetailClasse({ id }: { id: string }) {
         <TabsList className="flex-wrap">
           <TabsTrigger value="etudiants">Étudiants</TabsTrigger>
           <TabsTrigger value="profil">Profil pédagogique</TabsTrigger>
+          <TabsTrigger value="calendrier">Calendrier</TabsTrigger>
           <TabsTrigger value="groupes">Groupes</TabsTrigger>
         </TabsList>
         <TabsContent value="etudiants" className="mt-4 space-y-4">
@@ -525,6 +527,14 @@ function DetailClasse({ id }: { id: string }) {
         </TabsContent>
         <TabsContent value="profil" className="mt-4">
           <OngletProfil classe={classe} espace={data} onChange={invalider} />
+        </TabsContent>
+        <TabsContent value="calendrier" className="mt-4">
+          <CalendrierClasse
+            key={classe.profilId}
+            classe={classe}
+            profil={profil}
+            onChange={invalider}
+          />
         </TabsContent>
         <TabsContent value="groupes" className="mt-4">
           <OngletGroupes

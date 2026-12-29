@@ -63,6 +63,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     // Rechargement complet plutôt qu'une navigation interne : aucune donnée du compte précédent
     // ne reste en mémoire (poste partagé), et le routeur ne réutilise pas une page en cache.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/login");
   }, [queryClient]);
 

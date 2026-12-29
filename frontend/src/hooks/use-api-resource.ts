@@ -14,7 +14,7 @@ interface UseApiResourceResult<T> {
  * document, un profil, ou une combinaison de plusieurs appels liés (ex : document + ses
  * commentaires + les règles apprises associées) - à la place du duo useEffect + useState +
  * fetch dupliqué dans les écrans de détail. `queryFn` peut donc être un `apiGet` simple ou
- * une fonction composite (Promise.all de plusieurs `apiGet`/`apiList`) : ce hook se contente
+ * une fonction composite (Promise.all de plusieurs `apiGet`/`apiFind`) : ce hook se contente
  * de gérer le cycle de vie (chargement, erreur, cache, refetch), pas la forme des données.
  */
 export function useApiResource<T>(

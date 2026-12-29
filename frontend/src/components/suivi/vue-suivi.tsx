@@ -26,6 +26,7 @@ export function VueSuivi({
         etats={etats}
         analyses={analyses}
         depots={depots}
+        echeances={suivi.classe.echeances}
         lienAnalyse={lienAnalyse}
         lienDepot={lienDepot}
       />

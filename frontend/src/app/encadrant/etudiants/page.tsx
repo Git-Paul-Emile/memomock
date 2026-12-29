@@ -33,6 +33,7 @@ const TOUS = "tous";
 
 type Situation = ReturnType<typeof situationEtudiant>;
 const SITUATIONS: { valeur: string; libelle: string; garde: (s: Situation) => boolean }[] = [
+  { valeur: "en-retard", libelle: "En retard", garde: (s) => Boolean(s?.retards) },
   { valeur: "termines", libelle: "Mémoires terminés", garde: (s) => Boolean(s?.termine) },
   { valeur: "en-cours", libelle: "Mémoires en cours", garde: (s) => Boolean(s && !s.termine) },
   {
@@ -208,6 +209,11 @@ export default function SuiviEtudiantsPage() {
                       </div>
                     ) : (
                       <Badge variant="outline">Classe sans profil</Badge>
+                    )}
+                    {p && p.retards > 0 && (
+                      <p className="mt-1 text-xs font-medium text-destructive">
+                        {`${p.retards} livrable${p.retards > 1 ? "s" : ""} en retard`}
+                      </p>
                     )}
                   </TableCell>
                   <TableCell>

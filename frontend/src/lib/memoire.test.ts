@@ -465,6 +465,9 @@ describe("mémoire enregistré", () => {
       expect(avancement()).toMatchObject({ termine: false, aRevoir: 1 });
       fautifs.clear();
       await deposerTexte(`${TEXTES.ch2} Une phrase ajoutée.`, "ch2");
+      // Le document complet contient encore l'ancien chapitre : il est à redéposer.
+      expect(avancement()).toMatchObject({ termine: false, resteDocument: true });
+      await deposerTexte(reunir({ ...TEXTES, ch2: `${TEXTES.ch2} Une phrase ajoutée.` }), null);
       expect(avancement().termine).toBe(true);
     });
 

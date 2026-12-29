@@ -334,6 +334,8 @@ export interface Classe {
   // Une classe est associée à un seul profil (null tant qu'aucun n'est choisi).
   profilId: string | null;
   encadrantId: string;
+  // Dates limites (« AAAA-MM-JJ ») par livrable ou par numéro de chapitre (lib/calendrier.ts).
+  echeances?: Record<string, string>;
   createdAt: string;
 }
 

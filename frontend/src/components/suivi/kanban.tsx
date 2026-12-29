@@ -6,16 +6,20 @@ import { Upload } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cartesDeColonne, cartesKanban, peutDeposer, precisionCarte } from "@/lib/analyse/kanban";
+import { echeanceDe } from "@/lib/calendrier";
 import { VARIANTE_ETAT } from "@/lib/constants";
 import { cn, formatDateTime } from "@/lib/utils";
 import {
   LIBELLES_ETAT_KANBAN,
   type Analyse,
+  type Classe,
   type Depot,
   type EtatKanban,
   type EtatLivrable,
   type ProfilPedagogique,
 } from "@/types";
+
+import { Echeance } from "./echeance";
 
 const COLONNES: EtatKanban[] = ["a_deposer", "depose", "a_revoir", "conforme"];
 
@@ -36,6 +40,7 @@ export function KanbanLivrables({
   etats,
   analyses,
   depots,
+  echeances,
   lienAnalyse,
   lienDepot,
 }: {
@@ -43,6 +48,7 @@ export function KanbanLivrables({
   etats: EtatLivrable[];
   analyses: Analyse[];
   depots: Depot[];
+  echeances: Classe["echeances"];
   lienAnalyse: (analyseId: string, livrableId: string) => string;
   // Étudiant seulement : déposer directement depuis une carte.
   lienDepot?: (livrableId: string) => string;
@@ -114,6 +120,9 @@ export function KanbanLivrables({
                       >
                         {precision}
                       </p>
+                    )}
+                    {!copie && (
+                      <Echeance carte={carte} date={echeanceDe(echeances, carte.livrable)} />
                     )}
                     {carte.updatedAt && !copie && (
                       <p className="mt-1 text-xs text-muted-foreground">

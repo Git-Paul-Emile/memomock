@@ -97,6 +97,13 @@ export function etatsApresAnalyse(
   });
 }
 
+/**
+ * Document complet à redéposer : une partie modifiée a été déposée seule après lui, ou le thème ou
+ * le plan a changé. Sans cela, un mémoire resterait « Terminé » avec un document dépassé.
+ */
+export const etatDocumentDepasse = (etudiantId: string, depotId: string): EtatLivrable =>
+  nouvelEtat(etudiantId, LIVRABLE_DOCUMENT, "a_deposer", depotId, null);
+
 export interface CarteKanban {
   livrable: LivrableProfil;
   etat: EtatKanban;
@@ -138,6 +145,8 @@ export function precisionCarte(
     ).length;
     return `${erreurs} point${erreurs > 1 ? "s" : ""} à corriger`;
   }
+  if (carte.livrable.id === LIVRABLE_DOCUMENT && carte.etat === "a_deposer" && carte.depotId)
+    return "Votre mémoire a changé : déposez le document complet à jour";
   return carte.etat === "a_deposer" && carte.analyseId
     ? "Introuvable dans le dernier document complet"
     : null;

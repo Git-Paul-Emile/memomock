@@ -277,18 +277,50 @@ describe("parcours complet", () => {
     expect(await situation()).toMatchObject({ resteDocument: true, termine: false });
   });
 
+  it("7 bis. l'encadreur fixe des dates après les dépôts, sans jamais bloquer l'étudiant", async () => {
+    const echeances = { "chapitre-2": "2020-01-10", __document__: "2020-01-31" };
+    await apiPatch("classes", classe.id, { echeances });
+    // Le chapitre 2 est rendu ; seul le document complet manque à sa date.
+    expect(await situation()).toMatchObject({ retards: 1 });
+    await apiPatch("classes", classe.id, { echeances: { __document__: "2099-01-31" } });
+    expect(await situation()).toMatchObject({ retards: 0 });
+    expect((await suivi()).classe).toMatchObject({ profilId: profil.id, nom: "Master 1 Droit" });
+    await apiPatch("classes", classe.id, { echeances });
+  });
+
   it("8. il réunit ses parties : le mémoire est terminé, sans relecture inutile par l'IA", async () => {
     appelIa.mockClear();
     const complet = await word(INTRO, CADRE, [TERRAIN[0], `${TERRAIN[1]} Corrigé.`], CONCLUSION);
     const depot = await deposerFichier(complet, null);
     expect(depot).toMatchObject({ numero: 6, statutAnalyse: "terminee" });
     expect(appelIa).not.toHaveBeenCalled();
-    expect(await situation()).toMatchObject({ pourcentage: 100, termine: true });
+    expect(await situation()).toMatchObject({ pourcentage: 100, termine: true, retards: 0 });
   });
 
-  it("9. l'encadreur retrouve le travail, et la suppression de la classe ne laisse rien", async () => {
+  it("9. un chapitre modifié ou un nouveau thème annule « Terminé » jusqu'au nouveau document", async () => {
+    await deposerFichier(await word([TERRAIN[0], `${TERRAIN[1]} Corrigé.`]), "ch2");
+    expect(await situation()).toMatchObject({ termine: true }); // même texte : rien ne change
+
+    const nouveau: [string, string] = [TERRAIN[0], `${TERRAIN[1]} Corrigé deux fois.`];
+    await deposerFichier(await word(nouveau), "ch2");
+    expect(await etat("ch2")).toBe("conforme");
+    expect(await situation()).toMatchObject({ resteDocument: true, termine: false });
+    const complet = await word(INTRO, CADRE, nouveau, CONCLUSION);
+    await deposerFichier(complet, null);
+    expect(await situation()).toMatchObject({ termine: true });
+
+    const { profilClasse, memoire } = await suivi();
+    await enregistrerMemoire(etudiant.id, profilClasse!, memoire!);
+    expect(await situation()).toMatchObject({ termine: true });
+    await enregistrerMemoire(etudiant.id, profilClasse!, { ...memoire!, theme: "Le bail" });
+    expect(await situation()).toMatchObject({ resteDocument: true, termine: false });
+    await deposerFichier(complet, null);
+    expect(await situation()).toMatchObject({ termine: true });
+  });
+
+  it("10. l'encadreur retrouve le travail, et la suppression de la classe ne laisse rien", async () => {
     const { theme, termine } = await situation();
-    expect([theme, termine]).toEqual(["Le bail commercial", true]);
+    expect([theme, termine]).toEqual(["Le bail", true]);
     expect(await apiGet<Etudiant>("users", etudiant.id)).toMatchObject({ nom: "Fall" });
     await supprimerClasse(classe);
     for (const c of ["classes", "memoires", "emails", "depots", "contenus-depots", "analyses"])

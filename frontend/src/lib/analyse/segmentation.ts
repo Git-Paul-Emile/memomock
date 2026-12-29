@@ -12,7 +12,7 @@
  *    ligne avec points de conduite, tabulation ou numéro de page final n'est pas un titre ;
  *  - les chapitres ont souvent leur propre « Introduction » et « Conclusion » : une fois le
  *    développement commencé, une introduction est ignorée, et une conclusion n'est retenue comme
- *    conclusion générale que si aucun chapitre ne la suit.
+ *    conclusion générale que si aucun chapitre ni aucune autre conclusion ne la suit.
  */
 
 import { nettoyerTitrePartie } from "@/lib/regles/plan";
@@ -252,6 +252,15 @@ function retenir(marqueurs: Marqueur[]): Marqueur[] {
     if (m.regleId === "STR-CONCLUSION") {
       const chapitreApres = marqueurs.slice(i + 1).some(estDuCorps);
       if (chapitreApres) return; // conclusion de chapitre
+      // Conclusion du dernier chapitre, suivie de la conclusion générale.
+      const generale = (t: string) => /g[ée]n[ée]rale/iu.test(t);
+      const finales = marqueurs.slice(i + 1);
+      const horsTexte = finales.findIndex((x) => /^STR-(BIBLIO|ANNEXES)$/.test(x.regleId));
+      const autreApres = finales
+        .slice(0, horsTexte === -1 ? undefined : horsTexte)
+        .some((x) => x.regleId === "STR-CONCLUSION");
+      const dejaTrouvee = retenus.some((r) => r.regleId === "STR-CONCLUSION");
+      if (dejaTrouvee || (autreApres && !generale(m.titre))) return;
     }
     retenus.push(m);
     if (m.regleId === ID_DEVELOPPEMENT) phase = "corps";
