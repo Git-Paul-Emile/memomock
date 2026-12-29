@@ -7,6 +7,7 @@ import { ArrowLeft, FolderKanban } from "lucide-react";
 import { Chargement } from "@/components/shared/chargement";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { SuiviCommentaires } from "@/components/suivi/suivi-commentaires";
 import { HistoriqueVersions } from "@/components/suivi/historique-versions";
 import { VueSuivi } from "@/components/suivi/vue-suivi";
 import { Button } from "@/components/ui/button";
@@ -51,8 +52,11 @@ export default function DetailEtudiantPage({ params }: { params: Promise<{ id: s
         />
       ) : (
         <Tabs defaultValue="kanban">
-          <TabsList>
+          <TabsList className="flex-wrap">
             <TabsTrigger value="kanban">Kanban</TabsTrigger>
+            <TabsTrigger value="commentaires">
+              Commentaires ({data.commentaires.length})
+            </TabsTrigger>
             <TabsTrigger value="versions">Versions et analyses ({data.depots.length})</TabsTrigger>
           </TabsList>
           <TabsContent value="kanban" className="mt-4">
@@ -64,6 +68,13 @@ export default function DetailEtudiantPage({ params }: { params: Promise<{ id: s
               lienTexte={(depotId, livrableId) =>
                 `/encadrant/etudiants/${id}/textes/${depotId}?livrable=${encodeURIComponent(livrableId)}`
               }
+            />
+          </TabsContent>
+          <TabsContent value="commentaires" className="mt-4">
+            <SuiviCommentaires
+              suivi={data}
+              encadrant
+              lienTexte={(depotId) => `/encadrant/etudiants/${id}/textes/${depotId}`}
             />
           </TabsContent>
           <TabsContent value="versions" className="mt-4">

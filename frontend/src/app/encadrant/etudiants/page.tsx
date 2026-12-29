@@ -34,6 +34,11 @@ const TOUS = "tous";
 type Situation = ReturnType<typeof situationEtudiant>;
 const SITUATIONS: { valeur: string; libelle: string; garde: (s: Situation) => boolean }[] = [
   { valeur: "en-retard", libelle: "En retard", garde: (s) => Boolean(s?.retards) },
+  {
+    valeur: "reponses",
+    libelle: "Réponses à vérifier",
+    garde: (s) => Boolean(s?.reponses),
+  },
   { valeur: "termines", libelle: "Mémoires terminés", garde: (s) => Boolean(s?.termine) },
   { valeur: "en-cours", libelle: "Mémoires en cours", garde: (s) => Boolean(s && !s.termine) },
   {
@@ -218,6 +223,11 @@ export default function SuiviEtudiantsPage() {
                   </TableCell>
                   <TableCell>
                     {p && p.aRevoir > 0 ? <Badge variant="warning">{p.aRevoir}</Badge> : "—"}
+                    {p && p.reponses > 0 && (
+                      <p className="mt-1 text-xs font-medium">
+                        {`${p.reponses} réponse${p.reponses > 1 ? "s" : ""} à vérifier`}
+                      </p>
+                    )}
                   </TableCell>
                   <TableCell className="text-sm">
                     {dernier ? `v${dernier.numero} · ${formatDate(dernier.createdAt)}` : "Aucun"}

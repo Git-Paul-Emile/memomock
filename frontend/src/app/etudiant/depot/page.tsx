@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { FileUp, ListOrdered, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ReponsesDepot } from "@/components/suivi/reponses-depot";
 import { Chargement } from "@/components/shared/chargement";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -24,10 +25,11 @@ import { useEtudiant } from "@/context/auth-context";
 import { useAvertissementFermeture } from "@/hooks/use-avertissement-fermeture";
 import { useInvalidation, useSuiviEtudiant } from "@/hooks/use-donnees";
 import { delai, echeanceDe, formatJour } from "@/lib/calendrier";
+import { commentairesDuDepot } from "@/lib/commentaires";
 import { ExtractionError } from "@/lib/analyse/extraction";
 import { DepotError, MAX_VERSIONS, TAILLE_MAX_PAR_NIVEAU, deposer } from "@/lib/depots";
 import { erreursMemoire } from "@/lib/memoire";
-import { libelleLivrable } from "@/lib/regles/profil";
+import { libelleLivrable, nomLivrable } from "@/lib/regles/profil";
 import { cn } from "@/lib/utils";
 import { LIBELLES_NIVEAU, LIVRABLE_DOCUMENT, type TypeDepot } from "@/types";
 
@@ -41,6 +43,8 @@ function Depot() {
   const partiel = demande !== null && demande !== LIVRABLE_DOCUMENT;
   const [type, setType] = React.useState<TypeDepot>(partiel ? "partiel" : "complet");
   const [choix, setChoix] = React.useState<string>(partiel ? demande : "");
+  // Commentaires cochés comme traités, avec leur note.
+  const [notes, setNotes] = React.useState<Record<string, string>>({});
   const [fichier, setFichier] = React.useState<File | null>(null);
   const [envoi, setEnvoi] = React.useState(false);
   const [erreur, setErreur] = React.useState<string | null>(null);
@@ -86,6 +90,10 @@ function Depot() {
       ? { id: LIVRABLE_DOCUMENT }
       : profil.livrables.find((l) => l.id === livrableId);
   const echeance = cible ? echeanceDe(classe.echeances, cible) : null;
+  const aTraiter = commentairesDuDepot(
+    data.commentaires.filter((c) => c.statut === "ouvert"),
+    { type, livrableId }
+  );
   const tailleMaxMo = TAILLE_MAX_PAR_NIVEAU[profil.niveau] / (1024 * 1024);
   const enCours = data.depots.some((d) => d.statutAnalyse === "en_cours");
 
@@ -103,6 +111,9 @@ function Depot() {
         fichier,
         type,
         livrableId: type === "partiel" ? livrableId : null,
+        reponses: aTraiter
+          .filter((c) => c.id in notes)
+          .map((c) => ({ commentaireId: c.id, note: notes[c.id] })),
       });
       await invalider();
       if (depot.statutAnalyse === "terminee" && depot.analyseId) {
@@ -219,6 +230,26 @@ function Depot() {
             </p>
           </CardContent>
         </Card>
+
+        {aTraiter.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Commentaires de votre encadreur</CardTitle>
+              <CardDescription>
+                Cochez ceux que vous avez traités dans cette version. Tant qu&apos;un commentaire
+                n&apos;a pas de réponse, son livrable reste « À revoir ».
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ReponsesDepot
+                commentaires={aTraiter}
+                nom={(id) => nomLivrable(profil, id)}
+                notes={notes}
+                onChange={setNotes}
+              />
+            </CardContent>
+          </Card>
+        )}
 
         {erreur && (
           <p role="alert" className="text-sm text-destructive">

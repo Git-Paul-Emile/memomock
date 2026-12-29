@@ -12,7 +12,11 @@ import { avecStatutReel } from "@/lib/analyse/activite-analyse";
 import { cartesKanban, progression } from "@/lib/analyse/kanban";
 import { apiFind, apiFindParLots, apiGet } from "@/lib/api";
 import { pointCalendrier } from "@/lib/calendrier";
-import { etatsAvecCommentaires } from "@/lib/commentaires";
+import {
+  chargerCommentaires,
+  chargerCommentairesParLots,
+  etatsAvecCommentaires,
+} from "@/lib/commentaires";
 import { chargerMemoire, erreursMemoire, profilDuMemoire } from "@/lib/memoire";
 import type {
   Analyse,
@@ -55,7 +59,7 @@ export async function chargerSuiviEtudiant(etudiantId: string): Promise<SuiviEtu
       liste.map((d) => avecStatutReel(d))
     ),
     apiFind<Analyse>("analyses", { etudiantId }),
-    apiFind<Commentaire>("commentaires", { etudiantId }),
+    chargerCommentaires(etudiantId),
     chargerMemoire(etudiantId),
   ]);
   const profilClasse = classe.profilId
@@ -94,6 +98,7 @@ export interface EspaceEncadrant {
   etats: EtatLivrable[];
   depots: Depot[];
   memoires: Memoire[];
+  commentaires: Commentaire[];
 }
 
 /**
@@ -116,10 +121,10 @@ export async function chargerEspaceEncadrant(encadrantId: string): Promise<Espac
     apiFindParLots<EtatLivrable>("etats-livrables", "etudiantId", ids),
     apiFindParLots<Depot>("depots", "etudiantId", ids),
     apiFindParLots<Memoire>("memoires", "etudiantId", ids),
-    apiFindParLots<Commentaire>("commentaires", "etudiantId", ids),
+    chargerCommentairesParLots(ids),
   ]);
   const etats = etatsAvecCommentaires(etatsIa, commentaires);
-  return { classes, groupes, profils, etudiants, etats, depots, memoires };
+  return { classes, groupes, profils, etudiants, etats, depots, memoires, commentaires };
 }
 
 /** Thème et avancement d'un étudiant, selon son plan ; null si sa classe n'a pas de profil. */
@@ -134,6 +139,10 @@ export function situationEtudiant(espace: EspaceEncadrant, etudiant: Etudiant) {
     theme: memoire?.theme ?? null,
     // Thème absent, ou plan hors des limites du profil : l'étudiant ne peut pas déposer.
     aCompleter: erreursMemoire(profil, memoire).length > 0,
+    // Réponses de l'étudiant que l'encadreur n'a pas encore examinées.
+    reponses: espace.commentaires.filter(
+      (c) => c.etudiantId === etudiant.id && c.statut === "repondu"
+    ).length,
     // Nombre de livrables obligatoires non déposés à leur date limite.
     retards: pointCalendrier(cartesKanban(profilEtudiant, etats), classe?.echeances).retards.length,
     ...progression(profilEtudiant, etats),

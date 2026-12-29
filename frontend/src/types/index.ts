@@ -521,8 +521,34 @@ export interface EtatLivrable {
 
 // --- Commentaires de l'encadreur ------------------------------------------------------------
 
+/**
+ * `ouvert` : l'étudiant doit répondre, le livrable est « À revoir ». `repondu` : il a répondu, plus
+ * rien ne le bloque. `clos` : l'encadreur est satisfait. Un commentaire peut toujours être rouvert.
+ */
+export type StatutCommentaire = "ouvert" | "repondu" | "clos";
+
+/** Ce qui permet de retrouver un passage dans un autre texte. */
+export interface ReperePassage {
+  passage: string;
+  // Texte voisin, et vrai si le passage figurait plusieurs fois.
+  avant: string;
+  apres: string;
+  repete: boolean;
+}
+
+/** Réponse de l'étudiant, ou décision de l'encadreur, sur un commentaire. Jamais modifiée. */
+export interface EchangeCommentaire {
+  type: "reponse" | "cloture" | "reouverture";
+  texte: string | null;
+  // Passage tel qu'il était à ce moment ; null s'il était introuvable.
+  passage: string | null;
+  // Numéro de la version déposée avec la réponse, s'il y en a une.
+  version: number | null;
+  date: string;
+}
+
 /** Remarque de l'encadreur sur un passage précis (lib/commentaires.ts). */
-export interface Commentaire {
+export interface Commentaire extends ReperePassage {
   id: string;
   etudiantId: string;
   encadrantId: string;
@@ -532,14 +558,11 @@ export interface Commentaire {
   version: number;
   debut: number;
   fin: number;
-  passage: string;
-  // Texte voisin, et vrai si le passage figurait plusieurs fois : sert à le retrouver.
-  avant: string;
-  apres: string;
-  repete: boolean;
-  // Emplacement dans la dernière version déposée ; null si l'étudiant a modifié le passage.
-  position: { depotId: string; debut: number; fin: number } | null;
+  // Passage dans la dernière version déposée, corrigé ou non ; null s'il y est introuvable.
+  position: ({ depotId: string; debut: number; fin: number } & ReperePassage) | null;
   texte: string;
+  statut: StatutCommentaire;
+  echanges: EchangeCommentaire[];
   createdAt: string;
   updatedAt: string;
 }

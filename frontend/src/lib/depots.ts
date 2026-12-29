@@ -14,7 +14,7 @@ import {
 import { etatDocumentDepasse, etatsApresAnalyse, etatsApresDepot } from "@/lib/analyse/kanban";
 import { analyserDepot } from "@/lib/analyse/moteur";
 import { texteComparable, type VersionEvaluee } from "@/lib/analyse/parties-inchangees";
-import { reporterCommentaires } from "@/lib/commentaires";
+import { CommentaireError, preparerReport, type ReponseDepot } from "@/lib/commentaires";
 import { chapitresDuMemoire, chargerMemoire, erreursMemoire, profilDuMemoire } from "@/lib/memoire";
 import { analyserAvecIa } from "@/lib/ia/client";
 import { enregistrerFichier, supprimerFichier } from "@/lib/stockage-fichiers";
@@ -216,6 +216,8 @@ export interface DemandeDepot {
   fichier: File;
   type: TypeDepot;
   livrableId: string | null;
+  // Commentaires de l'encadreur traités dans cette version.
+  reponses?: ReponseDepot[];
 }
 
 export async function deposer(demande: DemandeDepot): Promise<Depot> {
@@ -244,6 +246,13 @@ export async function deposer(demande: DemandeDepot): Promise<Depot> {
       ? await versionsEvaluees(profil, memoire, precedents).catch(() => undefined)
       : undefined;
 
+  const reporter = await preparerReport(
+    { etudiantId: demande.etudiantId, type, livrableId: demande.livrableId },
+    contenu.texte,
+    demande.reponses ?? []
+  ).catch((err: unknown) => {
+    throw err instanceof CommentaireError ? new DepotError(err.message) : err;
+  });
   const documentDepasse =
     type === "partiel" &&
     (await depasseLeDocument(demande.etudiantId, demande.livrableId!, contenu.texte));
@@ -267,7 +276,7 @@ export async function deposer(demande: DemandeDepot): Promise<Depot> {
   });
   await apiPost<ContenuDepot>("contenus-depots", { id: depot.id, texte: contenu.texte });
   await enregistrerFichier(depot.id, fichier).catch(() => undefined);
-  await reporterCommentaires(depot, contenu.texte);
+  await reporter(depot);
   await enregistrerEtats([
     ...etatsApresDepot(profil, depot),
     ...(documentDepasse ? [etatDocumentDepasse(depot.etudiantId, depot.id)] : []),

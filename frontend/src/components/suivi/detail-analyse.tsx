@@ -8,11 +8,11 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useApiResource } from "@/hooks/use-api-resource";
-import { apiFind, apiGet } from "@/lib/api";
-import { positionDans } from "@/lib/commentaires";
+import { apiGet } from "@/lib/api";
+import { chargerCommentaires, positionDans } from "@/lib/commentaires";
 import { avecChapitres, nomLivrable } from "@/lib/regles/profil";
 import { formatDateTime } from "@/lib/utils";
-import type { Analyse, Commentaire, ContenuDepot, Depot, ProfilPedagogique } from "@/types";
+import type { Analyse, ContenuDepot, Depot, ProfilPedagogique } from "@/types";
 
 import { ResultatsAnalyse } from "./resultats-analyse";
 
@@ -41,7 +41,7 @@ export function DetailAnalyse({
     const [profil, contenu, commentaires] = await Promise.all([
       apiGet<ProfilPedagogique>("profils", depot.profilId),
       apiGet<ContenuDepot>("contenus-depots", depot.id).catch(() => null),
-      apiFind<Commentaire>("commentaires", { etudiantId: depot.etudiantId }),
+      chargerCommentaires(depot.etudiantId),
     ]);
     // Les chapitres tels qu'ils étaient au moment du dépôt.
     return {

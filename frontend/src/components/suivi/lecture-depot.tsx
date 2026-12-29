@@ -2,12 +2,10 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, Info, Pencil, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowLeft, Info, MapPin } from "lucide-react";
 
 import { Chargement } from "@/components/shared/chargement";
 import { PageHeader } from "@/components/shared/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -17,35 +15,28 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useConfirmation } from "@/context/confirmation-context";
+import { useActionsCommentaire } from "@/hooks/use-actions-commentaire";
 import { useApiResource } from "@/hooks/use-api-resource";
-import { useInvalidation } from "@/hooks/use-donnees";
 import { apiFind, apiGet } from "@/lib/api";
 import {
   ajouterCommentaire,
-  estATraiter,
-  modifierCommentaire,
+  chargerCommentaires,
   partiesALire,
   positionDans,
-  supprimerCommentaire,
-  type Passage,
 } from "@/lib/commentaires";
 import { avecChapitres, nomLivrable } from "@/lib/regles/profil";
 import { formatDateTime } from "@/lib/utils";
 import {
   LIVRABLE_DOCUMENT,
   type Analyse,
-  type Commentaire,
   type ContenuDepot,
   type Depot,
   type EtatLivrable,
   type ProfilPedagogique,
 } from "@/types";
 
-import { DialogueCommentaire } from "./dialogue-commentaire";
+import { FilCommentaire } from "./fil-commentaire";
 import { TexteCommentable } from "./texte-commentable";
-
-type Saisie = { passage: Passage } | { commentaire: Commentaire };
 
 /**
  * Texte d'une version, partie par partie, avec les commentaires de l'encadreur sur leurs passages.
@@ -64,10 +55,8 @@ export function LectureDepot({
   encadrantId?: string;
   retour: { href: string; libelle: string };
 }) {
-  const invalider = useInvalidation();
-  const confirmer = useConfirmation();
+  const { dialogue, ...actions } = useActionsCommentaire();
   const [choix, setChoix] = React.useState(livrableInitial);
-  const [saisie, setSaisie] = React.useState<Saisie | null>(null);
   const { data, isLoading, error } = useApiResource(["texte", depotId], async () => {
     const depot = await apiGet<Depot>("depots", depotId);
     if (!etudiantAutorise(depot.etudiantId))
@@ -77,7 +66,7 @@ export function LectureDepot({
       apiGet<ProfilPedagogique>("profils", depot.profilId),
       apiGet<ContenuDepot>("contenus-depots", depot.id),
       depot.analyseId ? apiGet<Analyse>("analyses", depot.analyseId).catch(() => null) : null,
-      apiFind<Commentaire>("commentaires", { etudiantId }),
+      chargerCommentaires(etudiantId),
       apiFind<EtatLivrable>("etats-livrables", { etudiantId }),
     ]);
     return {
@@ -111,73 +100,23 @@ export function LectureDepot({
   );
   const partie = parties.find((p) => p.livrableId === choix) ?? parties[0];
   const { livrableId } = partie;
+  const estCourante = (id: string) =>
+    etats.some((e) => e.livrableId === id && e.depotId === depot.id && e.etat !== "a_deposer");
+  const courante = estCourante(livrableId);
   const deLaVersion = data.commentaires.flatMap((commentaire) => {
     const position = positionDans(commentaire, depot.id);
-    return position ? [{ commentaire, position }] : [];
+    // Passage introuvable dans la version courante : le commentaire y reste affiché, sans repère.
+    const sansRepere = !commentaire.position && estCourante(commentaire.livrableId);
+    return position || sansRepere ? [{ commentaire, position }] : [];
   });
   const visibles = deLaVersion
     .filter(({ commentaire }) => commentaire.livrableId === livrableId)
-    .sort((a, b) => a.position.debut - b.position.debut)
-    .map((c, i) => ({
-      ...c,
-      numero: i + 1,
-      // Dans une ancienne version, le commentaire est affiché pour mémoire.
-      aTraiter: c.commentaire.position?.depotId === depot.id && estATraiter(c.commentaire, etats),
-    }));
-  const etat = etats.find((e) => e.livrableId === livrableId);
-  const courante = etat?.depotId === depot.id && etat.etat !== "a_deposer";
-  const commentable = Boolean(encadrantId) && courante;
-
-  async function supprimer(commentaire: Commentaire) {
-    const ok = await confirmer({
-      titre: "Supprimer ce commentaire ?",
-      description: "L'étudiant ne le verra plus. Le livrable retrouve l'état donné par l'IA.",
-      action: "Supprimer",
-      destructive: true,
-    });
-    if (!ok) return;
-    try {
-      await supprimerCommentaire(commentaire.id);
-      toast.success("Commentaire supprimé.");
-    } catch {
-      toast.error("Le commentaire n'a pas été supprimé. Réessayez.");
-    }
-    await invalider();
-  }
-
-  async function enregistrer(texteSaisi: string) {
-    if (!saisie) return;
-    if ("commentaire" in saisie) {
-      await modifierCommentaire(saisie.commentaire.id, texteSaisi);
-      toast.success("Commentaire modifié.");
-    } else {
-      await ajouterCommentaire({
-        encadrantId: encadrantId!,
-        depot,
-        livrableId,
-        texteDepot: texte,
-        passage: saisie.passage,
-        texte: texteSaisi,
-      });
-      toast.success("Commentaire ajouté : le livrable est « À revoir ».");
-    }
-    await invalider();
-  }
+    .sort((a, b) => (a.position?.debut ?? Infinity) - (b.position?.debut ?? Infinity) || 0)
+    .map((c, i) => ({ ...c, numero: i + 1 }));
 
   return (
     <div>
-      {saisie && (
-        <DialogueCommentaire
-          passage={
-            "commentaire" in saisie
-              ? saisie.commentaire.passage
-              : texte.slice(saisie.passage.debut, saisie.passage.fin)
-          }
-          texteInitial={"commentaire" in saisie ? saisie.commentaire.texte : ""}
-          enregistrer={enregistrer}
-          onFermer={() => setSaisie(null)}
-        />
-      )}
+      {dialogue}
       <Button variant="ghost" size="sm" className="mb-2 -ml-2" asChild>
         <Link href={retour.href}>
           <ArrowLeft className="size-4" />
@@ -233,14 +172,44 @@ export function LectureDepot({
           key={livrableId}
           texte={texte}
           partie={partie}
-          marques={visibles.map(({ commentaire, position, numero, aTraiter }) => ({
-            id: commentaire.id,
-            debut: position.debut,
-            fin: position.fin,
-            numero,
-            aTraiter,
-          }))}
-          onCommenter={commentable ? (passage) => setSaisie({ passage }) : undefined}
+          marques={visibles.flatMap(({ commentaire, position, numero }) =>
+            position
+              ? [
+                  {
+                    id: commentaire.id,
+                    debut: position.debut,
+                    fin: position.fin,
+                    numero,
+                    aTraiter: courante && commentaire.statut === "ouvert",
+                  },
+                ]
+              : []
+          )}
+          onCommenter={
+            encadrantId && courante
+              ? (passage) =>
+                  actions.demander(
+                    {
+                      titre: "Commenter ce passage",
+                      description:
+                        "L'étudiant verra ce commentaire sur le passage, et le livrable sera « À revoir ».",
+                      passage: texte.slice(passage.debut, passage.fin),
+                      libelle: "Commentaire",
+                      action: "Enregistrer",
+                      enregistrer: (saisi) =>
+                        ajouterCommentaire({
+                          encadrantId,
+                          depot,
+                          livrableId,
+                          texteDepot: texte,
+                          passage,
+                          texte: saisi,
+                        }),
+                    },
+                    "Commentaire ajouté : le livrable est « À revoir »."
+                  )
+              : undefined
+          }
         />
         <section aria-labelledby="titre-commentaires" className="space-y-3 lg:sticky lg:top-20">
           <h2 id="titre-commentaires" className="text-sm font-semibold">
@@ -250,54 +219,27 @@ export function LectureDepot({
             <p className="text-sm text-muted-foreground">Aucun commentaire sur cette partie.</p>
           )}
           <ol className="space-y-3">
-            {visibles.map(({ commentaire, numero, aTraiter }) => (
+            {visibles.map(({ commentaire, position, numero }) => (
               <li
                 key={commentaire.id}
                 id={`commentaire-${commentaire.id}`}
-                className="scroll-mt-24 space-y-2 rounded-md border bg-card p-3 text-sm target:ring-2 target:ring-ring"
+                className="scroll-mt-24 rounded-md border bg-card p-3 target:ring-2 target:ring-ring"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium">Commentaire {numero}</span>
-                  <Badge variant={aTraiter ? "warning" : "outline"}>
-                    {aTraiter
-                      ? "À traiter"
-                      : commentaire.position
-                        ? "Reporté sur la version suivante"
-                        : "Passage modifié depuis"}
-                  </Badge>
-                </div>
-                <a
-                  href={`#passage-${commentaire.id}`}
-                  className="line-clamp-2 border-l-2 pl-2 text-muted-foreground italic hover:underline"
+                <FilCommentaire
+                  commentaire={commentaire}
+                  titre={`Commentaire ${numero}`}
+                  encadrant={Boolean(encadrantId)}
+                  actions={actions}
                 >
-                  {commentaire.passage.replace(/^## /gm, "")}
-                </a>
-                <p className="break-words whitespace-pre-line">{commentaire.texte}</p>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs text-muted-foreground">
-                    {`Version ${commentaire.version} · ${formatDateTime(commentaire.createdAt)}`}
-                  </p>
-                  {encadrantId && aTraiter && (
-                    <div className="flex">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Modifier le commentaire ${numero}`}
-                        onClick={() => setSaisie({ commentaire })}
-                      >
-                        <Pencil className="size-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Supprimer le commentaire ${numero}`}
-                        onClick={() => supprimer(commentaire)}
-                      >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </div>
+                  {position && (
+                    <Button size="sm" variant="ghost" asChild>
+                      <a href={`#passage-${commentaire.id}`}>
+                        <MapPin className="size-4" />
+                        Passage
+                      </a>
+                    </Button>
                   )}
-                </div>
+                </FilCommentaire>
               </li>
             ))}
           </ol>

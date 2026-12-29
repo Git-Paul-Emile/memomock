@@ -156,6 +156,7 @@ export default function TableauDeBordEncadrant() {
               const situations = etudiants.flatMap((e) => situationEtudiant(data, e) ?? []);
               const termines = situations.filter((x) => x.termine).length;
               const enRetard = situations.filter((x) => x.retards > 0).length;
+              const reponses = situations.reduce((n, x) => n + x.reponses, 0);
               // Moyenne des étudiants : leurs plans n'ont pas tous le même nombre de chapitres.
               const moyenne =
                 situations.length > 0
@@ -179,6 +180,11 @@ export default function TableauDeBordEncadrant() {
                     )}
                   </div>
                   <Progress value={moyenne} aria-label={`Avancement de ${classe.nom}`} />
+                  {reponses > 0 && (
+                    <p className="text-xs text-muted-foreground">
+                      {`${reponses} réponse${reponses > 1 ? "s" : ""} à vérifier`}
+                    </p>
+                  )}
                   {enRetard > 0 && (
                     <p className="text-xs text-destructive">
                       {`${enRetard} étudiant${enRetard > 1 ? "s" : ""} en retard`}

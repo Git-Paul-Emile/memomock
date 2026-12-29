@@ -6,6 +6,9 @@ import {
   etatsAvecCommentaires,
   partiesALire,
   positionDans,
+  estCorrige,
+  historique,
+  retrouverCorrection,
   retrouverPassage,
 } from "@/lib/commentaires";
 import type { Commentaire, EtatLivrable } from "@/types";
@@ -60,11 +63,73 @@ describe("retrouver un passage dans une nouvelle version", () => {
   });
 });
 
+describe("retrouver un passage corrigé", () => {
+  const V1 = [
+    "## Chapitre 1 : Cadre",
+    "Le bail commercial protège le locataire contre une hausse brutale du loyer. Beaucoup de gens disent que les loyers montent. Le tribunal tranche les litiges entre les parties.",
+    "La durée minimale du contrat est de neuf ans dans la plupart des cas étudiés.",
+  ].join("\n");
+  const r = repere(V1, "Beaucoup de gens disent que les loyers montent.");
+  const trouver = (texte: string, x = r) => {
+    const p = retrouverCorrection(texte, x);
+    return p && texte.slice(p.debut, p.fin);
+  };
+
+  it("donne le nouveau texte, entre les mêmes voisins", () => {
+    const corrige = "Selon l'enquête de 2026, 62 % des loyers ont augmenté.";
+    expect(trouver(`Ajout.\n${V1.replace(r.passage, corrige)}`)).toBe(corrige);
+  });
+
+  it("se rabat sur le paragraphe le plus ressemblant si les voisins ont changé", () => {
+    const paragraphe =
+      "Le bail protège chaque locataire contre une hausse du loyer ; les loyers montent, et le tribunal commercial tranche ces litiges.";
+    expect(trouver(`## Autre titre\nRien à voir ici.\n${paragraphe}\nFin.`)).toBe(paragraphe);
+  });
+
+  it("ne devine pas : passage supprimé ou texte sans rapport", () => {
+    expect(trouver(V1.replace(` ${r.passage}`, ""))).toBeNull();
+    expect(trouver("Un texte entièrement différent, sans lien avec le précédent.")).toBeNull();
+  });
+
+  it("retrouve un passage au tout début ou à la toute fin", () => {
+    const texte = "Un seul paragraphe assez court.";
+    expect(trouver("Une seule phrase.", repere(texte, texte))).toBe("Une seule phrase.");
+  });
+});
+
+describe("correction attendue", () => {
+  const ouvert = { passage: "Les loyers montent.", echanges: [] };
+  it("compare au passage de la dernière demande de l'encadreur", () => {
+    expect(estCorrige(ouvert, { passage: "Les  loyers\nmontent." })).toBe(false);
+    expect(estCorrige(ouvert, { passage: "Les loyers baissent." })).toBe(true);
+    expect(estCorrige(ouvert, null)).toBe(true);
+    // Rouvert sur une première correction : la redéposer telle quelle ne suffit plus.
+    const rouvert = {
+      ...ouvert,
+      echanges: [
+        {
+          type: "reouverture" as const,
+          texte: "Citez la source.",
+          passage: "Les loyers baissent.",
+          version: null,
+          date: "",
+        },
+      ],
+    };
+    expect(estCorrige(rouvert, { passage: "Les loyers baissent." })).toBe(false);
+  });
+});
+
 describe("état d'un livrable commenté", () => {
   const etat = (livrableId: string, e: EtatLivrable["etat"], depotId = "d2") =>
     ({ livrableId, etat: e, depotId, incomplet: e === "depose" }) as EtatLivrable;
-  const commentaire = (livrableId: string, depotId: string | null) =>
+  const commentaire = (
+    livrableId: string,
+    depotId: string | null,
+    statut: Commentaire["statut"] = "ouvert"
+  ) =>
     ({
+      statut,
       livrableId,
       depotId: "d1",
       debut: 5,
@@ -72,14 +137,14 @@ describe("état d'un livrable commenté", () => {
       position: depotId && { depotId, debut: 1, fin: 3 },
     }) as Commentaire;
 
-  it("passe « À revoir », seulement pour un commentaire de la version courante", () => {
+  it("passe « À revoir » jusqu'à la réponse, même si le passage a déjà été modifié", () => {
     const etats = [etat("a", "conforme"), etat("b", "depose"), etat("c", "conforme")];
     const resultat = etatsAvecCommentaires(etats, [
       commentaire("a", "d2"),
       commentaire("a", "d2"),
-      commentaire("b", "d2"),
-      commentaire("c", "d1"), // version remplacée
-      commentaire("c", null), // passage modifié
+      commentaire("b", null), // passage introuvable
+      commentaire("c", "d2", "repondu"),
+      commentaire("c", "d2", "clos"),
     ]);
     expect(resultat.map((e) => [e.etat, e.commentaires, e.incomplet])).toEqual([
       ["a_revoir", 2, false],
@@ -132,4 +197,29 @@ describe("lecture", () => {
       { livrableId: "a", debut: 0, fin: 40 },
     ]);
   });
+});
+
+it("raconte l'histoire d'un livrable dans l'ordre, documents complets compris", () => {
+  const depot = (numero: number, livrableId: string | null) => ({
+    numero,
+    livrableId,
+    type: livrableId ? ("partiel" as const) : ("complet" as const),
+    createdAt: `2027-01-0${numero}`,
+  });
+  const c = {
+    livrableId: "a",
+    version: 1,
+    texte: "À revoir",
+    createdAt: "2027-01-02T10",
+    echanges: [{ type: "reponse", texte: null, passage: null, version: 3, date: "2027-01-03T10" }],
+  } as unknown as Commentaire;
+  const depots = [depot(4, null), depot(3, "a"), depot(2, "b"), depot(1, "a")];
+  expect(historique("a", depots, [c]).map((e) => [e.type, e.version])).toEqual([
+    ["depot", 1],
+    ["commentaire", 1],
+    ["depot", 3],
+    ["reponse", 3],
+    ["depot", 4],
+  ]);
+  expect(historique(null, depots, [c])).toHaveLength(6);
 });

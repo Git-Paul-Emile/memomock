@@ -16,19 +16,28 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { COMMENTAIRE_MAX, CommentaireError } from "@/lib/commentaires";
 
-/** Saisie d'un commentaire, nouveau ou existant. `enregistrer` lève une CommentaireError. */
+export interface SaisieCommentaire {
+  titre: string;
+  description: string;
+  passage: string;
+  libelle: string;
+  action: string;
+  texteInitial?: string;
+  // Vrai si l'on peut valider sans rien écrire.
+  facultatif?: boolean;
+  // Lève une CommentaireError si la saisie est refusée.
+  enregistrer: (texte: string) => Promise<unknown>;
+}
+
+/** Saisie d'un commentaire, d'une réponse ou d'un motif de réouverture, avec le passage concerné. */
 export function DialogueCommentaire({
-  passage,
-  texteInitial = "",
-  enregistrer,
+  saisie,
   onFermer,
 }: {
-  passage: string;
-  texteInitial?: string;
-  enregistrer: (texte: string) => Promise<unknown>;
+  saisie: SaisieCommentaire;
   onFermer: () => void;
 }) {
-  const [texte, setTexte] = React.useState(texteInitial);
+  const [texte, setTexte] = React.useState(saisie.texteInitial ?? "");
   const [erreur, setErreur] = React.useState<string | null>(null);
   const [envoi, setEnvoi] = React.useState(false);
 
@@ -37,13 +46,11 @@ export function DialogueCommentaire({
     setErreur(null);
     setEnvoi(true);
     try {
-      await enregistrer(texte);
+      await saisie.enregistrer(texte);
       onFermer();
     } catch (err) {
       setErreur(
-        err instanceof CommentaireError
-          ? err.message
-          : "Le commentaire n'a pas été enregistré. Réessayez."
+        err instanceof CommentaireError ? err.message : "L'enregistrement a échoué. Réessayez."
       );
       setEnvoi(false);
     }
@@ -51,22 +58,18 @@ export function DialogueCommentaire({
 
   return (
     <Dialog open onOpenChange={(ouvert) => !ouvert && !envoi && onFermer()}>
-      {/* Un clic à côté ne doit pas faire perdre un commentaire en cours d'écriture. */}
+      {/* Un clic à côté ne doit pas faire perdre un texte en cours d'écriture. */}
       <DialogContent onInteractOutside={(e) => e.preventDefault()}>
         <form onSubmit={soumettre} className="space-y-4">
           <DialogHeader>
-            <DialogTitle>
-              {texteInitial ? "Modifier le commentaire" : "Commenter ce passage"}
-            </DialogTitle>
-            <DialogDescription>
-              L&apos;étudiant verra ce commentaire sur le passage, et le livrable sera « À revoir ».
-            </DialogDescription>
+            <DialogTitle>{saisie.titre}</DialogTitle>
+            <DialogDescription>{saisie.description}</DialogDescription>
           </DialogHeader>
           <blockquote className="max-h-32 overflow-y-auto border-l-2 pl-3 text-sm whitespace-pre-line text-muted-foreground italic">
-            {passage.replace(/^## /gm, "")}
+            {saisie.passage.replace(/^## /gm, "")}
           </blockquote>
           <div className="space-y-2">
-            <Label htmlFor="texte-commentaire">Commentaire</Label>
+            <Label htmlFor="texte-commentaire">{saisie.libelle}</Label>
             <Textarea
               id="texte-commentaire"
               value={texte}
@@ -74,7 +77,7 @@ export function DialogueCommentaire({
               maxLength={COMMENTAIRE_MAX}
               rows={4}
               autoFocus
-              required
+              required={!saisie.facultatif}
             />
           </div>
           {erreur && (
@@ -86,9 +89,9 @@ export function DialogueCommentaire({
             <Button type="button" variant="outline" onClick={onFermer} disabled={envoi}>
               Annuler
             </Button>
-            <Button type="submit" disabled={envoi || !texte.trim()}>
+            <Button type="submit" disabled={envoi || (!saisie.facultatif && !texte.trim())}>
               {envoi && <Loader2 className="size-4 animate-spin" />}
-              Enregistrer
+              {saisie.action}
             </Button>
           </DialogFooter>
         </form>

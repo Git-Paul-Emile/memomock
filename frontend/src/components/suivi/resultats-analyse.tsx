@@ -7,7 +7,12 @@ import { AlertTriangle, CheckCircle2, CircleDashed, MapPin, MessageSquareText } 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { LIBELLES_STATUT_REGLE, VARIANTE_STATUT_REGLE } from "@/lib/constants";
+import { LIBELLES_STATUT_COMMENTAIRE } from "@/lib/commentaires";
+import {
+  LIBELLES_STATUT_REGLE,
+  VARIANTE_STATUT_COMMENTAIRE,
+  VARIANTE_STATUT_REGLE,
+} from "@/lib/constants";
 import { libelleRegleStandard, optionParId } from "@/lib/regles/bibliotheque";
 import { livrablesSuivis } from "@/lib/regles/profil";
 import { cn } from "@/lib/utils";
@@ -166,7 +171,12 @@ function LigneCommentaire({
           <MessageSquareText className="size-4 shrink-0 text-primary" aria-hidden="true" />
           Commentaire
         </p>
-        <Badge variant="secondary">Encadreur</Badge>
+        <span className="flex gap-1">
+          <Badge variant="outline">Encadreur</Badge>
+          <Badge variant={VARIANTE_STATUT_COMMENTAIRE[commentaire.statut]}>
+            {LIBELLES_STATUT_COMMENTAIRE[commentaire.statut]}
+          </Badge>
+        </span>
       </div>
       <p className="line-clamp-3 text-muted-foreground italic">
         « {commentaire.passage.replace(/^## /gm, "")} »

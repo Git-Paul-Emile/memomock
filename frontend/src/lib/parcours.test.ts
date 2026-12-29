@@ -36,7 +36,15 @@ import {
   trouverClasseParCode,
 } from "@/lib/auth";
 import { supprimerClasse } from "@/lib/classes";
-import { ajouterCommentaire, modifierCommentaire, supprimerCommentaire } from "@/lib/commentaires";
+import {
+  ajouterCommentaire,
+  cloreCommentaire,
+  modifierCommentaire,
+  repondreCommentaire,
+  rouvrirCommentaire,
+  supprimerCommentaire,
+  type ReponseDepot,
+} from "@/lib/commentaires";
 import { DepotError, classeADesDepots, deposer, profilVerrouille } from "@/lib/depots";
 import {
   chargerEspaceEncadrant,
@@ -103,7 +111,11 @@ describe("parcours complet", () => {
   };
   const etat = async (livrableId: string) =>
     (await suivi()).etats.find((e) => e.livrableId === livrableId)?.etat;
-  async function deposerFichier(fichier: File, livrableId: string | null): Promise<Depot> {
+  async function deposerFichier(
+    fichier: File,
+    livrableId: string | null,
+    reponses?: ReponseDepot[]
+  ): Promise<Depot> {
     const { classe: c, profilClasse } = await suivi();
     return deposer({
       etudiantId: etudiant.id,
@@ -112,6 +124,7 @@ describe("parcours complet", () => {
       fichier,
       type: livrableId ? "partiel" : "complet",
       livrableId,
+      reponses,
     });
   }
 
@@ -327,7 +340,7 @@ describe("parcours complet", () => {
     expect(await situation()).toMatchObject({ termine: true });
   });
 
-  it("10. l'encadreur commente un passage : il reste à traiter jusqu'à sa modification", async () => {
+  it("10. l'encadreur commente un passage : il reste à traiter jusqu'à la réponse de l'étudiant", async () => {
     const depots = async () => (await suivi()).depots;
     const commenter = async (depot: Depot, livrableId: string, extrait: string, texte: string) => {
       const { texte: texteDepot } = await apiGet<ContenuDepot>("contenus-depots", depot.id);
@@ -356,14 +369,52 @@ describe("parcours complet", () => {
     const [{ position }] = (await suivi()).commentaires;
     expect(position?.depotId).toBe((await depots())[0].id);
 
-    // Passage modifié : le commentaire ne bloque plus, et reste dans l'historique.
-    const corrige: [string, string] = [CADRE[0], `Selon Mbaye, ${CADRE[1]}`];
-    await deposerFichier(await word(corrige), "ch1");
+    // Cocher « traité » sans rien changer ni expliquer est refusé, avant tout dépôt.
+    const cocher = (note = "") => [{ commentaireId: c.id, note }];
+    const avant = (await depots()).length;
+    await expect(deposerFichier(await word(CADRE), "ch1", cocher())).rejects.toThrow(
+      /n'a pas changé/
+    );
+    await expect(repondreCommentaire(c.id, "")).rejects.toThrow(/n'a pas changé/);
+    expect(await depots()).toHaveLength(avant);
+
+    // Modifier sans répondre ne suffit pas : le livrable reste « À revoir ».
+    const un: [string, string] = [CADRE[0], `Selon Mbaye, ${CADRE[1]}`];
+    await deposerFichier(await word(un), "ch1");
+    expect(await etat("ch1")).toBe("a_revoir");
+    await repondreCommentaire(c.id, "");
     expect(await etat("ch1")).toBe("conforme");
-    expect((await suivi()).commentaires).toMatchObject([{ position: null }]);
+    expect(await situation()).toMatchObject({ commentaires: 0, reponses: 1 });
+    await expect(modifierCommentaire(c.id, "Autre")).rejects.toThrow(/déjà répondu/);
+    await expect(supprimerCommentaire(c.id)).rejects.toThrow(/déjà répondu/);
+
+    // Rouvert par l'encadreur : la même version ne suffit plus, il faut corriger de nouveau.
+    await expect(rouvrirCommentaire(c.id, " ")).rejects.toThrow(/reste à corriger/);
+    await rouvrirCommentaire(c.id, "Précisez l'année.");
+    expect(await etat("ch1")).toBe("a_revoir");
+    await expect(deposerFichier(await word(un), "ch1", cocher())).rejects.toThrow(DepotError);
+    const corrige: [string, string] = [CADRE[0], `Selon Mbaye (2019), ${CADRE[1]}`];
     const terrain: [string, string] = [TERRAIN[0], `${TERRAIN[1]} Corrigé deux fois.`];
-    await deposerFichier(await word(INTRO, corrige, terrain, CONCLUSION), null);
-    expect(await situation()).toMatchObject({ termine: true, commentaires: 0 });
+    const complet2 = await word(INTRO, corrige, terrain, CONCLUSION);
+    const final = await deposerFichier(complet2, null, cocher("Année ajoutée."));
+    // L'encadreur n'a pas encore vérifié : l'étudiant n'est pas bloqué.
+    expect(await situation()).toMatchObject({ termine: true, commentaires: 0, reponses: 1 });
+    await cloreCommentaire(c.id);
+    expect(await situation()).toMatchObject({ termine: true, reponses: 0 });
+    const [fil] = (await suivi()).commentaires;
+    expect(fil).toMatchObject({ statut: "clos", passage: "Les notions sont définies." });
+    expect(fil.echanges.map((e) => [e.type, e.texte, e.version])).toEqual([
+      ["reponse", null, null],
+      ["reouverture", "Précisez l'année.", null],
+      ["reponse", "Année ajoutée.", final.numero],
+      ["cloture", null, null],
+    ]);
+
+    // Un désaccord s'explique sans déposer de nouvelle version.
+    const e = await commenter(final, "ch2", "Les mesures sont décrites.", "Trop vague.");
+    expect(await situation()).toMatchObject({ termine: false });
+    await repondreCommentaire(e.id, "Le détail est en annexe.");
+    expect(await situation()).toMatchObject({ termine: true, reponses: 1 });
 
     // Sans correction : le commentaire peut aussi être supprimé par l'encadreur.
     const [dernier] = await depots();

@@ -1,4 +1,4 @@
-import type { EtatKanban, StatutRegleEvaluee } from "@/types";
+import type { EtatKanban, StatutCommentaire, StatutRegleEvaluee } from "@/types";
 
 export const APP_NAME = "MemoAssistant AI";
 
@@ -10,6 +10,12 @@ export const VARIANTE_ETAT: Record<EtatKanban, VarianteBadge> = {
   depose: "secondary",
   a_revoir: "warning",
   conforme: "success",
+};
+
+export const VARIANTE_STATUT_COMMENTAIRE: Record<StatutCommentaire, VarianteBadge> = {
+  ouvert: "warning",
+  repondu: "secondary",
+  clos: "success",
 };
 
 export const LIBELLES_STATUT_REGLE: Record<StatutRegleEvaluee, string> = {
@@ -44,5 +50,6 @@ export const NAV_ETUDIANT: readonly ElementNavigation[] = [
   { href: "/etudiant/memoire", label: "Mon mémoire", icon: "BookOpen" },
   { href: "/etudiant/suivi", label: "Mon suivi", icon: "FolderKanban" },
   { href: "/etudiant/depot", label: "Déposer un document", icon: "Upload" },
+  { href: "/etudiant/commentaires", label: "Commentaires", icon: "MessageSquareText" },
   { href: "/etudiant/versions", label: "Versions et analyses", icon: "History" },
 ];
