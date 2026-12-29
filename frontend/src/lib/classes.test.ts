@@ -115,9 +115,18 @@ describe("modification", () => {
 
 describe("suppression", () => {
   it("compte le travail perdu", async () => {
-    expect(await compterPertes(["etu-awa-ba"])).toEqual({ etudiants: 1, depots: 2, analyses: 2 });
-    expect(decrireTravaux({ etudiants: 1, depots: 2, analyses: 1 })).toBe("2 dépôts et 1 analyse");
-    expect(decrireTravaux({ etudiants: 3, depots: 0, analyses: 0 })).toBeNull();
+    expect(await compterPertes(["etu-awa-ba"])).toEqual({
+      etudiants: 1,
+      depots: 2,
+      analyses: 2,
+      commentaires: 0,
+    });
+    const decrire = (depots: number, analyses: number, commentaires: number) =>
+      decrireTravaux({ etudiants: 1, depots, analyses, commentaires });
+    expect(decrire(2, 1, 0)).toBe("2 dépôts et 1 analyse");
+    expect(decrire(2, 2, 1)).toBe("2 dépôts, 2 analyses et 1 commentaire");
+    expect(decrire(1, 0, 0)).toBe("1 dépôt");
+    expect(decrire(0, 0, 0)).toBeNull();
   });
 
   it("supprime un étudiant et tout ce qui lui est rattaché, sans toucher aux autres", async () => {
@@ -127,6 +136,11 @@ describe("suppression", () => {
       (c) => de(c, "etu-moussa-diop").length
     );
     const depots = de("depots", awa.id).map((d) => d.id);
+    base.commentaires = [awa.id, "etu-moussa-diop"].map((etudiantId, i) => ({
+      id: `c${i}`,
+      etudiantId,
+      encadrantId: "enc-sow",
+    }));
     const autres = base.users.length - 1;
 
     await supprimerEtudiant(etudiant(awa.id), "enc-sow");
@@ -136,6 +150,8 @@ describe("suppression", () => {
     expect(base["contenus-depots"].some((x) => depots.includes(x.id))).toBe(false);
     // Le message envoyé à l'ancienne adresse part aussi : il contient son identifiant.
     expect(base.emails.some((e) => String(e.corps).includes(awa.identifiant))).toBe(false);
+    expect(de("commentaires", awa.id)).toEqual([]);
+    expect(de("commentaires", "etu-moussa-diop")).toHaveLength(1);
     expect(de("memoires", awa.id)).toEqual([]);
     expect(de("memoires", "etu-moussa-diop")).toHaveLength(1);
     expect(base.users).toHaveLength(autres);
@@ -159,8 +175,19 @@ describe("suppression", () => {
   it("supprime une classe qui a des dépôts, sans toucher à l'autre classe ni au profil", async () => {
     const autres = base.users.filter((u) => u.classeId === L3).length;
     const profils = base.profils.length;
+    const eleveL3 = base.users.find((u) => u.classeId === L3)!.id;
+    base.commentaires = ["etu-awa-ba", eleveL3].map((etudiantId, i) => ({
+      id: `c${i}`,
+      etudiantId,
+      encadrantId: "enc-sow",
+    }));
+    const echeances = { "STR-INTRO": "2027-01-15" };
+    for (const c of base.classes) c.echeances = echeances;
     await supprimerClasse(classe(M2));
     expect(classe(M2)).toBeUndefined();
+    // Les dates sont dans la classe : celles de l'autre classe restent.
+    expect(classe(L3).echeances).toEqual(echeances);
+    expect(base.commentaires.map((c) => c.etudiantId)).toEqual([eleveL3]);
     expect(base.users.filter((u) => u.classeId === M2)).toEqual([]);
     for (const c of ["depots", "contenus-depots", "analyses", "etats-livrables"])
       expect(base[c]).toEqual([]);

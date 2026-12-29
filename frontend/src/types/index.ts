@@ -304,6 +304,9 @@ export type ModelePageGarde = "classique" | "sobre" | "filets";
 /** Informations de la page de garde, pour le document de départ (lib/document-depart). */
 export interface PageGarde {
   modele: ModelePageGarde;
+  // En-tête officiel du Sénégal (République, devise, ministère) ; tous les établissements ne l'ont pas.
+  enTete?: boolean;
+  ministere?: string;
   etablissement: string;
   // Faculté, département ou école ; facultatif.
   departement: string;
@@ -320,6 +323,8 @@ export interface Memoire {
   parties: PartiePlan[];
   // Absent tant que l'étudiant n'a pas créé son document de départ.
   pageGarde?: PageGarde;
+  // Trace des versions purgées, pour que l'activité garde toutes ses dates.
+  anciensDepots?: AncienDepot[];
   createdAt: string;
   updatedAt: string;
 }
@@ -445,6 +450,12 @@ export interface Depot {
   analyseActiveLe?: string;
   analyseId: string | null;
   createdAt: string;
+}
+
+/** Ce qui reste d'une version purgée : ni texte, ni fichier, ni analyse. */
+export interface AncienDepot extends Pick<Depot, "numero" | "type" | "livrableId" | "createdAt"> {
+  // Livrables qu'elle contenait.
+  livrableIds: string[];
 }
 
 /** Texte extrait d'un dépôt, stocké à part pour garder les listes légères. */

@@ -542,6 +542,8 @@
       "updatedAt": "2026-11-06T09:00:00.000Z",
       "pageGarde": {
         "modele": "classique",
+        "enTete": true,
+        "ministere": "Ministère de l'Enseignement supérieur, de la Recherche et de l'Innovation",
         "etablissement": "Université Cheikh Anta Diop de Dakar",
         "departement": "Faculté des Sciences et Techniques",
         "formateur": "Mariama Sow",

@@ -7,6 +7,7 @@ import { ArrowLeft, FolderKanban } from "lucide-react";
 import { Chargement } from "@/components/shared/chargement";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { ActiviteEtudiant } from "@/components/suivi/activite-etudiant";
 import { SuiviCommentaires } from "@/components/suivi/suivi-commentaires";
 import { HistoriqueVersions } from "@/components/suivi/historique-versions";
 import { VueSuivi } from "@/components/suivi/vue-suivi";
@@ -58,6 +59,7 @@ export default function DetailEtudiantPage({ params }: { params: Promise<{ id: s
               Commentaires ({data.commentaires.length})
             </TabsTrigger>
             <TabsTrigger value="versions">Versions et analyses ({data.depots.length})</TabsTrigger>
+            <TabsTrigger value="activite">Activité</TabsTrigger>
           </TabsList>
           <TabsContent value="kanban" className="mt-4">
             <VueSuivi
@@ -93,6 +95,9 @@ export default function DetailEtudiantPage({ params }: { params: Promise<{ id: s
                 onChange={suivi.refetch}
               />
             )}
+          </TabsContent>
+          <TabsContent value="activite" className="mt-4">
+            <ActiviteEtudiant suivi={data} encadrant />
           </TabsContent>
         </Tabs>
       )}

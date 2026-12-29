@@ -21,6 +21,7 @@ import { enregistrerFichier, supprimerFichier } from "@/lib/stockage-fichiers";
 import {
   LIVRABLE_DOCUMENT,
   type Analyse,
+  type AncienDepot,
   type ContenuDepot,
   type Depot,
   type EtatLivrable,
@@ -139,6 +140,28 @@ async function enregistrerAnalyse(
   return majDepot;
 }
 
+/** Garde la date et le contenu (noms des parties) d'une version avant de la supprimer. */
+async function garderTrace(depot: Depot) {
+  const memoire = await chargerMemoire(depot.etudiantId);
+  if (!memoire || memoire.anciensDepots?.some((d) => d.numero === depot.numero)) return;
+  const analyse = depot.analyseId
+    ? await apiGet<Analyse>("analyses", depot.analyseId).catch(() => null)
+    : null;
+  const { numero, type, livrableId, createdAt } = depot;
+  const trace: AncienDepot = {
+    numero,
+    type,
+    livrableId,
+    createdAt,
+    livrableIds: livrableId
+      ? [livrableId]
+      : (analyse?.sections ?? []).filter((s) => s.trouvee).map((s) => s.livrableId),
+  };
+  await apiPatch<Memoire>("memoires", memoire.id, {
+    anciensDepots: [...(memoire.anciensDepots ?? []), trace],
+  });
+}
+
 /** Supprime les versions trop anciennes, sauf celles que le Kanban affiche encore. */
 async function purgerVersions(etudiantId: string) {
   const [depots, etats] = await Promise.all([
@@ -150,6 +173,7 @@ async function purgerVersions(etudiantId: string) {
     .slice(0, Math.max(0, depots.length - MAX_VERSIONS))
     .filter((d) => !utilises.has(d.id));
   for (const ancien of enTrop) {
+    await garderTrace(ancien);
     if (ancien.analyseId) await apiDelete("analyses", ancien.analyseId);
     await apiDelete("contenus-depots", ancien.id);
     await apiDelete("depots", ancien.id);

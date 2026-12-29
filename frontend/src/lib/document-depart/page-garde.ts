@@ -9,6 +9,9 @@
 import { LIBELLES_NIVEAU, type ModelePageGarde, type Niveau, type PageGarde } from "@/types";
 
 export type ChampGarde =
+  | "republique"
+  | "devise"
+  | "ministere"
   | "etablissement"
   | "departement"
   | "nature"
@@ -90,6 +93,30 @@ export const MODELES_GARDE: readonly DefinitionGarde[] = [
   },
 ];
 
+/** Nom en vigueur depuis le décret n° 2026-1130 du 1er juin 2026 ; l'étudiant peut le modifier. */
+export const MINISTERE =
+  "Ministère de l'Enseignement supérieur, de la Recherche et de l'Innovation";
+
+/** Place prise par l'en-tête, reprise sur le plus grand espace pour que tout tienne sur une page. */
+const HAUTEUR_EN_TETE = 60;
+
+/** Lignes d'un modèle, précédées de l'en-tête officiel s'il est demandé. */
+export function lignesGarde(modele: DefinitionGarde, garde: PageGarde): LigneGarde[] {
+  if (!garde.enTete) return modele.lignes;
+  const [{ alignement }] = modele.lignes;
+  const espaceMax = Math.max(...modele.lignes.map((l) => l.avant));
+  const large = modele.lignes.findIndex((l) => l.avant === espaceMax);
+  return [
+    ligne("republique", alignement, 13, 0),
+    ligne("devise", alignement, 11, 2),
+    ligne("ministere", alignement, 12, 8),
+    ...modele.lignes.map((l, i) => {
+      if (i === 0) return { ...l, avant: 18 };
+      return i === large ? { ...l, avant: espaceMax - HAUTEUR_EN_TETE } : l;
+    }),
+  ];
+}
+
 export const GARDE_VIDE: PageGarde = {
   modele: "classique",
   etablissement: "",
@@ -133,7 +160,11 @@ export function textesGarde(
   const propre = (s: string) => s.replace(/\s+/g, " ").trim();
   const nature =
     niveau === "doctorat" ? "Thèse de doctorat" : `Mémoire de ${LIBELLES_NIVEAU[niveau]}`;
+  const { enTete } = garde;
   return {
+    republique: enTete ? "République du Sénégal" : "",
+    devise: enTete ? "Un Peuple – Un But – Une Foi" : "",
+    ministere: enTete ? propre(garde.ministere ?? "") : "",
     etablissement: propre(garde.etablissement),
     departement: propre(garde.departement),
     nature,

@@ -29,6 +29,10 @@ export default function ConditionsUtilisationPage() {
             les règles vérifiées sont respectées ; il ne remplace pas la décision de
             l&apos;encadreur.
           </p>
+          <p>
+            La page d&apos;activité décrit les dépôts d&apos;un étudiant. Elle ne prouve pas qui a
+            rédigé un texte et ne suffit pas à fonder une décision sur ce point.
+          </p>
         </section>
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">Comptes</h2>

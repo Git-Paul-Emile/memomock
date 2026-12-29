@@ -1,9 +1,4 @@
-import {
-  tailleLigne,
-  type ChampGarde,
-  type DefinitionGarde,
-  type LigneGarde,
-} from "@/lib/document-depart/page-garde";
+import { tailleLigne, type ChampGarde, type LigneGarde } from "@/lib/document-depart/page-garde";
 import { cn } from "@/lib/utils";
 
 // Une page A4 mesure 595 points de large : les tailles suivent la largeur de l'aperçu.
@@ -18,10 +13,10 @@ const FILETS: Record<NonNullable<LigneGarde["filets"]>, string> = {
 
 /** Page de garde en réduction, d'après la même description que le fichier Word. */
 export function ApercuGarde({
-  modele,
+  lignes,
   textes,
 }: {
-  modele: DefinitionGarde;
+  lignes: LigneGarde[];
   textes: Record<ChampGarde, string>;
 }) {
   return (
@@ -30,7 +25,7 @@ export function ApercuGarde({
         className="aspect-[210/297] overflow-hidden border bg-white font-serif leading-tight text-black"
         style={{ padding: cqw(71) }}
       >
-        {modele.lignes
+        {lignes
           .filter((l) => textes[l.champ])
           .map((l) => (
             <p

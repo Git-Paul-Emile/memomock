@@ -57,7 +57,7 @@ export function jourLocal(date = new Date()): string {
 }
 
 /** Nombre de jours de `debut` à `fin`, sans effet du changement d'heure. */
-const ecartEnJours = (debut: string, fin: string) =>
+export const ecartEnJours = (debut: string, fin: string) =>
   Math.round((Date.parse(`${fin}T00:00Z`) - Date.parse(`${debut}T00:00Z`)) / 86_400_000);
 
 /** « 12 janv. 2027 » : la date est lue comme un jour local. */

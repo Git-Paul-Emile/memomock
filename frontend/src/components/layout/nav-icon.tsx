@@ -1,4 +1,5 @@
 import {
+  Activity,
   BookMarked,
   BookOpen,
   FileDown,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
+  Activity,
   BookMarked,
   BookOpen,
   FileDown,

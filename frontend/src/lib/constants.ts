@@ -53,4 +53,5 @@ export const NAV_ETUDIANT: readonly ElementNavigation[] = [
   { href: "/etudiant/depot", label: "Déposer un document", icon: "Upload" },
   { href: "/etudiant/commentaires", label: "Commentaires", icon: "MessageSquareText" },
   { href: "/etudiant/versions", label: "Versions et analyses", icon: "History" },
+  { href: "/etudiant/activite", label: "Mon activité", icon: "Activity" },
 ];

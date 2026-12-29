@@ -15,6 +15,7 @@ import {
   MODELES_GARDE,
   anneeAcademique,
   erreursGarde,
+  lignesGarde,
   textesGarde,
 } from "./page-garde";
 import { creerDocx, fichiersDocx, nomDeFichier } from "./word";
@@ -161,6 +162,22 @@ describe("document de départ", () => {
 });
 
 describe("page de garde", () => {
+  it("ajoute l'en-tête officiel seulement s'il est demandé", () => {
+    for (const m of MODELES_GARDE) {
+      expect(lignesGarde(m, garde)).toBe(m.lignes);
+      const lignes = lignesGarde(m, { ...garde, enTete: true });
+      expect(lignes.slice(0, 4).map((l) => l.champ)).toEqual([
+        "republique",
+        "devise",
+        "ministere",
+        "etablissement",
+      ]);
+    }
+    expect(textesGarde(garde, identite).republique).toBe("");
+    const textes = textesGarde({ ...garde, enTete: true, ministere: " " }, identite);
+    expect(textes).toMatchObject({ republique: "République du Sénégal", ministere: "" });
+  });
+
   it("affiche tous les champs dans chaque modèle", () => {
     for (const m of MODELES_GARDE)
       expect(new Set(m.lignes.map((l) => l.champ)).size, m.nom).toBe(8);

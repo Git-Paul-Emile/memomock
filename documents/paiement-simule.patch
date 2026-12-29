@@ -1,0 +1,591 @@
+diff -ruN a/frontend/data.json b/frontend/data.json
+--- a/frontend/data.json	2026-12-29 14:10:35.587994664 +0000
++++ b/frontend/data.json	2026-12-29 14:10:35.588994664 +0000
+@@ -3402,6 +3402,7 @@
+     }
+   ],
+   "commentaires": [],
++  "paiements": [],
+   "etats-livrables": [
+     {
+       "id": "etu-awa-ba__STR-PAGE-GARDE",
+diff -ruN a/frontend/src/app/conditions-utilisation/page.tsx b/frontend/src/app/conditions-utilisation/page.tsx
+--- a/frontend/src/app/conditions-utilisation/page.tsx	2026-12-29 14:10:35.552994664 +0000
++++ b/frontend/src/app/conditions-utilisation/page.tsx	2026-12-29 14:10:35.571994664 +0000
+@@ -48,6 +48,14 @@
+             l&apos;auteur ou qu&apos;il est autorisé à transmettre.
+           </p>
+         </section>
++        <section className="space-y-2">
++          <h2 className="text-lg font-semibold">Paiement</h2>
++          <p>
++            Le document de départ est proposé comme un service payant, en simulation : aucun argent
++            n&apos;est débité et le prix affiché est un exemple. Déposer son travail, le faire
++            analyser et lire les commentaires ne demande aucun paiement.
++          </p>
++        </section>
+       </main>
+       <PublicFooter />
+     </div>
+diff -ruN a/frontend/src/app/confidentialite/page.tsx b/frontend/src/app/confidentialite/page.tsx
+--- a/frontend/src/app/confidentialite/page.tsx	2026-12-29 14:10:35.552994664 +0000
++++ b/frontend/src/app/confidentialite/page.tsx	2026-12-29 14:10:35.571994664 +0000
+@@ -29,6 +29,10 @@
+               Commentaires de l&apos;encadreur, avec le passage concerné, et réponses de
+               l&apos;étudiant.
+             </li>
++            <li>
++              Paiements simulés de l&apos;étudiant : date, montant, moyen choisi, résultat. Aucun
++              numéro de téléphone, de compte ou de carte n&apos;est demandé.
++            </li>
+             <li>Dates limites fixées par l&apos;encadreur pour sa classe.</li>
+             <li>
+               Dates de tous les dépôts. Elles sont gardées même quand le texte d&apos;une ancienne
+@@ -57,7 +61,8 @@
+           </p>
+           <p>
+             Les commentaires sont lus par l&apos;encadreur et par l&apos;étudiant concerné. Les
+-            dates limites sont visibles par toute la classe.
++            dates limites sont visibles par toute la classe. L&apos;encadreur ne voit pas les
++            paiements de l&apos;étudiant.
+           </p>
+         </section>
+         <section className="space-y-2">
+@@ -88,9 +93,9 @@
+           <h2 className="text-lg font-semibold">Suppression</h2>
+           <p>
+             L&apos;encadreur peut supprimer un étudiant ou une classe : comptes, thèmes, pages de
+-            garde, dépôts, textes, analyses et commentaires sont alors effacés. Les dates limites
+-            disparaissent avec la classe. Les fichiers Word restent dans le navigateur où ils ont
+-            été déposés, jusqu&apos;à l&apos;effacement de ses données.
++            garde, dépôts, textes, analyses, commentaires et paiements simulés sont alors effacés.
++            Les dates limites disparaissent avec la classe. Les fichiers Word restent dans le
++            navigateur où ils ont été déposés, jusqu&apos;à l&apos;effacement de ses données.
+           </p>
+         </section>
+       </main>
+diff -ruN a/frontend/src/app/etudiant/document/page.tsx b/frontend/src/app/etudiant/document/page.tsx
+--- a/frontend/src/app/etudiant/document/page.tsx	2026-12-29 14:10:35.555994664 +0000
++++ b/frontend/src/app/etudiant/document/page.tsx	2026-12-29 14:10:35.573994664 +0000
+@@ -6,6 +6,8 @@
+ import { toast } from "sonner";
+ 
+ import { ApercuGarde } from "@/components/document/apercu-garde";
++import { DialoguePaiement } from "@/components/document/dialogue-paiement";
++import { ListePaiements } from "@/components/document/liste-paiements";
+ import { Chargement } from "@/components/shared/chargement";
+ import { EmptyState } from "@/components/shared/empty-state";
+ import { PageHeader } from "@/components/shared/page-header";
+@@ -39,10 +41,11 @@
+ } from "@/lib/document-depart/page-garde";
+ import { creerDocx, nomDeFichier } from "@/lib/document-depart/word";
+ import { enregistrerPageGarde, erreursMemoire } from "@/lib/memoire";
++import { PRIX_DOCUMENT_DEPART, chargerPaiements, estPaye, formatMontant } from "@/lib/paiements";
+ import { libelleLivrable } from "@/lib/regles/profil";
+ import { telecharger } from "@/lib/stockage-fichiers";
+ import { cn } from "@/lib/utils";
+-import type { Encadrant, Memoire, PageGarde, ProfilPedagogique } from "@/types";
++import type { Encadrant, Memoire, PageGarde, Paiement, ProfilPedagogique } from "@/types";
+ 
+ const TOUT = "tout";
+ 
+@@ -66,11 +69,13 @@
+   profil,
+   memoire,
+   formateur,
++  paiements,
+ }: {
+   suivi: SuiviEtudiant;
+   profil: ProfilPedagogique;
+   memoire: Memoire;
+   formateur: string;
++  paiements: Paiement[];
+ }) {
+   const invalider = useInvalidation();
+   const [garde, setGarde] = React.useState<PageGarde>(
+@@ -79,6 +84,8 @@
+   const [contenu, setContenu] = React.useState<string>(TOUT);
+   const [erreurs, setErreurs] = React.useState<ErreursGarde>({});
+   const [envoi, setEnvoi] = React.useState(false);
++  const [paiement, setPaiement] = React.useState(false);
++  const paye = estPaye(paiements);
+ 
+   const livrables = [...profil.livrables].sort((a, b) => a.ordre - b.ordre);
+   const plan = contenuDocument(profil, contenu === TOUT ? null : contenu);
+@@ -90,7 +97,7 @@
+   };
+   const textes = textesGarde(garde, identite);
+ 
+-  async function creer(e: React.FormEvent) {
++  function soumettre(e: React.FormEvent) {
+     e.preventDefault();
+     const manques = plan.pageDeGarde ? erreursGarde(garde) : {};
+     setErreurs(manques);
+@@ -99,6 +106,12 @@
+       document.getElementById(`garde-${premier}`)?.focus();
+       return;
+     }
++    // Les informations sont contrôlées avant de payer.
++    if (paye) void creer();
++    else setPaiement(true);
++  }
++
++  async function creer() {
+     setEnvoi(true);
+     try {
+       const blob = await creerDocx({ profil, plan, garde, identite });
+@@ -120,7 +133,7 @@
+   }
+ 
+   return (
+-    <form onSubmit={creer} noValidate className="max-w-4xl space-y-6">
++    <form onSubmit={soumettre} noValidate className="max-w-4xl space-y-6">
+       <PageHeader
+         title="Document de départ"
+         description="Un fichier Word déjà réglé selon les consignes de votre encadreur : marges, police, titres, pages et chapitres. Vous écrivez votre texte à la place des consignes."
+@@ -255,15 +268,39 @@
+         </Card>
+       )}
+ 
+-      <Button type="submit" disabled={envoi}>
+-        {envoi ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />}
+-        Télécharger le document Word
+-      </Button>
++      <div className="space-y-2">
++        <Button type="submit" disabled={envoi}>
++          {envoi ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />}
++          {paye
++            ? "Télécharger le document Word"
++            : `Payer ${formatMontant(PRIX_DOCUMENT_DEPART)} et télécharger`}
++        </Button>
++        {!paye && (
++          <p className="text-sm text-muted-foreground">
++            Paiement unique, simulé dans cette démonstration : aucun argent n&apos;est débité. Vous
++            pouvez aussi déposer votre propre fichier Word, sans payer.
++          </p>
++        )}
++      </div>
+       {!aUnePageDeGarde(profil) && (
+         <p className="text-sm text-muted-foreground">
+           Votre encadreur ne demande pas de page de garde.
+         </p>
+       )}
++      <ListePaiements paiements={paiements} />
++      {paiement && (
++        <DialoguePaiement
++          etudiantId={suivi.etudiant.id}
++          onFermer={() => setPaiement(false)}
++          onRefuse={() => void invalider()}
++          onPaye={() => {
++            setPaiement(false);
++            toast.success("Paiement simulé réussi.");
++            void invalider();
++            void creer();
++          }}
++        />
++      )}
+     </form>
+   );
+ }
+@@ -278,9 +315,15 @@
+       .catch(() => "")
+   );
+ 
+-  if (isLoading || encadreur.isLoading) return <Chargement />;
+-  if (error || !data)
+-    return <p className="text-sm text-destructive">{error ?? "Chargement impossible."}</p>;
++  const paiements = useApiResource(["paiements", etudiant.id], () => chargerPaiements(etudiant.id));
++
++  if (isLoading || encadreur.isLoading || paiements.isLoading) return <Chargement />;
++  if (error || !data || !paiements.data)
++    return (
++      <p className="text-sm text-destructive">
++        {error ?? paiements.error ?? "Chargement impossible."}
++      </p>
++    );
+   const { profil, profilClasse, memoire } = data;
+   if (!profil || !profilClasse) {
+     return (
+@@ -307,6 +350,12 @@
+     );
+   }
+   return (
+-    <Formulaire suivi={data} profil={profil} memoire={memoire} formateur={encadreur.data ?? ""} />
++    <Formulaire
++      suivi={data}
++      profil={profil}
++      memoire={memoire}
++      formateur={encadreur.data ?? ""}
++      paiements={paiements.data}
++    />
+   );
+ }
+diff -ruN a/frontend/src/components/document/dialogue-paiement.tsx b/frontend/src/components/document/dialogue-paiement.tsx
+--- a/frontend/src/components/document/dialogue-paiement.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/frontend/src/components/document/dialogue-paiement.tsx	2026-12-29 14:10:35.578994664 +0000
+@@ -0,0 +1,119 @@
++"use client";
++
++import * as React from "react";
++import { FlaskConical, Loader2 } from "lucide-react";
++
++import { Button } from "@/components/ui/button";
++import {
++  Dialog,
++  DialogContent,
++  DialogDescription,
++  DialogFooter,
++  DialogHeader,
++  DialogTitle,
++} from "@/components/ui/dialog";
++import {
++  LIBELLES_MOYEN,
++  PRIX_DOCUMENT_DEPART,
++  PaiementError,
++  formatMontant,
++  simulerPaiement,
++} from "@/lib/paiements";
++import type { MoyenPaiement, Paiement } from "@/types";
++
++/** Paiement simulé : la personne choisit elle-même si le paiement réussit ou échoue. */
++export function DialoguePaiement({
++  etudiantId,
++  onFermer,
++  onPaye,
++  onRefuse,
++}: {
++  etudiantId: string;
++  onFermer: () => void;
++  onPaye: () => void;
++  onRefuse: () => void;
++}) {
++  const [moyen, setMoyen] = React.useState<MoyenPaiement>("wave");
++  const [envoi, setEnvoi] = React.useState<Paiement["statut"] | null>(null);
++  const [erreur, setErreur] = React.useState<string | null>(null);
++
++  async function simuler(statut: Paiement["statut"]) {
++    setErreur(null);
++    setEnvoi(statut);
++    try {
++      await simulerPaiement(etudiantId, moyen, statut);
++      if (statut === "reussi") return onPaye();
++      onRefuse();
++      setErreur("Paiement refusé. Rien n'a été débité : réessayez ou changez de moyen.");
++    } catch (err) {
++      setErreur(
++        err instanceof PaiementError
++          ? err.message
++          : "Le paiement n'a pas pu être simulé. Réessayez."
++      );
++    }
++    setEnvoi(null);
++  }
++
++  return (
++    <Dialog open onOpenChange={(ouvert) => !ouvert && !envoi && onFermer()}>
++      <DialogContent>
++        <DialogHeader>
++          <DialogTitle>{`Payer ${formatMontant(PRIX_DOCUMENT_DEPART)}`}</DialogTitle>
++          <DialogDescription>
++            Votre document de départ : tout le mémoire et chaque partie, autant de fois que
++            nécessaire.
++          </DialogDescription>
++        </DialogHeader>
++        <div className="flex gap-2 rounded-md border bg-muted/40 p-3 text-sm">
++          <FlaskConical className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
++          <p>
++            <span className="font-medium">Paiement simulé.</span> Aucun argent n&apos;est débité et
++            aucun numéro n&apos;est demandé.
++          </p>
++        </div>
++        <fieldset disabled={envoi !== null}>
++          <legend className="mb-2 text-sm font-medium">Moyen de paiement</legend>
++          <div className="space-y-2">
++            {(Object.keys(LIBELLES_MOYEN) as MoyenPaiement[]).map((m) => (
++              <label
++                key={m}
++                className="flex cursor-pointer items-center gap-2 rounded-md border p-3 text-sm has-[:checked]:border-primary has-[:checked]:bg-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
++              >
++                <input
++                  type="radio"
++                  name="moyen"
++                  value={m}
++                  checked={moyen === m}
++                  onChange={() => setMoyen(m)}
++                  className="accent-[var(--primary)]"
++                />
++                {LIBELLES_MOYEN[m]}
++              </label>
++            ))}
++          </div>
++        </fieldset>
++        {erreur && (
++          <p role="alert" className="text-sm text-destructive">
++            {erreur}
++          </p>
++        )}
++        <DialogFooter>
++          <Button
++            type="button"
++            variant="outline"
++            onClick={() => simuler("refuse")}
++            disabled={envoi !== null}
++          >
++            {envoi === "refuse" && <Loader2 className="size-4 animate-spin" />}
++            Simuler un refus
++          </Button>
++          <Button type="button" onClick={() => simuler("reussi")} disabled={envoi !== null}>
++            {envoi === "reussi" && <Loader2 className="size-4 animate-spin" />}
++            Simuler un paiement réussi
++          </Button>
++        </DialogFooter>
++      </DialogContent>
++    </Dialog>
++  );
++}
+diff -ruN a/frontend/src/components/document/liste-paiements.tsx b/frontend/src/components/document/liste-paiements.tsx
+--- a/frontend/src/components/document/liste-paiements.tsx	1970-01-01 00:00:00.000000000 +0000
++++ b/frontend/src/components/document/liste-paiements.tsx	2026-12-29 14:10:35.578994664 +0000
+@@ -0,0 +1,36 @@
++import { Badge } from "@/components/ui/badge";
++import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
++import { LIBELLES_MOYEN, formatMontant } from "@/lib/paiements";
++import { formatDateTime } from "@/lib/utils";
++import type { Paiement } from "@/types";
++
++export function ListePaiements({ paiements }: { paiements: Paiement[] }) {
++  if (paiements.length === 0) return null;
++  return (
++    <Card>
++      <CardHeader>
++        <CardTitle className="text-base">Mes paiements</CardTitle>
++        <CardDescription>Paiements simulés : aucun argent n&apos;a été débité.</CardDescription>
++      </CardHeader>
++      <CardContent>
++        <ul className="divide-y text-sm">
++          {paiements.map((p) => (
++            <li key={p.id} className="flex items-start justify-between gap-3 py-3">
++              <div>
++                <p className="font-medium">
++                  {formatMontant(p.montant)} · {LIBELLES_MOYEN[p.moyen]}
++                </p>
++                <p className="text-muted-foreground">
++                  {formatDateTime(p.createdAt)} · {p.reference}
++                </p>
++              </div>
++              <Badge variant={p.statut === "reussi" ? "success" : "destructive"}>
++                {p.statut === "reussi" ? "Réussi" : "Refusé"}
++              </Badge>
++            </li>
++          ))}
++        </ul>
++      </CardContent>
++    </Card>
++  );
++}
+diff -ruN a/frontend/src/lib/classes.ts b/frontend/src/lib/classes.ts
+--- a/frontend/src/lib/classes.ts	2026-12-29 14:10:35.568994664 +0000
++++ b/frontend/src/lib/classes.ts	2026-12-29 14:10:35.584994664 +0000
+@@ -25,6 +25,7 @@
+   Etudiant,
+   Groupe,
+   Memoire,
++  Paiement,
+ } from "@/types";
+ 
+ /** Renomme une classe. Son identifiant ne change pas : les étudiants s'en servent déjà. */
+@@ -129,12 +130,13 @@
+  */
+ async function supprimerDonneesEtudiants(etudiants: Etudiant[], encadrantId: string) {
+   const etudiantIds = ids(etudiants);
+-  const [etats, depots, analyses, commentaires, memoires, emails] = await Promise.all([
++  const [etats, depots, analyses, commentaires, memoires, paiements, emails] = await Promise.all([
+     apiFindParLots<EtatLivrable>("etats-livrables", "etudiantId", etudiantIds),
+     apiFindParLots<Depot>("depots", "etudiantId", etudiantIds),
+     apiFindParLots<Analyse>("analyses", "etudiantId", etudiantIds),
+     apiFindParLots<Commentaire>("commentaires", "etudiantId", etudiantIds),
+     apiFindParLots<Memoire>("memoires", "etudiantId", etudiantIds),
++    apiFindParLots<Paiement>("paiements", "etudiantId", etudiantIds),
+     apiFind<EmailSimule>("emails", { expediteurId: encadrantId }),
+   ]);
+   // Les messages contiennent l'identifiant de connexion : c'est lui qui les relie au compte, même
+@@ -149,6 +151,7 @@
+   await Promise.all(depots.map((d) => supprimerFichier(d.id)));
+   // Le mémoire porte l'identifiant de l'étudiant.
+   await supprimerTous("memoires", ids(memoires));
++  await supprimerTous("paiements", ids(paiements));
+   await supprimerTous("emails", ids(aSupprimer));
+   await supprimerTous("users", etudiantIds);
+ }
+diff -ruN a/frontend/src/lib/paiements.test.ts b/frontend/src/lib/paiements.test.ts
+--- a/frontend/src/lib/paiements.test.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/frontend/src/lib/paiements.test.ts	2026-12-29 14:10:35.584994664 +0000
+@@ -0,0 +1,49 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++import { traiterRequete, type Base } from "@/lib/mock-db";
++import {
++  PRIX_DOCUMENT_DEPART,
++  chargerPaiements,
++  estPaye,
++  formatMontant,
++  simulerPaiement,
++} from "@/lib/paiements";
++
++let base: Base;
++beforeEach(() => {
++  base = { paiements: [] };
++  vi.stubGlobal("fetch", async (adresse: string, init?: RequestInit) => {
++    const url = new URL(adresse, "http://localhost:4000");
++    const r = traiterRequete(
++      base,
++      init?.method ?? "GET",
++      url.pathname.split("/").filter(Boolean),
++      url.searchParams,
++      init?.body ? JSON.parse(String(init.body)) : null
++    );
++    return new Response(JSON.stringify(r.corps), { status: r.status });
++  });
++});
++afterEach(() => vi.unstubAllGlobals());
++
++describe("paiement simulé", () => {
++  it("un refus ne donne pas accès, un paiement réussi si", async () => {
++    await simulerPaiement("e1", "wave", "refuse");
++    expect(estPaye(await chargerPaiements("e1"))).toBe(false);
++    const p = await simulerPaiement("e1", "orange-money", "reussi");
++    expect(p).toMatchObject({ montant: PRIX_DOCUMENT_DEPART, moyen: "orange-money" });
++    expect(p.reference).toMatch(/^SIMU-[0-9A-F]{8}$/);
++    expect(estPaye(await chargerPaiements("e1"))).toBe(true);
++  });
++
++  it("ne fait pas payer deux fois, et reste propre à chaque étudiant", async () => {
++    await simulerPaiement("e1", "carte", "reussi");
++    await expect(simulerPaiement("e1", "wave", "reussi")).rejects.toThrow(/déjà payé/);
++    expect(base.paiements).toHaveLength(1);
++    expect(estPaye(await chargerPaiements("e2"))).toBe(false);
++  });
++
++  it("affiche un montant en francs CFA", () => {
++    expect(formatMontant(2000).replace(/\s/g, " ")).toBe("2 000 FCFA");
++  });
++});
+diff -ruN a/frontend/src/lib/paiements.ts b/frontend/src/lib/paiements.ts
+--- a/frontend/src/lib/paiements.ts	1970-01-01 00:00:00.000000000 +0000
++++ b/frontend/src/lib/paiements.ts	2026-12-29 14:10:35.584994664 +0000
+@@ -0,0 +1,51 @@
++/**
++ * Paiement du document de départ par l'étudiant, SIMULÉ : aucun prestataire n'est appelé, aucun
++ * argent n'est débité et aucun numéro n'est demandé. Un vrai paiement devra être créé et confirmé
++ * par le serveur : ici, tout se passe dans le navigateur et rien n'empêche de le contourner.
++ */
++
++import { apiFind, apiPost } from "@/lib/api";
++import type { MoyenPaiement, Paiement } from "@/types";
++
++/** Prix de démonstration, en francs CFA. Payé une seule fois par étudiant. */
++export const PRIX_DOCUMENT_DEPART = 2000;
++
++export const LIBELLES_MOYEN: Record<MoyenPaiement, string> = {
++  wave: "Wave",
++  "orange-money": "Orange Money",
++  carte: "Carte bancaire",
++};
++
++export class PaiementError extends Error {}
++
++/** « 2 000 FCFA ». */
++export const formatMontant = (montant: number) =>
++  `${new Intl.NumberFormat("fr-FR").format(montant)} FCFA`;
++
++/** Paiements de l'étudiant, du plus récent au plus ancien. */
++export const chargerPaiements = (etudiantId: string) =>
++  apiFind<Paiement>("paiements", { etudiantId, _sort: "createdAt", _order: "desc" });
++
++export const estPaye = (paiements: Pick<Paiement, "statut">[]) =>
++  paiements.some((p) => p.statut === "reussi");
++
++/** `statut` est choisi par la personne qui essaie : c'est ce qui rend la simulation utile. */
++export async function simulerPaiement(
++  etudiantId: string,
++  moyen: MoyenPaiement,
++  statut: Paiement["statut"]
++): Promise<Paiement> {
++  // Relu maintenant : il a pu payer dans un autre onglet.
++  if (estPaye(await chargerPaiements(etudiantId)))
++    throw new PaiementError("Vous avez déjà payé : rechargez la page pour télécharger.");
++  // Pas de randomUUID : absent hors HTTPS, par exemple sur un téléphone du réseau local.
++  const alea = crypto.getRandomValues(new Uint32Array(1))[0];
++  const reference = `SIMU-${alea.toString(16).padStart(8, "0").toUpperCase()}`;
++  return apiPost<Paiement>("paiements", {
++    etudiantId,
++    montant: PRIX_DOCUMENT_DEPART,
++    moyen,
++    statut,
++    reference,
++  });
++}
+diff -ruN a/frontend/src/lib/parcours.test.ts b/frontend/src/lib/parcours.test.ts
+--- a/frontend/src/lib/parcours.test.ts	2026-12-29 14:10:35.568994664 +0000
++++ b/frontend/src/lib/parcours.test.ts	2026-12-29 14:10:35.584994664 +0000
+@@ -56,6 +56,7 @@
+ import { GARDE_VIDE } from "@/lib/document-depart/page-garde";
+ import { creerDocx } from "@/lib/document-depart/word";
+ import { enregistrerMemoire, enregistrerPageGarde } from "@/lib/memoire";
++import { chargerPaiements, estPaye, simulerPaiement } from "@/lib/paiements";
+ import { chargerPages } from "@/lib/pages/service";
+ import { selectionner } from "@/lib/regles/catalogue";
+ import { avecCorpsDuTexte, construireLivrables, validerProfil } from "@/lib/regles/profil";
+@@ -159,6 +160,7 @@
+         "depots",
+         "contenus-depots",
+         "commentaires",
++        "paiements",
+         "analyses",
+         "etats-livrables",
+         "pages-standard",
+@@ -462,6 +464,13 @@
+         identite: { auteur: "Modou Fall", theme: "Le bail", niveau: "master", filiere: "Droit" },
+       });
+ 
++    // Le téléchargement est payant (simulation) ; un refus ne le débloque pas.
++    const paye = async () => estPaye(await chargerPaiements(etudiant.id));
++    await simulerPaiement(etudiant.id, "wave", "refuse");
++    expect(await paye()).toBe(false);
++    await simulerPaiement(etudiant.id, "wave", "reussi");
++    expect(await paye()).toBe(true);
++
+     // Un chapitre seul, déposé sans rien y écrire.
+     const vide = new File([await (await creer("ch2")).arrayBuffer()], "chapitre-2.docx");
+     await deposerFichier(vide, "ch2");
+@@ -517,6 +526,7 @@
+       "contenus-depots",
+       "analyses",
+       "commentaires",
++      "paiements",
+     ])
+       expect(base[c], c).toEqual([]);
+     expect(base["etats-livrables"]).toEqual([]);
+diff -ruN a/frontend/src/types/index.ts b/frontend/src/types/index.ts
+--- a/frontend/src/types/index.ts	2026-12-29 14:10:35.569994664 +0000
++++ b/frontend/src/types/index.ts	2026-12-29 14:10:35.585994664 +0000
+@@ -591,3 +591,19 @@
+   createdAt: string;
+   updatedAt: string;
+ }
++
++// --- Paiement par l'étudiant (simulé) --------------------------------------------------------
++
++export type MoyenPaiement = "wave" | "orange-money" | "carte";
++
++/** Paiement simulé du document de départ (lib/paiements.ts). Jamais modifié. */
++export interface Paiement {
++  id: string;
++  etudiantId: string;
++  // En francs CFA.
++  montant: number;
++  moyen: MoyenPaiement;
++  statut: "reussi" | "refuse";
++  reference: string;
++  createdAt: string;
++}

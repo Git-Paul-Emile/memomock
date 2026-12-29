@@ -12,6 +12,7 @@ import type { PageGarde, ProfilPedagogique } from "@/types";
 import type { Bloc, PlanDocument } from "./contenu";
 import {
   MODELES_GARDE,
+  lignesGarde,
   tailleLigne,
   textesGarde,
   type IdentiteMemoire,
@@ -163,7 +164,7 @@ function pageDeGardeXml(garde: PageGarde, identite: IdentiteMemoire, page: MiseE
   // Les espacements sont prévus pour une page A4 avec des marges de 2,5 cm.
   const utile = page.hauteur - page.marges.haut - page.marges.bas;
   const echelle = Math.min(1, utile / (twips(29.7) - 2 * twips(2.5)));
-  return modele.lignes
+  return lignesGarde(modele, garde)
     .filter((l) => textes[l.champ])
     .map((l) =>
       paragraphe(

@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -28,9 +29,11 @@ import { aUnePageDeGarde, contenuDocument } from "@/lib/document-depart/contenu"
 import {
   CHAMP_MAX,
   GARDE_VIDE,
+  MINISTERE,
   MODELES_GARDE,
   anneeAcademique,
   erreursGarde,
+  lignesGarde,
   textesGarde,
   type ErreursGarde,
 } from "@/lib/document-depart/page-garde";
@@ -182,6 +185,40 @@ function Formulaire({
                 );
               })}
             </div>
+            <div className="space-y-4">
+              <div className="flex items-start gap-2">
+                <Checkbox
+                  id="garde-en-tete"
+                  checked={garde.enTete ?? false}
+                  aria-describedby="aide-en-tete"
+                  onCheckedChange={(coche) =>
+                    setGarde({
+                      ...garde,
+                      enTete: coche === true,
+                      ministere: garde.ministere ?? MINISTERE,
+                    })
+                  }
+                />
+                <div className="space-y-1">
+                  <Label htmlFor="garde-en-tete">Ajouter l&apos;en-tête officiel</Label>
+                  <p id="aide-en-tete" className="text-sm text-muted-foreground">
+                    République du Sénégal, devise et ministère. Suivez l&apos;usage de votre
+                    établissement.
+                  </p>
+                </div>
+              </div>
+              {garde.enTete && (
+                <div className="space-y-2">
+                  <Label htmlFor="garde-ministere">Ministère (facultatif)</Label>
+                  <Input
+                    id="garde-ministere"
+                    value={garde.ministere ?? ""}
+                    maxLength={CHAMP_MAX}
+                    onChange={(e) => setGarde({ ...garde, ministere: e.target.value })}
+                  />
+                </div>
+              )}
+            </div>
             <fieldset>
               <legend className="mb-2 text-sm font-medium">Modèle</legend>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -208,7 +245,7 @@ function Formulaire({
                       </span>
                     </span>
                     <span aria-hidden="true" className="block">
-                      <ApercuGarde modele={m} textes={textes} />
+                      <ApercuGarde lignes={lignesGarde(m, garde)} textes={textes} />
                     </span>
                   </label>
                 ))}

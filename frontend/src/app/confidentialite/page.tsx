@@ -20,21 +20,44 @@ export default function ConfidentialitePage() {
               classe, groupe.
             </li>
             <li>Thème et plan du mémoire, saisis par l&apos;étudiant.</li>
+            <li>
+              Informations de la page de garde, si l&apos;étudiant crée son document de départ :
+              établissement, faculté, encadreur, année.
+            </li>
             <li>Documents déposés, texte extrait et résultats des analyses.</li>
+            <li>
+              Commentaires de l&apos;encadreur, avec le passage concerné, et réponses de
+              l&apos;étudiant.
+            </li>
+            <li>Dates limites fixées par l&apos;encadreur pour sa classe.</li>
+            <li>
+              Dates de tous les dépôts. Elles sont gardées même quand le texte d&apos;une ancienne
+              version est effacé.
+            </li>
           </ul>
         </section>
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">Finalité</h2>
           <p>
-            Ces données servent uniquement au suivi pédagogique : analyse des dépôts et affichage de
-            l&apos;avancement.
+            Ces données servent uniquement au suivi pédagogique : analyse des dépôts, commentaires
+            et affichage de l&apos;avancement.
+          </p>
+          <p>
+            La page d&apos;activité est calculée à partir des dépôts et des commentaires : dates,
+            texte changé, corrections. Elle ne mesure pas le temps passé sur le mémoire et ne dit
+            pas qui a rédigé le texte.
           </p>
         </section>
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">Qui voit quoi</h2>
           <p>
             Un étudiant ne voit que son propre travail. Un encadreur ne voit que les étudiants de
-            ses classes, avec leur thème, leur plan, leurs dépôts et leurs analyses.
+            ses classes, avec leur thème, leur plan, leurs dépôts, leurs analyses et leur activité.
+            L&apos;étudiant voit les mêmes chiffres d&apos;activité que son encadreur.
+          </p>
+          <p>
+            Les commentaires sont lus par l&apos;encadreur et par l&apos;étudiant concerné. Les
+            dates limites sont visibles par toute la classe.
           </p>
         </section>
         <section className="space-y-2">
@@ -44,7 +67,7 @@ export default function ConfidentialitePage() {
             évaluer est transmis à l&apos;API Gemini de Google, avec le thème, le plan, le niveau et
             la filière. Le fichier lui-même n&apos;est pas transmis. Le compte de l&apos;étudiant ne
             l&apos;est pas non plus, mais son texte peut contenir des noms, par exemple sur la page
-            de garde.
+            de garde. Les commentaires et les réponses ne sont pas transmis.
           </p>
         </section>
         <section className="space-y-2">
@@ -64,9 +87,10 @@ export default function ConfidentialitePage() {
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">Suppression</h2>
           <p>
-            L&apos;encadreur peut supprimer un étudiant ou une classe : comptes, thèmes, dépôts,
-            textes et analyses sont alors effacés. Les fichiers Word restent dans le navigateur où
-            ils ont été déposés, jusqu&apos;à l&apos;effacement de ses données.
+            L&apos;encadreur peut supprimer un étudiant ou une classe : comptes, thèmes, pages de
+            garde, dépôts, textes, analyses et commentaires sont alors effacés. Les dates limites
+            disparaissent avec la classe. Les fichiers Word restent dans le navigateur où ils ont
+            été déposés, jusqu&apos;à l&apos;effacement de ses données.
           </p>
         </section>
       </main>

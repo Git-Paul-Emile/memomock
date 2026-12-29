@@ -52,11 +52,15 @@ import {
   situationEtudiant,
 } from "@/hooks/use-donnees";
 import { ajouterEtudiant, creerClasse } from "@/lib/import/service";
-import { enregistrerMemoire } from "@/lib/memoire";
+import { contenuDocument } from "@/lib/document-depart/contenu";
+import { GARDE_VIDE } from "@/lib/document-depart/page-garde";
+import { creerDocx } from "@/lib/document-depart/word";
+import { enregistrerMemoire, enregistrerPageGarde } from "@/lib/memoire";
 import { chargerPages } from "@/lib/pages/service";
 import { selectionner } from "@/lib/regles/catalogue";
 import { avecCorpsDuTexte, construireLivrables, validerProfil } from "@/lib/regles/profil";
 import { chargerCatalogue } from "@/lib/regles/service";
+import { activite, delaiMoyenReponse, evolutions, pointsAnalyse } from "@/lib/travail";
 
 const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 
@@ -93,6 +97,20 @@ const CONCLUSION: [string, string] = [
   "Conclusion générale",
   "Le bilan est dressé. ".repeat(20).trim(),
 ];
+
+/** Document de départ où chaque zone de consignes est remplacée par un texte, dans l'ordre. */
+async function remplir(document: Blob, textes: string[]): Promise<File> {
+  const zip = await JSZip.loadAsync(await document.arrayBuffer());
+  const xml = await zip.file("word/document.xml")!.async("string");
+  const restants = [...textes];
+  const rempli = xml.replace(
+    /<w:sdt>[\s\S]*?<\/w:sdt>/g,
+    () => `<w:p><w:r><w:t>${restants.shift()}</w:t></w:r></w:p>`
+  );
+  expect(restants).toEqual([]);
+  zip.file("word/document.xml", rempli);
+  return new File([await zip.generateAsync({ type: "arraybuffer" })], "memoire.docx");
+}
 
 describe("parcours complet", () => {
   let base: Base;
@@ -426,7 +444,67 @@ describe("parcours complet", () => {
     expect(await situation()).toMatchObject({ termine: true });
   });
 
-  it("11. l'encadreur retrouve le travail, et la suppression de la classe ne laisse rien", async () => {
+  it("11. il repart du document de départ : les consignes oubliées sont signalées", async () => {
+    const pageGarde = {
+      ...GARDE_VIDE,
+      etablissement: "Université Cheikh Anta Diop de Dakar",
+      formateur: "Awa Diop",
+      annee: "2026-2027",
+    };
+    await enregistrerPageGarde(etudiant.id, pageGarde);
+    const { profil: adapte, memoire } = await suivi();
+    expect(memoire).toMatchObject({ theme: "Le bail", pageGarde });
+    const creer = (livrableId: string | null) =>
+      creerDocx({
+        profil: adapte!,
+        plan: contenuDocument(adapte!, livrableId),
+        garde: pageGarde,
+        identite: { auteur: "Modou Fall", theme: "Le bail", niveau: "master", filiere: "Droit" },
+      });
+
+    // Un chapitre seul, déposé sans rien y écrire.
+    const vide = new File([await (await creer("ch2")).arrayBuffer()], "chapitre-2.docx");
+    await deposerFichier(vide, "ch2");
+    expect(await etat("ch2")).toBe("a_revoir");
+    const dernier = (await suivi()).depots[0];
+    const analyse = (await suivi()).analyses.find((a) => a.id === dernier.analyseId)!;
+    expect(analyse.resultats.some((x) => x.erreur?.includes("consigne"))).toBe(true);
+    expect(await situation()).toMatchObject({ termine: false });
+
+    // Tout le mémoire, écrit dans le document de départ.
+    const textes = [INTRO, CADRE, TERRAIN, CONCLUSION].map(([, texte]) => texte);
+    await deposerFichier(await remplir(await creer(null), textes), null);
+    for (const id of ["STR-INTRO", "ch1", "ch2", "STR-CONCLUSION"])
+      expect(await etat(id), id).toBe("conforme");
+    expect(await situation()).toMatchObject({ termine: true });
+  });
+
+  it("12. l'activité raconte tous les dépôts, même ceux dont le texte n'est plus conservé", async () => {
+    const { depots, analyses, commentaires, memoire, profil: adapte } = await suivi();
+    const faits = activite(depots, memoire!.anciensDepots)!;
+    expect(memoire!.anciensDepots!.length).toBeGreaterThan(0);
+    expect(faits.etapes.map((e) => e.depot.numero)).toEqual(
+      Array.from({ length: depots[0].numero }, (_, i) => i + 1)
+    );
+    const livrableIds = adapte!.livrables.map((l) => l.id);
+    const versions = await Promise.all(
+      depots.map(async (depot) => ({
+        depot,
+        texte: (await apiGet<ContenuDepot>("contenus-depots", depot.id)).texte,
+        analyse: analyses.find((a) => a.id === depot.analyseId) ?? null,
+        livrableIds,
+      }))
+    );
+    const dernier = evolutions(versions, memoire!.anciensDepots).get(depots[0].id)!;
+    const terrain = dernier.livrables.find((l) => l.livrableId === "ch2")!;
+    // Comparé au dépôt précédent, qui ne contenait que des consignes.
+    expect(terrain.comparaison).toMatchObject({ numero: depots[0].numero - 1 });
+    expect(terrain.comparaison!.changements.motsAjoutes).toBeGreaterThan(50);
+    expect(pointsAnalyse(analyses, depots).get("ch2")).toEqual({ signales: 1, corriges: 1 });
+    expect(delaiMoyenReponse(commentaires)).not.toBeNull();
+  });
+
+  it("13. l'encadreur retrouve le travail, et la suppression de la classe ne laisse rien", async () => {
     const { theme, termine } = await situation();
     expect([theme, termine]).toEqual(["Le bail", true]);
     expect(await apiGet<Etudiant>("users", etudiant.id)).toMatchObject({ nom: "Fall" });

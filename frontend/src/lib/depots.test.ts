@@ -87,6 +87,16 @@ describe("conservation des versions", () => {
     expect(existe("depots", etat("STR-INTRO").depotId)).toBe(true);
     expect(existe("depots", premiereConclusion.id)).toBe(false);
     expect(base.depots).toHaveLength(MAX_VERSIONS + 1);
+    // La date de la version supprimée reste connue, pour l'activité de l'étudiant.
+    expect(base.memoires[0].anciensDepots).toEqual([
+      {
+        numero: 2,
+        type: "partiel",
+        livrableId: "STR-CONCLUSION",
+        livrableIds: ["STR-CONCLUSION"],
+        createdAt: premiereConclusion.createdAt,
+      },
+    ]);
   });
 });
 

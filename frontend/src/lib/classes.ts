@@ -84,24 +84,33 @@ export interface Pertes {
   etudiants: number;
   depots: number;
   analyses: number;
+  commentaires: number;
 }
 
 /** Travail qui serait perdu en supprimant ces étudiants, compté au moment de la demande. */
 export async function compterPertes(etudiantIds: string[]): Promise<Pertes> {
-  const [depots, analyses] = await Promise.all([
+  const [depots, analyses, commentaires] = await Promise.all([
     apiFindParLots<Depot>("depots", "etudiantId", etudiantIds),
     apiFindParLots<Analyse>("analyses", "etudiantId", etudiantIds),
+    apiFindParLots<Commentaire>("commentaires", "etudiantId", etudiantIds),
   ]);
-  return { etudiants: etudiantIds.length, depots: depots.length, analyses: analyses.length };
+  return {
+    etudiants: etudiantIds.length,
+    depots: depots.length,
+    analyses: analyses.length,
+    commentaires: commentaires.length,
+  };
 }
 
-/** « 2 dépôts et 1 analyse », ou null si rien n'a été déposé. */
-export function decrireTravaux({ depots, analyses }: Pertes): string | null {
+/** « 2 dépôts, 2 analyses et 1 commentaire », ou null si rien n'a été déposé. */
+export function decrireTravaux({ depots, analyses, commentaires }: Pertes): string | null {
   const parties = [
     depots > 0 && `${depots} dépôt${depots > 1 ? "s" : ""}`,
     analyses > 0 && `${analyses} analyse${analyses > 1 ? "s" : ""}`,
+    commentaires > 0 && `${commentaires} commentaire${commentaires > 1 ? "s" : ""}`,
   ].filter(Boolean);
-  return parties.length > 0 ? parties.join(" et ") : null;
+  if (parties.length < 2) return parties[0] || null;
+  return `${parties.slice(0, -1).join(", ")} et ${parties.at(-1)}`;
 }
 
 /**

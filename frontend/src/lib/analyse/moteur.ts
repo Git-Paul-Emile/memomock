@@ -95,6 +95,8 @@ function aConfirmer(r: ResultatRegle): boolean {
     !r.repris &&
     Boolean(r.extrait) &&
     !REGLES_MESUREES.has(r.regleId) &&
+    // Une consigne du document de départ est reconnue à sa forme : l'IA n'a pas à en juger.
+    consignesOubliees(r.extrait ?? "").length === 0 &&
     !r.regleId.startsWith("RIG-") // repli sans IA : jamais soumis (l'IA évalue alors la règle)
   );
 }
