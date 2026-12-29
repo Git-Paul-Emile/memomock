@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { CalendarClock, CheckCircle2, TriangleAlert } from "lucide-react";
+import { CalendarClock, CheckCircle2, MessageSquareText, TriangleAlert } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -77,6 +77,14 @@ export function Avancement({
         <p className="text-sm text-muted-foreground">
           {`${p.conformes} livrable${p.conformes > 1 ? "s" : ""} obligatoire${p.conformes > 1 ? "s" : ""} conforme${p.conformes > 1 ? "s" : ""} sur ${p.total} · ${p.aRevoir} à revoir · ${p.deposes} déposé${p.deposes > 1 ? "s" : ""}${p.incomplets > 0 ? ` (vérification incomplète : ${p.incomplets})` : ""} · ${p.aDeposer} à déposer`}
         </p>
+        {p.commentaires > 0 && (
+          <p className="flex gap-2 text-sm">
+            <MessageSquareText className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+            <span>
+              {`${p.commentaires} commentaire${p.commentaires > 1 ? "s" : ""} de l'encadreur à traiter.`}
+            </span>
+          </p>
+        )}
         {retards.length > 0 && (
           <p className="flex gap-2 text-sm text-destructive">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

@@ -9,7 +9,14 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { ReponseAnalyse, RequeteAnalyse } from "@/lib/ia/contrats";
 import { traiterRequete, type Base } from "@/lib/mock-db";
-import type { Classe, Depot, Etudiant, ProfilPedagogique, UtilisateurConnecte } from "@/types";
+import type {
+  Classe,
+  ContenuDepot,
+  Depot,
+  Etudiant,
+  ProfilPedagogique,
+  UtilisateurConnecte,
+} from "@/types";
 
 const appelIa = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/ia/client", () => ({ analyserAvecIa: appelIa }));
@@ -29,6 +36,7 @@ import {
   trouverClasseParCode,
 } from "@/lib/auth";
 import { supprimerClasse } from "@/lib/classes";
+import { ajouterCommentaire, modifierCommentaire, supprimerCommentaire } from "@/lib/commentaires";
 import { DepotError, classeADesDepots, deposer, profilVerrouille } from "@/lib/depots";
 import {
   chargerEspaceEncadrant,
@@ -119,6 +127,7 @@ describe("parcours complet", () => {
         "emails",
         "depots",
         "contenus-depots",
+        "commentaires",
         "analyses",
         "etats-livrables",
         "pages-standard",
@@ -318,12 +327,68 @@ describe("parcours complet", () => {
     expect(await situation()).toMatchObject({ termine: true });
   });
 
-  it("10. l'encadreur retrouve le travail, et la suppression de la classe ne laisse rien", async () => {
+  it("10. l'encadreur commente un passage : il reste à traiter jusqu'à sa modification", async () => {
+    const depots = async () => (await suivi()).depots;
+    const commenter = async (depot: Depot, livrableId: string, extrait: string, texte: string) => {
+      const { texte: texteDepot } = await apiGet<ContenuDepot>("contenus-depots", depot.id);
+      const debut = texteDepot.indexOf(extrait);
+      return ajouterCommentaire({
+        encadrantId: encadreur.id,
+        depot,
+        livrableId,
+        texteDepot,
+        passage: { debut, fin: debut + extrait.length },
+        texte,
+      });
+    };
+    const [complet, , ancien] = await depots();
+    await expect(commenter(ancien, "ch1", "Chapitre", "Trop tard")).rejects.toThrow(/plus récente/);
+    const c = await commenter(complet, "ch1", "Les notions sont définies.", "Citez vos sources.");
+    expect(c).toMatchObject({ version: complet.numero, repete: true });
+    expect(await etat("ch1")).toBe("a_revoir");
+    expect(await situation()).toMatchObject({ termine: false, aRevoir: 1, commentaires: 1 });
+    // L'état donné par l'IA n'est pas touché.
+    expect(base["etats-livrables"].find((e) => e.livrableId === "ch1")?.etat).toBe("conforme");
+
+    // Même texte redéposé seul : le commentaire suit dans la nouvelle version.
+    await deposerFichier(await word(CADRE), "ch1");
+    expect(await etat("ch1")).toBe("a_revoir");
+    const [{ position }] = (await suivi()).commentaires;
+    expect(position?.depotId).toBe((await depots())[0].id);
+
+    // Passage modifié : le commentaire ne bloque plus, et reste dans l'historique.
+    const corrige: [string, string] = [CADRE[0], `Selon Mbaye, ${CADRE[1]}`];
+    await deposerFichier(await word(corrige), "ch1");
+    expect(await etat("ch1")).toBe("conforme");
+    expect((await suivi()).commentaires).toMatchObject([{ position: null }]);
+    const terrain: [string, string] = [TERRAIN[0], `${TERRAIN[1]} Corrigé deux fois.`];
+    await deposerFichier(await word(INTRO, corrige, terrain, CONCLUSION), null);
+    expect(await situation()).toMatchObject({ termine: true, commentaires: 0 });
+
+    // Sans correction : le commentaire peut aussi être supprimé par l'encadreur.
+    const [dernier] = await depots();
+    const d = await commenter(dernier, "STR-CONCLUSION", "Le bilan est dressé.", "À étoffer.");
+    await modifierCommentaire(d.id, " À développer. ");
+    expect((await suivi()).commentaires.at(-1)).toMatchObject({ texte: "À développer." });
+    expect(await situation()).toMatchObject({ termine: false });
+    await supprimerCommentaire(d.id);
+    expect(await situation()).toMatchObject({ termine: true });
+  });
+
+  it("11. l'encadreur retrouve le travail, et la suppression de la classe ne laisse rien", async () => {
     const { theme, termine } = await situation();
     expect([theme, termine]).toEqual(["Le bail", true]);
     expect(await apiGet<Etudiant>("users", etudiant.id)).toMatchObject({ nom: "Fall" });
     await supprimerClasse(classe);
-    for (const c of ["classes", "memoires", "emails", "depots", "contenus-depots", "analyses"])
+    for (const c of [
+      "classes",
+      "memoires",
+      "emails",
+      "depots",
+      "contenus-depots",
+      "analyses",
+      "commentaires",
+    ])
       expect(base[c], c).toEqual([]);
     expect(base["etats-livrables"]).toEqual([]);
     expect(base.users.map((u) => u.id)).toEqual([encadreur.id]);

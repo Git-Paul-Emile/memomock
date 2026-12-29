@@ -1,17 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Info } from "lucide-react";
+import { ArrowLeft, FileText, Info } from "lucide-react";
 
 import { Chargement } from "@/components/shared/chargement";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useApiResource } from "@/hooks/use-api-resource";
-import { apiGet } from "@/lib/api";
+import { apiFind, apiGet } from "@/lib/api";
+import { positionDans } from "@/lib/commentaires";
 import { avecChapitres, nomLivrable } from "@/lib/regles/profil";
 import { formatDateTime } from "@/lib/utils";
-import type { Analyse, ContenuDepot, Depot, ProfilPedagogique } from "@/types";
+import type { Analyse, Commentaire, ContenuDepot, Depot, ProfilPedagogique } from "@/types";
 
 import { ResultatsAnalyse } from "./resultats-analyse";
 
@@ -23,11 +24,13 @@ export function DetailAnalyse({
   analyseId,
   etudiantAutorise,
   livrableActif,
+  lienTexte,
   retour,
 }: {
   analyseId: string;
   etudiantAutorise: (etudiantId: string) => boolean;
   livrableActif: string | null;
+  lienTexte: (depotId: string) => string;
   retour: { href: string; libelle: string };
 }) {
   const { data, isLoading, error } = useApiResource(["analyse", analyseId], async () => {
@@ -35,9 +38,10 @@ export function DetailAnalyse({
     if (!etudiantAutorise(analyse.etudiantId))
       throw new Error("Vous n'avez pas accès à cette analyse.");
     const depot = await apiGet<Depot>("depots", analyse.depotId);
-    const [profil, contenu] = await Promise.all([
+    const [profil, contenu, commentaires] = await Promise.all([
       apiGet<ProfilPedagogique>("profils", depot.profilId),
       apiGet<ContenuDepot>("contenus-depots", depot.id).catch(() => null),
+      apiFind<Commentaire>("commentaires", { etudiantId: depot.etudiantId }),
     ]);
     // Les chapitres tels qu'ils étaient au moment du dépôt.
     return {
@@ -45,13 +49,14 @@ export function DetailAnalyse({
       depot,
       profil: avecChapitres(profil, depot.parties ?? []),
       texte: contenu?.texte ?? null,
+      commentaires: commentaires.filter((c) => positionDans(c, depot.id)),
     };
   });
 
   if (isLoading) return <Chargement />;
   if (error || !data)
     return <p className="text-sm text-destructive">{error ?? "Analyse introuvable."}</p>;
-  const { analyse, depot, profil, texte } = data;
+  const { analyse, depot, profil, texte, commentaires } = data;
   const inchangees = new Set(analyse.resultats.filter((r) => r.repris).map((r) => r.livrableId))
     .size;
   const enAttente = analyse.resultats.filter((r) => r.enAttenteIa).length;
@@ -68,11 +73,19 @@ export function DetailAnalyse({
         title={`Analyse de la version ${depot.numero}`}
         description={`${depot.type === "complet" ? "Document complet" : `Dépôt partiel : ${nomLivrable(profil, depot.livrableId ?? "")}`} · ${depot.nomFichier} · ${formatDateTime(analyse.createdAt)}`}
         actions={
-          <Badge variant="outline">
-            {analyse.source === "gemini"
-              ? `IA Gemini${analyse.modele ? ` (${analyse.modele})` : ""}`
-              : "Contrôles locaux"}
-          </Badge>
+          <>
+            <Badge variant="outline">
+              {analyse.source === "gemini"
+                ? `IA Gemini${analyse.modele ? ` (${analyse.modele})` : ""}`
+                : "Contrôles locaux"}
+            </Badge>
+            <Button variant="outline" size="sm" asChild>
+              <Link href={lienTexte(depot.id)}>
+                <FileText className="size-4" />
+                Lire le texte
+              </Link>
+            </Button>
+          </>
         }
       />
       {enAttente > 0 || depot.format === "pdf" ? (
@@ -104,6 +117,8 @@ export function DetailAnalyse({
         analyse={analyse}
         profil={profil}
         texte={texte}
+        commentaires={commentaires}
+        lienTexte={lienTexte(depot.id)}
         livrableActif={livrableActif}
       />
     </div>

@@ -48,6 +48,9 @@ export default function MonSuiviPage() {
           lienAnalyse={(analyseId, livrableId) =>
             `/etudiant/analyses/${analyseId}?livrable=${encodeURIComponent(livrableId)}`
           }
+          lienTexte={(depotId, livrableId) =>
+            `/etudiant/textes/${depotId}?livrable=${encodeURIComponent(livrableId)}`
+          }
           lienDepot={(livrableId) => `/etudiant/depot?livrable=${encodeURIComponent(livrableId)}`}
         />
       ) : (

@@ -10,10 +10,12 @@ import { KanbanLivrables } from "./kanban";
 export function VueSuivi({
   suivi,
   lienAnalyse,
+  lienTexte,
   lienDepot,
 }: {
   suivi: SuiviEtudiant & { profil: NonNullable<SuiviEtudiant["profil"]> };
   lienAnalyse: (analyseId: string, livrableId: string) => string;
+  lienTexte: (depotId: string, livrableId: string) => string;
   lienDepot?: (livrableId: string) => string;
 }) {
   const { profil, profilClasse, etats, analyses, depots } = suivi;
@@ -28,6 +30,7 @@ export function VueSuivi({
         depots={depots}
         echeances={suivi.classe.echeances}
         lienAnalyse={lienAnalyse}
+        lienTexte={lienTexte}
         lienDepot={lienDepot}
       />
       <ConsignesProfil profil={profilClasse ?? profil} />

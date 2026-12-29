@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Upload } from "lucide-react";
+import { MessageSquareText, Upload } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,7 @@ const DESCRIPTIONS: Record<EtatKanban, string> = {
   a_deposer:
     "Tous les livrables attendus. Grisés : déjà déposés, leur état est dans une autre colonne.",
   depose: "Document transmis, analyse en cours ou vérification incomplète.",
-  a_revoir: "L'analyse a relevé des éléments à corriger.",
+  a_revoir: "L'analyse ou l'encadreur a relevé des éléments à corriger.",
   conforme: "Toutes les règles ont été évaluées et sont respectées.",
 };
 
@@ -42,6 +42,7 @@ export function KanbanLivrables({
   depots,
   echeances,
   lienAnalyse,
+  lienTexte,
   lienDepot,
 }: {
   profil: ProfilPedagogique;
@@ -50,6 +51,7 @@ export function KanbanLivrables({
   depots: Depot[];
   echeances: Classe["echeances"];
   lienAnalyse: (analyseId: string, livrableId: string) => string;
+  lienTexte: (depotId: string, livrableId: string) => string;
   // Étudiant seulement : déposer directement depuis une carte.
   lienDepot?: (livrableId: string) => string;
 }) {
@@ -136,6 +138,9 @@ export function KanbanLivrables({
                   copie && "border border-dashed bg-muted/60 text-muted-foreground"
                 );
                 const deposer = lienDepot && peutDeposer(carte, depot);
+                // L'encadreur peut lire tout texte déposé ; l'étudiant y va s'il est commenté.
+                const lire =
+                  depot && carte.etat !== "a_deposer" && (!lienDepot || carte.commentaires > 0);
                 if (copie) {
                   return (
                     <li key={carte.livrable.id} aria-label={`${carte.livrable.nom} (déjà déposé)`}>
@@ -158,17 +163,30 @@ export function KanbanLivrables({
                     ) : (
                       <div className={classes}>{corps}</div>
                     )}
-                    {deposer && (
-                      <div className="px-3 pb-3">
-                        <Button size="sm" variant="outline" asChild>
-                          <Link
-                            href={lienDepot(carte.livrable.id)}
-                            aria-label={`Déposer ${carte.livrable.nom}`}
-                          >
-                            <Upload className="size-4" />
-                            {carte.etat === "a_deposer" ? "Déposer" : "Nouvelle version"}
-                          </Link>
-                        </Button>
+                    {(lire || deposer) && (
+                      <div className="flex flex-wrap gap-2 px-3 pb-3">
+                        {lire && (
+                          <Button size="sm" variant="outline" asChild>
+                            <Link
+                              href={lienTexte(depot.id, carte.livrable.id)}
+                              aria-label={`${lienDepot ? "Voir les commentaires de" : "Lire et commenter"} ${carte.livrable.nom}`}
+                            >
+                              <MessageSquareText className="size-4" />
+                              {lienDepot ? "Commentaires" : "Lire et commenter"}
+                            </Link>
+                          </Button>
+                        )}
+                        {deposer && (
+                          <Button size="sm" variant="outline" asChild>
+                            <Link
+                              href={lienDepot(carte.livrable.id)}
+                              aria-label={`Déposer ${carte.livrable.nom}`}
+                            >
+                              <Upload className="size-4" />
+                              {carte.etat === "a_deposer" ? "Déposer" : "Nouvelle version"}
+                            </Link>
+                          </Button>
+                        )}
                       </div>
                     )}
                   </li>

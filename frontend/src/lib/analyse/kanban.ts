@@ -11,6 +11,7 @@
  *  - Déposé → Conforme : tout a été évalué et aucune règle n'est enfreinte (une règle impossible à
  *    mesurer dans ce format de fichier ne bloque pas, mais reste affichée) ;
  *  - dépôt complet où la partie est introuvable → À déposer.
+ * Un commentaire de l'encadreur à traiter rend le livrable « À revoir » (lib/commentaires.ts).
  * Seul le livrable concerné change d'état : une erreur dans un chapitre ne fait pas passer
  * l'introduction « À revoir ».
  */
@@ -108,6 +109,8 @@ export interface CarteKanban {
   livrable: LivrableProfil;
   etat: EtatKanban;
   incomplet: boolean;
+  // Commentaires de l'encadreur à traiter.
+  commentaires: number;
   depotId: string | null;
   analyseId: string | null;
   updatedAt: string | null;
@@ -122,6 +125,7 @@ export function cartesKanban(profil: ProfilPedagogique, etats: EtatLivrable[]): 
       livrable,
       etat: e?.etat ?? "a_deposer",
       incomplet: e?.incomplet ?? false,
+      commentaires: e?.commentaires ?? 0,
       depotId: e?.depotId ?? null,
       analyseId: e?.analyseId ?? null,
       updatedAt: e?.updatedAt ?? null,
@@ -139,11 +143,21 @@ export function precisionCarte(
     if (depot?.statutAnalyse === "en_cours") return "Analyse en cours";
     return carte.incomplet ? "Vérification incomplète" : "Analyse non terminée, à relancer";
   }
-  if (carte.etat === "a_revoir" && analyse) {
-    const erreurs = analyse.resultats.filter(
-      (r) => r.livrableId === carte.livrable.id && r.statut === "non_respectee"
-    ).length;
-    return `${erreurs} point${erreurs > 1 ? "s" : ""} à corriger`;
+  if (carte.etat === "a_revoir") {
+    const erreurs =
+      analyse?.resultats.filter(
+        (r) => r.livrableId === carte.livrable.id && r.statut === "non_respectee"
+      ).length ?? 0;
+    const n = carte.commentaires;
+    return (
+      [
+        depot?.statutAnalyse === "en_cours" && "Analyse en cours",
+        erreurs > 0 && `${erreurs} point${erreurs > 1 ? "s" : ""} à corriger`,
+        n > 0 && `${n} commentaire${n > 1 ? "s" : ""} de l'encadreur`,
+      ]
+        .filter(Boolean)
+        .join(" · ") || null
+    );
   }
   if (carte.livrable.id === LIVRABLE_DOCUMENT && carte.etat === "a_deposer" && carte.depotId)
     return "Votre mémoire a changé : déposez le document complet à jour";
@@ -163,7 +177,8 @@ export const peutDeposer = (
  * enregistré : un nouveau dépôt qui n'est pas conforme l'annule donc aussitôt.
  */
 export function progression(profil: ProfilPedagogique, etats: EtatLivrable[]) {
-  const cartes = cartesKanban(profil, etats).filter((c) => c.livrable.obligatoire);
+  const toutes = cartesKanban(profil, etats);
+  const cartes = toutes.filter((c) => c.livrable.obligatoire);
   const compte = (etat: EtatKanban) => cartes.filter((c) => c.etat === etat).length;
   const total = cartes.length;
   const conformes = compte("conforme");
@@ -176,6 +191,7 @@ export function progression(profil: ProfilPedagogique, etats: EtatLivrable[]) {
     deposes: compte("depose"),
     incomplets: cartes.filter((c) => c.incomplet).length,
     aDeposer: compte("a_deposer"),
+    commentaires: toutes.reduce((n, c) => n + c.commentaires, 0),
     // Tous les livrables obligatoires et l'ensemble du document sont conformes.
     termine: total > 1 && restantes.length === 0,
     // Il ne manque que le contrôle du document complet.

@@ -61,6 +61,9 @@ export default function DetailEtudiantPage({ params }: { params: Promise<{ id: s
               lienAnalyse={(analyseId, livrableId) =>
                 `/encadrant/etudiants/${id}/analyses/${analyseId}?livrable=${encodeURIComponent(livrableId)}`
               }
+              lienTexte={(depotId, livrableId) =>
+                `/encadrant/etudiants/${id}/textes/${depotId}?livrable=${encodeURIComponent(livrableId)}`
+              }
             />
           </TabsContent>
           <TabsContent value="versions" className="mt-4">
@@ -73,6 +76,7 @@ export default function DetailEtudiantPage({ params }: { params: Promise<{ id: s
                 etats={data.etats}
                 profil={data.profil}
                 lienAnalyse={(analyseId) => `/encadrant/etudiants/${id}/analyses/${analyseId}`}
+                lienTexte={(depotId) => `/encadrant/etudiants/${id}/textes/${depotId}`}
                 // L'encadreur consulte : il ne valide ni ne relance rien (MVP).
                 peutRelancer={false}
                 onChange={suivi.refetch}

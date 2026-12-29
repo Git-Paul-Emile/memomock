@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileSearch, Upload } from "lucide-react";
+import { FileSearch, MessageSquareText, Upload } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -53,7 +53,7 @@ export function ListeLivrables({
               <Badge variant={VARIANTE_ETAT[etat]}>{LIBELLES_ETAT_KANBAN[etat]}</Badge>
               {precision && <p className="mt-1 text-xs text-muted-foreground">{precision}</p>}
             </div>
-            <div className="flex flex-wrap gap-2 md:w-72 md:justify-end">
+            <div className="flex flex-wrap gap-2 md:w-80 md:justify-end">
               {analyseId && (
                 <Button size="sm" variant="ghost" asChild>
                   <Link
@@ -62,6 +62,17 @@ export function ListeLivrables({
                   >
                     <FileSearch className="size-4" />
                     Analyse
+                  </Link>
+                </Button>
+              )}
+              {depot && carte.commentaires > 0 && (
+                <Button size="sm" variant="outline" asChild>
+                  <Link
+                    href={`/etudiant/textes/${depot.id}?livrable=${cible}`}
+                    aria-label={`Voir les commentaires de ${livrable.nom}`}
+                  >
+                    <MessageSquareText className="size-4" />
+                    Commentaires
                   </Link>
                 </Button>
               )}

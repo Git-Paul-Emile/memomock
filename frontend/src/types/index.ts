@@ -514,5 +514,32 @@ export interface EtatLivrable {
   incomplet?: boolean;
   depotId: string | null;
   analyseId: string | null;
+  // Commentaires de l'encadreur à traiter. Calculé au chargement, jamais enregistré.
+  commentaires?: number;
+  updatedAt: string;
+}
+
+// --- Commentaires de l'encadreur ------------------------------------------------------------
+
+/** Remarque de l'encadreur sur un passage précis (lib/commentaires.ts). */
+export interface Commentaire {
+  id: string;
+  etudiantId: string;
+  encadrantId: string;
+  livrableId: string;
+  // Version commentée. Son numéro et le passage sont recopiés : elle peut être purgée ensuite.
+  depotId: string;
+  version: number;
+  debut: number;
+  fin: number;
+  passage: string;
+  // Texte voisin, et vrai si le passage figurait plusieurs fois : sert à le retrouver.
+  avant: string;
+  apres: string;
+  repete: boolean;
+  // Emplacement dans la dernière version déposée ; null si l'étudiant a modifié le passage.
+  position: { depotId: string; debut: number; fin: number } | null;
+  texte: string;
+  createdAt: string;
   updatedAt: string;
 }

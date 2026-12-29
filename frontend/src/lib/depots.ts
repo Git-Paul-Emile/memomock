@@ -14,6 +14,7 @@ import {
 import { etatDocumentDepasse, etatsApresAnalyse, etatsApresDepot } from "@/lib/analyse/kanban";
 import { analyserDepot } from "@/lib/analyse/moteur";
 import { texteComparable, type VersionEvaluee } from "@/lib/analyse/parties-inchangees";
+import { reporterCommentaires } from "@/lib/commentaires";
 import { chapitresDuMemoire, chargerMemoire, erreursMemoire, profilDuMemoire } from "@/lib/memoire";
 import { analyserAvecIa } from "@/lib/ia/client";
 import { enregistrerFichier, supprimerFichier } from "@/lib/stockage-fichiers";
@@ -266,6 +267,7 @@ export async function deposer(demande: DemandeDepot): Promise<Depot> {
   });
   await apiPost<ContenuDepot>("contenus-depots", { id: depot.id, texte: contenu.texte });
   await enregistrerFichier(depot.id, fichier).catch(() => undefined);
+  await reporterCommentaires(depot, contenu.texte);
   await enregistrerEtats([
     ...etatsApresDepot(profil, depot),
     ...(documentDepasse ? [etatDocumentDepasse(depot.etudiantId, depot.id)] : []),

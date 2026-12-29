@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, CheckCircle2, CircleDashed, MapPin } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, CheckCircle2, CircleDashed, MapPin, MessageSquareText } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import {
   REGLE_PAGE,
   LIVRABLE_DOCUMENT,
   type Analyse,
+  type Commentaire,
   type ProfilPedagogique,
   type ResultatRegle,
 } from "@/types";
@@ -149,6 +151,39 @@ function LigneResultat({ resultat, texte }: { resultat: ResultatRegle; texte: st
   );
 }
 
+/** Remarque de l'encadreur, présentée à côté des erreurs relevées par l'IA. */
+function LigneCommentaire({
+  commentaire,
+  lienTexte,
+}: {
+  commentaire: Commentaire;
+  lienTexte: string;
+}) {
+  return (
+    <li className="space-y-2 rounded-md border p-3 text-sm">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <p className="flex items-center gap-2 font-medium">
+          <MessageSquareText className="size-4 shrink-0 text-primary" aria-hidden="true" />
+          Commentaire
+        </p>
+        <Badge variant="secondary">Encadreur</Badge>
+      </div>
+      <p className="line-clamp-3 text-muted-foreground italic">
+        « {commentaire.passage.replace(/^## /gm, "")} »
+      </p>
+      <p className="break-words whitespace-pre-line">{commentaire.texte}</p>
+      <Button variant="outline" size="sm" asChild>
+        <Link
+          href={`${lienTexte}?livrable=${encodeURIComponent(commentaire.livrableId)}#passage-${commentaire.id}`}
+        >
+          <MapPin className="size-4" />
+          Voir dans le texte
+        </Link>
+      </Button>
+    </li>
+  );
+}
+
 /**
  * Résultats d'une analyse, regroupés par livrable : règle évaluée, erreur, emplacement
  * (surligné en rouge dans le texte), explication et recommandation (MVP, 1.B.3).
@@ -157,18 +192,23 @@ export function ResultatsAnalyse({
   analyse,
   profil,
   texte,
+  commentaires,
+  lienTexte,
   livrableActif,
 }: {
   analyse: Analyse;
   profil: ProfilPedagogique;
   texte: string | null;
+  // Commentaires de l'encadreur sur la version analysée.
+  commentaires: Commentaire[];
+  lienTexte: string;
   livrableActif?: string | null;
 }) {
   const [filtre, setFiltre] = React.useState<"problemes" | "tout">("problemes");
   const ordre = livrablesSuivis(profil);
-  const livrableIds = [...new Set(analyse.resultats.map((r) => r.livrableId))].sort(
-    (a, b) => ordre.findIndex((l) => l.id === a) - ordre.findIndex((l) => l.id === b)
-  );
+  const livrableIds = [
+    ...new Set([...analyse.resultats, ...commentaires].map((r) => r.livrableId)),
+  ].sort((a, b) => ordre.findIndex((l) => l.id === a) - ordre.findIndex((l) => l.id === b));
   const nomDe = (id: string) =>
     ordre.find((l) => l.id === id)?.nom ?? optionParId(id)?.libelle ?? id;
 
@@ -199,6 +239,7 @@ export function ResultatsAnalyse({
         const tous = analyse.resultats.filter((r) => r.livrableId === livrableId);
         const visibles =
           filtre === "tout" ? tous : tous.filter((r) => r.statut === "non_respectee");
+        const remarques = commentaires.filter((c) => c.livrableId === livrableId);
         const nbEnAttente = tous.filter((r) => r.enAttenteIa).length;
         const nbErreurs = tous.filter((r) => r.statut === "non_respectee").length;
         return (
@@ -214,14 +255,23 @@ export function ResultatsAnalyse({
                   ? "Aucune règle enfreinte."
                   : `${nbErreurs} point${nbErreurs > 1 ? "s" : ""} à corriger.`}{" "}
                 {tous.length} résultat{tous.length > 1 ? "s" : ""} au total.
+                {remarques.length > 0 &&
+                  ` ${remarques.length} commentaire${remarques.length > 1 ? "s" : ""} de l'encadreur.`}
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-3">
+              {remarques.length > 0 && (
+                <ul className="space-y-3">
+                  {remarques.map((c) => (
+                    <LigneCommentaire key={c.id} commentaire={c} lienTexte={lienTexte} />
+                  ))}
+                </ul>
+              )}
               {visibles.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   {nbEnAttente > 0
                     ? `Aucune erreur relevée pour l'instant, mais ${nbEnAttente} contrôle${nbEnAttente > 1 ? "s restent" : " reste"} à faire par l'IA.`
-                    : "Rien à corriger pour cette partie."}
+                    : "L'analyse n'a rien relevé dans cette partie."}
                 </p>
               ) : (
                 <ul className="space-y-3">

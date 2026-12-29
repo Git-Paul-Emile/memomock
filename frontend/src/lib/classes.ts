@@ -18,6 +18,7 @@ import { supprimerFichier } from "@/lib/stockage-fichiers";
 import type {
   Analyse,
   Classe,
+  Commentaire,
   Depot,
   EmailSimule,
   EtatLivrable,
@@ -119,10 +120,11 @@ const ids = (elements: { id: string }[]) => elements.map((e) => e.id);
  */
 async function supprimerDonneesEtudiants(etudiants: Etudiant[], encadrantId: string) {
   const etudiantIds = ids(etudiants);
-  const [etats, depots, analyses, memoires, emails] = await Promise.all([
+  const [etats, depots, analyses, commentaires, memoires, emails] = await Promise.all([
     apiFindParLots<EtatLivrable>("etats-livrables", "etudiantId", etudiantIds),
     apiFindParLots<Depot>("depots", "etudiantId", etudiantIds),
     apiFindParLots<Analyse>("analyses", "etudiantId", etudiantIds),
+    apiFindParLots<Commentaire>("commentaires", "etudiantId", etudiantIds),
     apiFindParLots<Memoire>("memoires", "etudiantId", etudiantIds),
     apiFind<EmailSimule>("emails", { expediteurId: encadrantId }),
   ]);
@@ -131,6 +133,7 @@ async function supprimerDonneesEtudiants(etudiants: Etudiant[], encadrantId: str
   const aSupprimer = emails.filter((e) => etudiants.some((x) => e.corps.includes(x.identifiant)));
 
   await supprimerTous("etats-livrables", ids(etats));
+  await supprimerTous("commentaires", ids(commentaires));
   await supprimerTous("analyses", ids(analyses));
   await supprimerTous("contenus-depots", ids(depots));
   await supprimerTous("depots", ids(depots));

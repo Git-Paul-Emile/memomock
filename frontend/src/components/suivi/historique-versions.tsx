@@ -47,6 +47,7 @@ export function HistoriqueVersions({
   etats,
   profil,
   lienAnalyse,
+  lienTexte,
   peutRelancer,
   onChange,
 }: {
@@ -55,6 +56,7 @@ export function HistoriqueVersions({
   etats: EtatLivrable[];
   profil: ProfilPedagogique | null;
   lienAnalyse: (analyseId: string) => string;
+  lienTexte: (depotId: string) => string;
   peutRelancer: boolean;
   onChange: () => void;
 }) {
@@ -168,6 +170,14 @@ export function HistoriqueVersions({
                           <Link href={lienAnalyse(analyse.id)}>Voir l&apos;analyse</Link>
                         </Button>
                       )}
+                      <Button size="sm" variant="outline" asChild>
+                        <Link
+                          href={lienTexte(depot.id)}
+                          aria-label={`Lire le texte de la version ${depot.numero}`}
+                        >
+                          Lire le texte
+                        </Link>
+                      </Button>
                       {analyse && analysePrecedente && (
                         <Button
                           size="sm"

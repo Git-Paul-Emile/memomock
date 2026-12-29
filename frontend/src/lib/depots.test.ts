@@ -60,6 +60,7 @@ beforeEach(() => {
     memoires: [{ id: "s1", etudiantId: "s1", theme: "Le suivi des mémoires", parties: [] }],
     depots: [],
     "contenus-depots": [],
+    commentaires: [],
     analyses: [],
     "etats-livrables": [],
   };

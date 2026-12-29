@@ -24,6 +24,7 @@ export default function AnalyseEncadrantPage({
       analyseId={analyseId}
       etudiantAutorise={(etudiantId) => etudiantId === id && visibles.has(etudiantId)}
       livrableActif={livrable}
+      lienTexte={(depotId) => `/encadrant/etudiants/${id}/textes/${depotId}`}
       retour={{ href: `/encadrant/etudiants/${id}`, libelle: "Retour au suivi de l'étudiant" }}
     />
   );

@@ -16,6 +16,7 @@ export default function AnalyseEtudiantPage({ params }: { params: Promise<{ id: 
       // Un étudiant ne consulte que ses propres analyses.
       etudiantAutorise={(etudiantId) => etudiantId === etudiant.id}
       livrableActif={livrable}
+      lienTexte={(depotId) => `/etudiant/textes/${depotId}`}
       retour={{ href: "/etudiant/suivi", libelle: "Retour à mon suivi" }}
     />
   );

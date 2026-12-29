@@ -12,10 +12,12 @@ import { avecStatutReel } from "@/lib/analyse/activite-analyse";
 import { cartesKanban, progression } from "@/lib/analyse/kanban";
 import { apiFind, apiFindParLots, apiGet } from "@/lib/api";
 import { pointCalendrier } from "@/lib/calendrier";
+import { etatsAvecCommentaires } from "@/lib/commentaires";
 import { chargerMemoire, erreursMemoire, profilDuMemoire } from "@/lib/memoire";
 import type {
   Analyse,
   Classe,
+  Commentaire,
   Depot,
   EtatLivrable,
   Etudiant,
@@ -34,14 +36,16 @@ export interface SuiviEtudiant {
   // Profil tel que l'encadreur l'a défini pour la classe.
   profilClasse: ProfilPedagogique | null;
   memoire: Memoire | null;
+  // Un livrable avec un commentaire à traiter y est « À revoir ».
   etats: EtatLivrable[];
+  commentaires: Commentaire[];
   depots: Depot[]; // du plus récent au plus ancien
   analyses: Analyse[];
 }
 
 export async function chargerSuiviEtudiant(etudiantId: string): Promise<SuiviEtudiant> {
   const etudiant = await apiGet<Etudiant>("users", etudiantId);
-  const [classe, groupe, etats, depots, analyses, memoire] = await Promise.all([
+  const [classe, groupe, etatsIa, depots, analyses, commentaires, memoire] = await Promise.all([
     apiGet<Classe>("classes", etudiant.classeId),
     etudiant.groupeId
       ? apiGet<Groupe>("groupes", etudiant.groupeId).catch(() => null)
@@ -51,13 +55,26 @@ export async function chargerSuiviEtudiant(etudiantId: string): Promise<SuiviEtu
       liste.map((d) => avecStatutReel(d))
     ),
     apiFind<Analyse>("analyses", { etudiantId }),
+    apiFind<Commentaire>("commentaires", { etudiantId }),
     chargerMemoire(etudiantId),
   ]);
   const profilClasse = classe.profilId
     ? await apiGet<ProfilPedagogique>("profils", classe.profilId).catch(() => null)
     : null;
   const profil = profilClasse && profilDuMemoire(profilClasse, memoire);
-  return { etudiant, classe, groupe, profil, profilClasse, memoire, etats, depots, analyses };
+  const etats = etatsAvecCommentaires(etatsIa, commentaires);
+  return {
+    etudiant,
+    classe,
+    groupe,
+    profil,
+    profilClasse,
+    memoire,
+    etats,
+    commentaires,
+    depots,
+    analyses,
+  };
 }
 
 /** Suivi d'un étudiant ; rafraîchi toutes les 3 s tant qu'une analyse est en cours. */
@@ -95,11 +112,13 @@ export async function chargerEspaceEncadrant(encadrantId: string): Promise<Espac
     apiFind<Etudiant>("users", { role: "etudiant", classeId: classeIds, _sort: "nom" }),
   ]);
   const ids = etudiants.map((e) => e.id);
-  const [etats, depots, memoires] = await Promise.all([
+  const [etatsIa, depots, memoires, commentaires] = await Promise.all([
     apiFindParLots<EtatLivrable>("etats-livrables", "etudiantId", ids),
     apiFindParLots<Depot>("depots", "etudiantId", ids),
     apiFindParLots<Memoire>("memoires", "etudiantId", ids),
+    apiFindParLots<Commentaire>("commentaires", "etudiantId", ids),
   ]);
+  const etats = etatsAvecCommentaires(etatsIa, commentaires);
   return { classes, groupes, profils, etudiants, etats, depots, memoires };
 }
 

@@ -36,6 +36,7 @@ export default function VersionsPage() {
           etats={data.etats}
           profil={data.profil}
           lienAnalyse={(id) => `/etudiant/analyses/${id}`}
+          lienTexte={(id) => `/etudiant/textes/${id}`}
           peutRelancer
           onChange={refetch}
         />

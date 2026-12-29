@@ -257,6 +257,7 @@ describe("carte d'un livrable", () => {
     livrable,
     etat: "a_deposer",
     incomplet: false,
+    commentaires: 0,
     depotId: null,
     analyseId: null,
     updatedAt: null,
@@ -315,6 +316,7 @@ describe("mémoire enregistré", () => {
       memoires: [],
       depots: [],
       "contenus-depots": [],
+      commentaires: [],
       analyses: [],
       "etats-livrables": [],
     };
