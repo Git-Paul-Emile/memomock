@@ -1,5 +1,5 @@
 /**
- * Lecture d'un logo choisi par l'encadreur, dans le navigateur. L'image est redessinée en petit :
+ * Lecture d'un logo choisi par l'étudiant, dans le navigateur. L'image est redessinée en petit :
  * le fichier Word reste léger, et les informations cachées d'une photo (lieu, appareil) sont
  * perdues.
  */

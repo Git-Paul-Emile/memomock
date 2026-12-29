@@ -1,65 +1,45 @@
-/** Page de garde fixée par l'encadreur pour une classe : modifiable à tout moment. */
+/** Page de garde préparée par l'étudiant pour son document de départ : texte, logos, décorations. */
 
-import { apiDelete, apiFind, apiFindParLots, apiPatch, apiPost } from "@/lib/api";
-import type { PageGarde, PageGardeClasse } from "@/types";
+import { apiFind, apiPatch, apiPost } from "@/lib/api";
+import type { DecorGarde, PageGarde, PageGardeEtudiant } from "@/types";
 
-export type SaisiePageGarde = Omit<PageGardeClasse, "id" | "active" | "updatedAt">;
+export type SaisiePageGarde = PageGarde & DecorGarde;
 
-/** Réglages de la classe, même si l'encadreur laisse pour l'instant les étudiants choisir. */
-export const chargerReglage = async (classeId: string): Promise<PageGardeClasse | null> =>
-  (await apiFind<PageGardeClasse>("pages-de-garde", { id: classeId }))[0] ?? null;
-
-/** Réglages de plusieurs classes, pour en reprendre un. */
-export const chargerReglages = (classeIds: string[]) =>
-  apiFindParLots<PageGardeClasse>("pages-de-garde", "id", classeIds);
-
-/** Page de garde imposée aux étudiants ; null s'ils choisissent la leur. */
-export async function chargerPageGarde(classeId: string): Promise<PageGardeClasse | null> {
-  const reglage = await chargerReglage(classeId);
-  return reglage?.active ? reglage : null;
-}
-
-/** Ce qui se recopie d'une classe à l'autre : les réglages, sans l'identifiant ni les dates. */
-export const reprendreReglage = (r: SaisiePageGarde): SaisiePageGarde => ({
-  modele: r.modele,
-  enTete: r.enTete,
-  ministere: r.ministere,
-  etablissement: r.etablissement,
-  departement: r.departement,
-  logoGauche: r.logoGauche,
-  drapeau: r.drapeau,
-  logoDroite: r.logoDroite,
-  cadre: r.cadre,
-  couleurCadre: r.couleurCadre,
-  couleurFilets: r.couleurFilets,
+/** Réglages seuls, sans l'identifiant ni les dates, toujours dans le même ordre. */
+const reglages = (p: SaisiePageGarde): SaisiePageGarde => ({
+  modele: p.modele,
+  enTete: p.enTete,
+  ministere: p.ministere,
+  etablissement: p.etablissement,
+  departement: p.departement,
+  formateur: p.formateur,
+  annee: p.annee,
+  logoGauche: p.logoGauche,
+  drapeau: p.drapeau,
+  logoDroite: p.logoDroite,
+  cadre: p.cadre,
+  couleurCadre: p.couleurCadre,
+  couleurFilets: p.couleurFilets,
 });
 
-/** Vrai si rien n'a changé, quel que soit l'ordre des champs. */
-export const memeReglage = (a: SaisiePageGarde, b: SaisiePageGarde) =>
-  JSON.stringify(reprendreReglage(a)) === JSON.stringify(reprendreReglage(b));
+export const memePageGarde = (a: SaisiePageGarde, b: SaisiePageGarde) =>
+  JSON.stringify(reglages(a)) === JSON.stringify(reglages(b));
 
-/** Enregistre les réglages et les applique à la classe. */
-export async function enregistrerPageGardeClasse(classeId: string, saisie: SaisiePageGarde) {
-  const donnees = { ...saisie, active: true, updatedAt: new Date().toISOString() };
-  if (await chargerReglage(classeId))
-    await apiPatch<PageGardeClasse>("pages-de-garde", classeId, donnees);
-  else await apiPost<PageGardeClasse>("pages-de-garde", { id: classeId, ...donnees });
+const trouver = async (etudiantId: string) =>
+  (await apiFind<PageGardeEtudiant>("pages-de-garde", { id: etudiantId }))[0] ?? null;
+
+/** Page de garde enregistrée ; null si l'étudiant n'en a pas encore préparé. */
+export async function chargerPageGarde(etudiantId: string): Promise<SaisiePageGarde | null> {
+  const page = await trouver(etudiantId);
+  return page && reglages(page);
 }
 
-/** Les étudiants choisissent leur page de garde ; les réglages de l'encadreur sont gardés. */
-export const laisserChoisir = (classeId: string) =>
-  apiPatch<PageGardeClasse>("pages-de-garde", classeId, {
-    active: false,
-    updatedAt: new Date().toISOString(),
-  });
-
-export async function supprimerPageGarde(classeId: string): Promise<void> {
-  if (await chargerReglage(classeId)) await apiDelete("pages-de-garde", classeId);
-}
-
-/** Page de garde de l'étudiant : ce que l'encadreur a fixé remplace ce qu'il avait saisi. */
-export function pageGardeEffective(garde: PageGarde, classe: PageGardeClasse | null): PageGarde {
-  if (!classe) return garde;
-  const { modele, enTete, ministere, etablissement, departement } = classe;
-  return { ...garde, modele, enTete, ministere, etablissement, departement };
+export async function enregistrerPageGarde(
+  etudiantId: string,
+  saisie: SaisiePageGarde
+): Promise<void> {
+  const donnees = { ...reglages(saisie), updatedAt: new Date().toISOString() };
+  if (await trouver(etudiantId))
+    await apiPatch<PageGardeEtudiant>("pages-de-garde", etudiantId, donnees);
+  else await apiPost<PageGardeEtudiant>("pages-de-garde", { id: etudiantId, ...donnees });
 }

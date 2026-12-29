@@ -525,19 +525,20 @@
   ],
   "pages-de-garde": [
     {
-      "id": "classe-m2-gl",
+      "id": "etu-awa-ba",
       "modele": "classique",
       "enTete": true,
       "ministere": "Ministère de l'Enseignement supérieur, de la Recherche et de l'Innovation",
       "etablissement": "Université Cheikh Anta Diop de Dakar",
       "departement": "Faculté des Sciences et Techniques",
+      "formateur": "Mariama Sow",
+      "annee": "2026-2027",
       "logoGauche": null,
       "drapeau": true,
       "logoDroite": null,
       "cadre": "double",
       "couleurCadre": "00693E",
       "couleurFilets": "00693E",
-      "active": true,
       "updatedAt": "2026-11-10T09:00:00.000Z"
     }
   ],
@@ -557,16 +558,7 @@
         }
       ],
       "createdAt": "2026-11-06T09:00:00.000Z",
-      "updatedAt": "2026-11-06T09:00:00.000Z",
-      "pageGarde": {
-        "modele": "classique",
-        "enTete": true,
-        "ministere": "Ministère de l'Enseignement supérieur, de la Recherche et de l'Innovation",
-        "etablissement": "Université Cheikh Anta Diop de Dakar",
-        "departement": "Faculté des Sciences et Techniques",
-        "formateur": "Mariama Sow",
-        "annee": "2026-2027"
-      }
+      "updatedAt": "2026-11-06T09:00:00.000Z"
     },
     {
       "id": "etu-moussa-diop",

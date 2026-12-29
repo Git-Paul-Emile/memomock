@@ -56,15 +56,8 @@ import { contenuDocument } from "@/lib/document-depart/contenu";
 import { DECOR_VIDE } from "@/lib/document-depart/decor";
 import { GARDE_VIDE } from "@/lib/document-depart/page-garde";
 import { creerDocx } from "@/lib/document-depart/word";
-import { enregistrerMemoire, enregistrerPageGarde } from "@/lib/memoire";
-import {
-  chargerPageGarde,
-  chargerReglages,
-  enregistrerPageGardeClasse,
-  laisserChoisir,
-  pageGardeEffective,
-  reprendreReglage,
-} from "@/lib/pages-de-garde";
+import { enregistrerMemoire } from "@/lib/memoire";
+import { chargerPageGarde, enregistrerPageGarde, memePageGarde } from "@/lib/pages-de-garde";
 import { chargerPages } from "@/lib/pages/service";
 import { selectionner } from "@/lib/regles/catalogue";
 import { avecCorpsDuTexte, construireLivrables, validerProfil } from "@/lib/regles/profil";
@@ -457,46 +450,27 @@ describe("parcours complet", () => {
   it("11. il repart du document de départ : les consignes oubliées sont signalées", async () => {
     const pageGarde = {
       ...GARDE_VIDE,
+      ...DECOR_VIDE,
       etablissement: "Université Cheikh Anta Diop de Dakar",
       formateur: "Awa Diop",
       annee: "2026-2027",
-    };
-    await enregistrerPageGarde(etudiant.id, pageGarde);
-    // Ce que l'encadreur fixe pour la classe remplace le choix de l'étudiant, sans l'effacer.
-    const reglage = {
-      ...DECOR_VIDE,
-      modele: "filets" as const,
-      etablissement: "Université Gaston Berger",
-      departement: "",
-      enTete: true,
       drapeau: true,
     };
-    await enregistrerPageGardeClasse(classe.id, reglage);
-    await enregistrerPageGardeClasse(classe.id, { ...reglage, cadre: "simple" });
-    const commune = await chargerPageGarde(classe.id);
-    expect(commune).toMatchObject({ cadre: "simple" });
-    expect(pageGardeEffective(pageGarde, commune)).toMatchObject({
-      modele: "filets",
-      etablissement: "Université Gaston Berger",
-      formateur: "Awa Diop",
-      annee: "2026-2027",
-    });
-    expect(pageGardeEffective(pageGarde, null)).toBe(pageGarde);
-    // Laisser les étudiants choisir n'efface pas ses réglages : il peut changer d'avis.
-    await laisserChoisir(classe.id);
-    expect(await chargerPageGarde(classe.id)).toBeNull();
-    const garde = (await chargerReglages([classe.id]))[0];
-    expect(garde).toMatchObject({ active: false, cadre: "simple" });
-    expect(reprendreReglage(garde)).toEqual({ ...reglage, cadre: "simple" });
-    await enregistrerPageGardeClasse(classe.id, reprendreReglage(garde));
-    expect(await chargerPageGarde(classe.id)).toMatchObject({ active: true, cadre: "simple" });
+    expect(await chargerPageGarde(etudiant.id)).toBeNull();
+    await enregistrerPageGarde(etudiant.id, pageGarde);
+    await enregistrerPageGarde(etudiant.id, { ...pageGarde, cadre: "simple" });
+    expect(base["pages-de-garde"]).toHaveLength(1);
+    const relue = (await chargerPageGarde(etudiant.id))!;
+    expect(memePageGarde(relue, { ...pageGarde, cadre: "simple" })).toBe(true);
+    expect(memePageGarde(relue, pageGarde)).toBe(false);
     const { profil: adapte, memoire } = await suivi();
-    expect(memoire).toMatchObject({ theme: "Le bail", pageGarde });
+    expect(memoire).toMatchObject({ theme: "Le bail" });
     const creer = (livrableId: string | null) =>
       creerDocx({
         profil: adapte!,
         plan: contenuDocument(adapte!, livrableId),
-        garde: pageGarde,
+        garde: relue,
+        decor: relue,
         identite: { auteur: "Modou Fall", theme: "Le bail", niveau: "master", filiere: "Droit" },
       });
 

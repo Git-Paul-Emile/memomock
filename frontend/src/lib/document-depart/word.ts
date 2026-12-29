@@ -409,7 +409,7 @@ export interface DemandeDocument {
   profil: ProfilPedagogique;
   plan: PlanDocument;
   garde: PageGarde;
-  // Images et décorations fixées par l'encadreur.
+  // Images et décorations choisies par l'étudiant.
   decor?: DecorGarde;
   identite: IdentiteMemoire;
 }

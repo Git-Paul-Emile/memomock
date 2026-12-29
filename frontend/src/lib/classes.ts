@@ -14,7 +14,6 @@ import {
   verifierNomClasse,
 } from "@/lib/import/service";
 import { cleClasse } from "@/lib/import/validation";
-import { supprimerPageGarde } from "@/lib/pages-de-garde";
 import { supprimerFichier } from "@/lib/stockage-fichiers";
 import type {
   Analyse,
@@ -26,6 +25,7 @@ import type {
   Etudiant,
   Groupe,
   Memoire,
+  PageGardeEtudiant,
 } from "@/types";
 
 /** Renomme une classe. Son identifiant ne change pas : les étudiants s'en servent déjà. */
@@ -130,14 +130,17 @@ const ids = (elements: { id: string }[]) => elements.map((e) => e.id);
  */
 async function supprimerDonneesEtudiants(etudiants: Etudiant[], encadrantId: string) {
   const etudiantIds = ids(etudiants);
-  const [etats, depots, analyses, commentaires, memoires, emails] = await Promise.all([
-    apiFindParLots<EtatLivrable>("etats-livrables", "etudiantId", etudiantIds),
-    apiFindParLots<Depot>("depots", "etudiantId", etudiantIds),
-    apiFindParLots<Analyse>("analyses", "etudiantId", etudiantIds),
-    apiFindParLots<Commentaire>("commentaires", "etudiantId", etudiantIds),
-    apiFindParLots<Memoire>("memoires", "etudiantId", etudiantIds),
-    apiFind<EmailSimule>("emails", { expediteurId: encadrantId }),
-  ]);
+  const [etats, depots, analyses, commentaires, memoires, pagesDeGarde, emails] = await Promise.all(
+    [
+      apiFindParLots<EtatLivrable>("etats-livrables", "etudiantId", etudiantIds),
+      apiFindParLots<Depot>("depots", "etudiantId", etudiantIds),
+      apiFindParLots<Analyse>("analyses", "etudiantId", etudiantIds),
+      apiFindParLots<Commentaire>("commentaires", "etudiantId", etudiantIds),
+      apiFindParLots<Memoire>("memoires", "etudiantId", etudiantIds),
+      apiFindParLots<PageGardeEtudiant>("pages-de-garde", "id", etudiantIds),
+      apiFind<EmailSimule>("emails", { expediteurId: encadrantId }),
+    ]
+  );
   // Les messages contiennent l'identifiant de connexion : c'est lui qui les relie au compte, même
   // si l'adresse a changé depuis.
   const aSupprimer = emails.filter((e) => etudiants.some((x) => e.corps.includes(x.identifiant)));
@@ -150,6 +153,7 @@ async function supprimerDonneesEtudiants(etudiants: Etudiant[], encadrantId: str
   await Promise.all(depots.map((d) => supprimerFichier(d.id)));
   // Le mémoire porte l'identifiant de l'étudiant.
   await supprimerTous("memoires", ids(memoires));
+  await supprimerTous("pages-de-garde", ids(pagesDeGarde));
   await supprimerTous("emails", ids(aSupprimer));
   await supprimerTous("users", etudiantIds);
 }
@@ -170,6 +174,5 @@ export async function supprimerClasse(classe: Classe): Promise<void> {
   ]);
   await supprimerDonneesEtudiants(etudiants, classe.encadrantId);
   await supprimerTous("groupes", ids(groupes));
-  await supprimerPageGarde(classe.id);
   await apiDelete("classes", classe.id);
 }

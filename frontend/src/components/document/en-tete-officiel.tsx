@@ -6,7 +6,7 @@ import type { PageGarde } from "@/types";
 
 type EnTete = Pick<PageGarde, "enTete" | "ministere">;
 
-/** Case « en-tête officiel » et nom du ministère, pour l'étudiant et pour l'encadreur. */
+/** Case « en-tête officiel » et nom du ministère. */
 export function EnTeteOfficiel({
   valeur,
   onChange,

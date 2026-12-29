@@ -34,7 +34,6 @@ import { CalendrierClasse } from "@/components/classes/calendrier";
 import { DialogueClasse } from "@/components/classes/dialogue-classe";
 import { DialogueEtudiant } from "@/components/classes/dialogue-etudiant";
 import { FormulaireEtudiant } from "@/components/classes/formulaire-etudiant";
-import { PageGardeDeLaClasse } from "@/components/classes/page-garde-classe";
 import { ConsignesProfil } from "@/components/suivi/consignes-profil";
 import { useEncadrant } from "@/context/auth-context";
 import { useConfirmation } from "@/context/confirmation-context";
@@ -454,7 +453,6 @@ function DetailClasse({ id }: { id: string }) {
           <TabsTrigger value="etudiants">Étudiants</TabsTrigger>
           <TabsTrigger value="profil">Profil pédagogique</TabsTrigger>
           <TabsTrigger value="calendrier">Calendrier</TabsTrigger>
-          <TabsTrigger value="garde">Page de garde</TabsTrigger>
           <TabsTrigger value="groupes">Groupes</TabsTrigger>
         </TabsList>
         <TabsContent value="etudiants" className="mt-4 space-y-4">
@@ -547,9 +545,6 @@ function DetailClasse({ id }: { id: string }) {
             profil={profil}
             onChange={invalider}
           />
-        </TabsContent>
-        <TabsContent value="garde" className="mt-4">
-          <PageGardeDeLaClasse classe={classe} classes={data.classes} profil={profil} />
         </TabsContent>
         <TabsContent value="groupes" className="mt-4">
           <OngletGroupes

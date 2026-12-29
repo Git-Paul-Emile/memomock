@@ -336,14 +336,11 @@ export interface DecorGarde {
 }
 
 /**
- * Page de garde fixée par l'encadreur pour une classe. Rangée à part de la classe, car ses images
- * sont lourdes et les classes sont chargées partout. Absente ou inactive : chaque étudiant choisit la
- * sienne.
+ * Page de garde d'un étudiant, avec ses images. Rangée à part du mémoire : les mémoires sont chargés
+ * ensemble pour l'encadreur, et ces images sont lourdes.
  */
-export interface PageGardeClasse extends Omit<PageGarde, "formateur" | "annee">, DecorGarde {
-  id: string; // = classeId
-  // Faux : l'encadreur laisse les étudiants choisir, mais garde ses réglages.
-  active: boolean;
+export interface PageGardeEtudiant extends PageGarde, DecorGarde {
+  id: string; // = etudiantId
   updatedAt: string;
 }
 
@@ -354,8 +351,6 @@ export interface Memoire {
   theme: string;
   // Chapitres choisis en plan libre ; vide en plan imposé (ils viennent du profil).
   parties: PartiePlan[];
-  // Absent tant que l'étudiant n'a pas créé son document de départ.
-  pageGarde?: PageGarde;
   // Trace des versions purgées, pour que l'activité garde toutes ses dates.
   anciensDepots?: AncienDepot[];
   createdAt: string;

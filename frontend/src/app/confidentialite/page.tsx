@@ -22,17 +22,14 @@ export default function ConfidentialitePage() {
             <li>Thème et plan du mémoire, saisis par l&apos;étudiant.</li>
             <li>
               Informations de la page de garde, si l&apos;étudiant crée son document de départ :
-              établissement, faculté, encadreur, année.
+              établissement, faculté, encadreur, année et logos.
             </li>
             <li>Documents déposés, texte extrait et résultats des analyses.</li>
             <li>
               Commentaires de l&apos;encadreur, avec le passage concerné, et réponses de
               l&apos;étudiant.
             </li>
-            <li>
-              Dates limites et page de garde (établissement, logos) fixées par l&apos;encadreur pour
-              sa classe.
-            </li>
+            <li>Dates limites fixées par l&apos;encadreur pour sa classe.</li>
             <li>
               Dates de tous les dépôts. Elles sont gardées même quand le texte d&apos;une ancienne
               version est effacé.
@@ -60,7 +57,7 @@ export default function ConfidentialitePage() {
           </p>
           <p>
             Les commentaires sont lus par l&apos;encadreur et par l&apos;étudiant concerné. Les
-            dates limites et la page de garde de la classe sont visibles par toute la classe.
+            dates limites sont visibles par toute la classe.
           </p>
         </section>
         <section className="space-y-2">
