@@ -7,9 +7,10 @@
 import { FORMATS_PAGE, optionParId } from "@/lib/regles/bibliotheque";
 import { parametresEffectifs } from "@/lib/regles/consignes";
 import { reglesDuProfil } from "@/lib/regles/profil";
-import type { PageGarde, ProfilPedagogique } from "@/types";
+import type { DecorGarde, PageGarde, ProfilPedagogique } from "@/types";
 
 import type { Bloc, PlanDocument } from "./contenu";
+import { DECOR_VIDE, MARGE_CADRE, rangeeImages, type ImagePlacee } from "./decor";
 import {
   MODELES_GARDE,
   lignesGarde,
@@ -145,10 +146,10 @@ function blocXml(bloc: Bloc): string {
   }
 }
 
-function filetsXml(filets: LigneGarde["filets"]): string {
+function filetsXml(filets: LigneGarde["filets"], couleur: string): string {
   if (!filets) return "";
   const trait = (cote: string) =>
-    `<w:${cote} w:val="single" w:sz="8" w:space="10" w:color="auto"/>`;
+    `<w:${cote} w:val="single" w:sz="8" w:space="10" w:color="${couleur}"/>`;
   const cotes = {
     cadre: ["top", "left", "bottom", "right"],
     haut: ["top"],
@@ -158,19 +159,78 @@ function filetsXml(filets: LigneGarde["filets"]): string {
   return `<w:pBdr>${cotes.map(trait).join("")}</w:pBdr>`;
 }
 
-function pageDeGardeXml(garde: PageGarde, identite: IdentiteMemoire, page: MiseEnPage): string {
-  const modele = MODELES_GARDE.find((m) => m.id === garde.modele) ?? MODELES_GARDE[0];
+const couleurSure = (couleur: string) => (/^[0-9A-F]{6}$/i.test(couleur) ? couleur : "000000");
+
+const relationImage = (image: ImagePlacee) => `rId_${image.id}`;
+const extensionImage = (image: ImagePlacee) =>
+  image.donnees.startsWith("data:image/png") ? "png" : "jpeg";
+const cheminImage = (image: ImagePlacee) => `media/${image.id}.${extensionImage(image)}`;
+
+function imageXml(image: ImagePlacee, numero: number, echelle: number): string {
+  // Word mesure les images en EMU : 12 700 par point.
+  const taille = [image.largeur, image.hauteur].map((n) => Math.round(n * echelle * 12700));
+  const [cx, cy] = taille;
+  const dessin = "http://schemas.openxmlformats.org/drawingml/2006";
+  const proprietes = `id="${numero}" name="${image.id}" descr="${echapper(image.description)}"`;
+  return (
+    `<w:r><w:drawing><wp:inline xmlns:wp="${dessin}/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr ${proprietes}/>` +
+    `<a:graphic xmlns:a="${dessin}/main"><a:graphicData uri="${dessin}/picture"><pic:pic xmlns:pic="${dessin}/picture"><pic:nvPicPr><pic:cNvPr ${proprietes}/><pic:cNvPicPr/></pic:nvPicPr>` +
+    `<pic:blipFill><a:blip r:embed="${relationImage(image)}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+    `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
+  );
+}
+
+/** Logos et drapeau : un tableau sans bordure les garde alignés dans Word. */
+function rangeeXml(
+  cases: ReturnType<typeof rangeeImages>,
+  page: MiseEnPage,
+  echelle: number
+): string {
+  if (cases.length === 0) return "";
+  const { gauche, droite, reliure } = page.marges;
+  const largeur = Math.floor((page.largeur - gauche - droite - reliure) / cases.length);
+  const cellule = cases.map(({ alignement, image }, i) => {
+    // Une page étroite ne doit pas couper un logo large.
+    const reduction = image ? Math.min(echelle, (largeur / 20 - 6) / image.largeur) : 1;
+    return paragraphe(
+      image ? imageXml(image, i + 1, reduction) : "",
+      `${style("Pagedegarde")}<w:jc w:val="${alignement}"/>`
+    );
+  });
+  if (cellule.length === 1) return cellule[0];
+  const bord = (cote: string) => `<w:${cote} w:w="0" w:type="dxa"/>`;
+  return (
+    `<w:tbl><w:tblPr><w:tblW w:w="${largeur * cases.length}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar>${bord("left")}${bord("right")}</w:tblCellMar></w:tblPr>` +
+    `<w:tblGrid>${`<w:gridCol w:w="${largeur}"/>`.repeat(cases.length)}</w:tblGrid><w:tr>` +
+    cellule
+      .map(
+        (c) =>
+          `<w:tc><w:tcPr><w:tcW w:w="${largeur}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>${c}</w:tc>`
+      )
+      .join("") +
+    "</w:tr></w:tbl>"
+  );
+}
+
+function pageDeGardeXml(
+  garde: PageGarde,
+  decor: DecorGarde,
+  identite: IdentiteMemoire,
+  page: MiseEnPage
+): string {
+  const modele = modeleDe(garde);
+  const images = rangeeImages(decor, modele);
   const textes = textesGarde(garde, identite);
   // Les espacements sont prévus pour une page A4 avec des marges de 2,5 cm.
   const utile = page.hauteur - page.marges.haut - page.marges.bas;
   const echelle = Math.min(1, utile / (twips(29.7) - 2 * twips(2.5)));
-  return lignesGarde(modele, garde)
+  const lignes = lignesGarde(modele, garde, images.length > 0)
     .filter((l) => textes[l.champ])
     .map((l) =>
       paragraphe(
         passage(textes[l.champ], taille(tailleLigne(l, textes[l.champ]) * echelle)),
         style("Pagedegarde") +
-          filetsXml(l.filets) +
+          filetsXml(l.filets, couleurSure(decor.couleur)) +
           `<w:spacing w:before="${Math.round(l.avant * 20 * echelle)}"/>` +
           // Un cadre dépasse du texte : il est ramené dans les marges.
           (l.filets === "cadre" ? '<w:ind w:left="240" w:right="240" w:firstLine="0"/>' : "") +
@@ -178,25 +238,52 @@ function pageDeGardeXml(garde: PageGarde, identite: IdentiteMemoire, page: MiseE
       )
     )
     .join("");
+  return rangeeXml(images, page, echelle) + lignes;
 }
 
-function documentXml(plan: PlanDocument, garde: string, page: MiseEnPage): string {
+const modeleDe = (garde: PageGarde) =>
+  MODELES_GARDE.find((m) => m.id === garde.modele) ?? MODELES_GARDE[0];
+
+function cadreXml({ cadre, couleur }: DecorGarde): string {
+  if (cadre === "aucun") return "";
+  const trait = (cote: string) =>
+    `<w:${cote} w:val="${cadre === "double" ? "double" : "single"}" w:sz="12" w:space="${MARGE_CADRE}" w:color="${couleurSure(couleur)}"/>`;
+  return `<w:pgBorders w:offsetFrom="page">${["top", "left", "bottom", "right"].map(trait).join("")}</w:pgBorders>`;
+}
+
+function documentXml(
+  plan: PlanDocument,
+  garde: string,
+  decor: DecorGarde,
+  page: MiseEnPage
+): string {
   const { marges } = page;
   // L'en-tête et le pied restent dans la marge, même étroite.
   const distance = (marge: number) => Math.min(708, Math.round(marge / 2));
   const lieu = page.numeroEnHaut ? "header" : "footer";
-  const section =
-    `<w:sectPr><w:${lieu}Reference w:type="default" r:id="rIdNumero"/><w:${lieu}Reference w:type="first" r:id="rIdVide"/>` +
-    `<w:pgSz w:w="${page.largeur}" w:h="${page.hauteur}"/>` +
+  const section = (reference: string, bordures: string) =>
+    `<w:sectPr>${reference}<w:pgSz w:w="${page.largeur}" w:h="${page.hauteur}"/>` +
     `<w:pgMar w:top="${marges.haut}" w:right="${marges.droite}" w:bottom="${marges.bas}" w:left="${marges.gauche}" w:header="${distance(marges.haut)}" w:footer="${distance(marges.bas)}" w:gutter="${marges.reliure}"/>` +
-    // Pas de numéro sur la page de garde.
-    `${plan.pageDeGarde ? "<w:titlePg/>" : ""}</w:sectPr>`;
+    `${bordures}</w:sectPr>`;
+  // La page de garde a sa propre section : ni numéro de page, ni cadre sur les pages suivantes.
+  const sectionGarde = plan.pageDeGarde ? section("", cadreXml(decor)) : "";
+  if (plan.blocs.length === 0) return corps(`${garde}${sectionGarde}`);
+  const finGarde =
+    sectionGarde &&
+    paragraphe(
+      "",
+      `${style("Pagedegarde")}<w:spacing w:line="20" w:lineRule="exact"/>${sectionGarde}`
+    );
   const blocs = plan.blocs.map((b, i) =>
-    // Sans page de garde, le premier titre est déjà en haut de la première page.
-    blocXml(i === 0 && !garde && b.type === "titre" ? { ...b, nouvellePage: false } : b)
+    // Le premier titre est déjà en haut d'une page.
+    blocXml(i === 0 && b.type === "titre" ? { ...b, nouvellePage: false } : b)
   );
-  return `${ENTETE_XML}<w:document ${W} ${R}><w:body>${garde}${blocs.join("")}${section}</w:body></w:document>`;
+  const reference = `<w:${lieu}Reference w:type="default" r:id="rIdNumero"/>`;
+  return corps(`${garde}${finGarde}${blocs.join("")}${section(reference, "")}`);
 }
+
+const corps = (contenu: string) =>
+  `${ENTETE_XML}<w:document ${W} ${R}><w:body>${contenu}</w:body></w:document>`;
 
 function stylesXml(page: MiseEnPage): string {
   const largeurTexte = page.largeur - page.marges.gauche - page.marges.droite - page.marges.reliure;
@@ -322,11 +409,20 @@ export interface DemandeDocument {
   profil: ProfilPedagogique;
   plan: PlanDocument;
   garde: PageGarde;
+  // Images et décorations fixées par l'encadreur.
+  decor?: DecorGarde;
   identite: IdentiteMemoire;
 }
 
-/** Fichiers de l'archive .docx, par chemin. */
-export function fichiersDocx({ profil, plan, garde, identite }: DemandeDocument) {
+const imagesDe = ({ plan, garde, decor = DECOR_VIDE }: DemandeDocument): ImagePlacee[] =>
+  plan.pageDeGarde
+    ? rangeeImages(decor, modeleDe(garde)).flatMap(({ image }) => (image ? [image] : []))
+    : [];
+
+/** Fichiers XML de l'archive .docx, par chemin. */
+export function fichiersDocx(demande: DemandeDocument) {
+  const { profil, plan, garde, decor = DECOR_VIDE, identite } = demande;
+  const images = imagesDe(demande);
   identifiant = 0;
   const page = miseEnPageDuProfil(profil);
   const premier = plan.blocs.find((b) => b.type === "titre" && b.chapitre);
@@ -345,12 +441,14 @@ export function fichiersDocx({ profil, plan, garde, identite }: DemandeDocument)
   return {
     "[Content_Types].xml":
       `${ENTETE_XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>` +
+      [...new Set(images.map(extensionImage))]
+        .map((ext) => `<Default Extension="${ext}" ContentType="image/${ext}"/>`)
+        .join("") +
       type("/word/document.xml", "document.main") +
       type("/word/styles.xml", "styles") +
       type("/word/numbering.xml", "numbering") +
       type("/word/settings.xml", "settings") +
       type(`/word/${lieu}1.xml`, lieu) +
-      type(`/word/${lieu}2.xml`, lieu) +
       '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>',
     "_rels/.rels": relations(
       relation("rId1", "officeDocument", "word/document.xml") +
@@ -362,11 +460,12 @@ export function fichiersDocx({ profil, plan, garde, identite }: DemandeDocument)
         relation("rIdListes", "numbering", "numbering.xml") +
         relation("rIdReglages", "settings", "settings.xml") +
         relation("rIdNumero", lieu, `${lieu}1.xml`) +
-        relation("rIdVide", lieu, `${lieu}2.xml`)
+        images.map((i) => relation(relationImage(i), "image", cheminImage(i))).join("")
     ),
     "word/document.xml": documentXml(
       plan,
-      plan.pageDeGarde ? pageDeGardeXml(garde, identite, page) : "",
+      plan.pageDeGarde ? pageDeGardeXml(garde, decor, identite, page) : "",
+      decor,
       page
     ),
     "word/styles.xml": stylesXml(page),
@@ -374,7 +473,6 @@ export function fichiersDocx({ profil, plan, garde, identite }: DemandeDocument)
     // Mode de compatibilité 15 : sans lui, Word ouvre le fichier comme un document de 2007.
     "word/settings.xml": `${ENTETE_XML}<w:settings ${W}><w:defaultTabStop w:val="708"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`,
     [`word/${lieu}1.xml`]: bandeau(NUMERO_DE_PAGE),
-    [`word/${lieu}2.xml`]: bandeau(""),
   };
 }
 
@@ -383,6 +481,11 @@ export async function creerDocx(demande: DemandeDocument): Promise<Blob> {
   const zip = new JSZip();
   for (const [chemin, contenu] of Object.entries(fichiersDocx(demande)))
     zip.file(chemin, contenu, { createFolders: false });
+  for (const image of imagesDe(demande))
+    zip.file(`word/${cheminImage(image)}`, image.donnees.split(",")[1], {
+      base64: true,
+      createFolders: false,
+    });
   return zip.generateAsync({
     type: "blob",
     compression: "DEFLATE",

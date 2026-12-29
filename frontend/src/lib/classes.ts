@@ -14,6 +14,7 @@ import {
   verifierNomClasse,
 } from "@/lib/import/service";
 import { cleClasse } from "@/lib/import/validation";
+import { supprimerPageGarde } from "@/lib/pages-de-garde";
 import { supprimerFichier } from "@/lib/stockage-fichiers";
 import type {
   Analyse,
@@ -169,5 +170,6 @@ export async function supprimerClasse(classe: Classe): Promise<void> {
   ]);
   await supprimerDonneesEtudiants(etudiants, classe.encadrantId);
   await supprimerTous("groupes", ids(groupes));
+  await supprimerPageGarde(classe.id);
   await apiDelete("classes", classe.id);
 }

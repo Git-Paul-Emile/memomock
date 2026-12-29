@@ -523,6 +523,22 @@
       "createdAt": "2026-11-05T09:00:00.000Z"
     }
   ],
+  "pages-de-garde": [
+    {
+      "id": "classe-m2-gl",
+      "modele": "classique",
+      "enTete": true,
+      "ministere": "Ministère de l'Enseignement supérieur, de la Recherche et de l'Innovation",
+      "etablissement": "Université Cheikh Anta Diop de Dakar",
+      "departement": "Faculté des Sciences et Techniques",
+      "logoGauche": null,
+      "drapeau": true,
+      "logoDroite": null,
+      "cadre": "double",
+      "couleur": "00693E",
+      "updatedAt": "2026-11-10T09:00:00.000Z"
+    }
+  ],
   "memoires": [
     {
       "id": "etu-awa-ba",

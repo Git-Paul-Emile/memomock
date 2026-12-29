@@ -29,7 +29,10 @@ export default function ConfidentialitePage() {
               Commentaires de l&apos;encadreur, avec le passage concerné, et réponses de
               l&apos;étudiant.
             </li>
-            <li>Dates limites fixées par l&apos;encadreur pour sa classe.</li>
+            <li>
+              Dates limites et page de garde (établissement, logos) fixées par l&apos;encadreur pour
+              sa classe.
+            </li>
             <li>
               Dates de tous les dépôts. Elles sont gardées même quand le texte d&apos;une ancienne
               version est effacé.
@@ -57,7 +60,7 @@ export default function ConfidentialitePage() {
           </p>
           <p>
             Les commentaires sont lus par l&apos;encadreur et par l&apos;étudiant concerné. Les
-            dates limites sont visibles par toute la classe.
+            dates limites et la page de garde de la classe sont visibles par toute la classe.
           </p>
         </section>
         <section className="space-y-2">
@@ -88,9 +91,9 @@ export default function ConfidentialitePage() {
           <h2 className="text-lg font-semibold">Suppression</h2>
           <p>
             L&apos;encadreur peut supprimer un étudiant ou une classe : comptes, thèmes, pages de
-            garde, dépôts, textes, analyses et commentaires sont alors effacés. Les dates limites
-            disparaissent avec la classe. Les fichiers Word restent dans le navigateur où ils ont
-            été déposés, jusqu&apos;à l&apos;effacement de ses données.
+            garde, dépôts, textes, analyses et commentaires sont alors effacés. Les dates limites et
+            les logos disparaissent avec la classe. Les fichiers Word restent dans le navigateur où
+            ils ont été déposés, jusqu&apos;à l&apos;effacement de ses données.
           </p>
         </section>
       </main>

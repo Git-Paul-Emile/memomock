@@ -314,6 +314,34 @@ export interface PageGarde {
   annee: string;
 }
 
+/** Image de la page de garde : adresse « data: » (PNG ou JPEG) et dimensions en pixels. */
+export interface ImageGarde {
+  donnees: string;
+  largeur: number;
+  hauteur: number;
+}
+
+export type CadrePage = "aucun" | "simple" | "double";
+
+/** Images et décorations de la page de garde. */
+export interface DecorGarde {
+  logoGauche: ImageGarde | null;
+  drapeau: boolean;
+  logoDroite: ImageGarde | null;
+  cadre: CadrePage;
+  // Couleur des filets et du cadre, « RRGGBB ».
+  couleur: string;
+}
+
+/**
+ * Page de garde fixée par l'encadreur pour une classe. Rangée à part de la classe, car ses images
+ * sont lourdes et les classes sont chargées partout. Absente : chaque étudiant choisit la sienne.
+ */
+export interface PageGardeClasse extends Omit<PageGarde, "formateur" | "annee">, DecorGarde {
+  id: string; // = classeId
+  updatedAt: string;
+}
+
 /** Mémoire d'un étudiant (un seul par étudiant). */
 export interface Memoire {
   id: string; // = etudiantId

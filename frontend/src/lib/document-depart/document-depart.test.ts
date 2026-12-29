@@ -1,3 +1,4 @@
+import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 
 import { extraireContenu } from "@/lib/analyse/extraction";
@@ -10,6 +11,8 @@ import { REGLE_PAGE } from "@/types";
 
 import { consignesOubliees } from "./consignes";
 import { contenuDocument, profilExemple } from "./contenu";
+import { DECOR_VIDE, rangeeImages } from "./decor";
+import { DRAPEAU } from "./drapeau";
 import {
   GARDE_VIDE,
   MODELES_GARDE,
@@ -164,7 +167,7 @@ describe("document de départ", () => {
 describe("page de garde", () => {
   it("ajoute l'en-tête officiel seulement s'il est demandé", () => {
     for (const m of MODELES_GARDE) {
-      expect(lignesGarde(m, garde)).toBe(m.lignes);
+      expect(lignesGarde(m, {})).toBe(m.lignes);
       const lignes = lignesGarde(m, { ...garde, enTete: true });
       expect(lignes.slice(0, 4).map((l) => l.champ)).toEqual([
         "republique",
@@ -195,5 +198,83 @@ describe("page de garde", () => {
 
   it("donne un nom de fichier sans accents ni ponctuation", () => {
     expect(nomDeFichier("Chapitre 1 : État de l'art")).toBe("chapitre-1-etat-de-l-art.docx");
+  });
+});
+
+describe("images et décorations", () => {
+  const logo = { donnees: DRAPEAU.donnees, largeur: 400, hauteur: 100 };
+  const [classique, sobre] = MODELES_GARDE;
+
+  it("place les images à gauche, au centre et à droite, et les garde dans leurs limites", () => {
+    expect(rangeeImages(DECOR_VIDE, classique)).toEqual([]);
+    const cases = rangeeImages({ ...DECOR_VIDE, logoGauche: logo, drapeau: true }, classique);
+    expect(cases.map((c) => [c.alignement, c.image?.id])).toEqual([
+      ["left", "logoGauche"],
+      ["center", "drapeau"],
+      ["right", undefined],
+    ]);
+    // Logo large : c'est la largeur qui limite, sans le déformer.
+    expect(cases[0].image).toMatchObject({ largeur: 130, hauteur: 32.5 });
+    // Une image seule suit l'alignement du modèle.
+    for (const m of [classique, sobre])
+      expect(rangeeImages({ ...DECOR_VIDE, logoDroite: logo }, m)).toMatchObject([
+        { alignement: m.lignes[0].alignement, image: { id: "logoDroite" } },
+      ]);
+  });
+
+  it("ignore une image illisible", () => {
+    const image = { ...logo, donnees: "data:image/svg+xml;base64,AAAA" };
+    expect(rangeeImages({ ...DECOR_VIDE, logoGauche: image }, classique)).toEqual([]);
+  });
+
+  it("garde la même hauteur de page avec l'en-tête et les images", () => {
+    const hauteur = (lignes: { avant: number; taille: number }[]) =>
+      lignes.reduce((n, l) => n + l.avant + l.taille * 1.2, 0);
+    for (const m of MODELES_GARDE)
+      expect(hauteur(lignesGarde(m, { enTete: true }, true)) + 62, m.nom).toBeLessThan(
+        hauteur(m.lignes) + 40
+      );
+  });
+
+  it("met les images, le cadre et la couleur dans le fichier Word", async () => {
+    const decor = {
+      ...DECOR_VIDE,
+      logoGauche: logo,
+      drapeau: true,
+      cadre: "double" as const,
+      couleur: "00693E",
+    };
+    const plan = contenuDocument(profilDefaut);
+    const demande = { profil: profilDefaut, plan, garde, decor, identite };
+    const zip = await JSZip.loadAsync(await (await creerDocx(demande)).arrayBuffer());
+    const xml = await zip.file("word/document.xml")!.async("string");
+    const liens = await zip.file("word/_rels/document.xml.rels")!.async("string");
+    for (const [, id] of xml.matchAll(/r:embed="([^"]+)"/g)) {
+      const cible = new RegExp(`Id="${id}"[^>]*Target="([^"]+)"`).exec(liens)![1];
+      expect((await zip.file(`word/${cible}`)!.async("uint8array")).slice(1, 4)).toEqual(
+        new Uint8Array([0x50, 0x4e, 0x47])
+      );
+    }
+    expect(xml.match(/r:embed=/g)).toHaveLength(2);
+    expect(xml).toMatch(/<w:pgBorders [^>]*><w:top w:val="double"[^>]*00693E/);
+    // Seule la première section, celle de la page de garde, a un cadre ; la suivante est numérotée.
+    const [premiere, suite] = xml.split("</w:sectPr>");
+    expect(premiere).toContain("w:pgBorders");
+    expect(premiere).not.toContain("footerReference");
+    expect(suite).not.toContain("w:pgBorders");
+    expect(suite).toContain("footerReference");
+    // La page de garde seule tient en une section, sans page blanche après elle.
+    const seule = fichiersDocx({
+      ...demande,
+      plan: contenuDocument(profilDefaut, "STR-PAGE-GARDE"),
+    });
+    expect(seule["word/document.xml"].match(/<w:sectPr>/g)).toHaveLength(1);
+    // Le texte lu à l'analyse est le même qu'avant : les images ne le changent pas.
+    const texte = async (d: Parameters<typeof creerDocx>[0]) =>
+      (await extraireContenu(new File([await (await creerDocx(d)).arrayBuffer()], "a.docx"))).texte;
+    expect(await texte(demande)).toBe(await texte({ ...demande, decor: undefined }));
+    // Un chapitre seul n'a ni images ni cadre.
+    const chapitre = fichiersDocx({ ...demande, plan: contenuDocument(profilDefaut, "c1") });
+    expect(chapitre["word/document.xml"]).not.toMatch(/pgBorders|w:drawing/);
   });
 });

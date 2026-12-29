@@ -97,24 +97,45 @@ export const MODELES_GARDE: readonly DefinitionGarde[] = [
 export const MINISTERE =
   "Ministère de l'Enseignement supérieur, de la Recherche et de l'Innovation";
 
-/** Place prise par l'en-tête, reprise sur le plus grand espace pour que tout tienne sur une page. */
 const HAUTEUR_EN_TETE = 60;
+/** Hauteur de la rangée des logos et du drapeau, avec l'espace qui la suit. */
+const HAUTEUR_IMAGES = 72;
+const ESPACE_MIN = 20;
 
-/** Lignes d'un modèle, précédées de l'en-tête officiel s'il est demandé. */
-export function lignesGarde(modele: DefinitionGarde, garde: PageGarde): LigneGarde[] {
-  if (!garde.enTete) return modele.lignes;
-  const [{ alignement }] = modele.lignes;
-  const espaceMax = Math.max(...modele.lignes.map((l) => l.avant));
-  const large = modele.lignes.findIndex((l) => l.avant === espaceMax);
-  return [
-    ligne("republique", alignement, 13, 0),
-    ligne("devise", alignement, 11, 2),
-    ligne("ministere", alignement, 12, 8),
-    ...modele.lignes.map((l, i) => {
-      if (i === 0) return { ...l, avant: 18 };
-      return i === large ? { ...l, avant: espaceMax - HAUTEUR_EN_TETE } : l;
-    }),
-  ];
+/** Reprend la hauteur demandée sur les plus grands espaces, pour que tout tienne sur une page. */
+function resserrer(lignes: LigneGarde[], hauteur: number): LigneGarde[] {
+  const espaces = lignes.map((l) => l.avant);
+  for (let reste = hauteur; reste > 0; reste -= 10) {
+    const max = Math.max(...espaces);
+    if (max <= ESPACE_MIN) break;
+    espaces[espaces.indexOf(max)] -= 10;
+  }
+  return lignes.map((l, i) => ({ ...l, avant: espaces[i] }));
+}
+
+/** Lignes d'un modèle, avec l'en-tête officiel et la place des images s'ils sont demandés. */
+export function lignesGarde(
+  modele: DefinitionGarde,
+  garde: Pick<PageGarde, "enTete">,
+  avecImages = false
+): LigneGarde[] {
+  const { enTete } = garde;
+  if (!enTete && !avecImages) return modele.lignes;
+  const lignes = resserrer(
+    modele.lignes,
+    (enTete ? HAUTEUR_EN_TETE : 0) + (avecImages ? HAUTEUR_IMAGES : 0)
+  );
+  const [{ alignement }] = lignes;
+  const toutes = enTete
+    ? [
+        ligne("republique", alignement, 13, 0),
+        ligne("devise", alignement, 11, 2),
+        ligne("ministere", alignement, 12, 8),
+        { ...lignes[0], avant: 18 },
+        ...lignes.slice(1),
+      ]
+    : lignes;
+  return avecImages ? [{ ...toutes[0], avant: 10 }, ...toutes.slice(1)] : toutes;
 }
 
 export const GARDE_VIDE: PageGarde = {

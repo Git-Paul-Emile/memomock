@@ -53,9 +53,15 @@ import {
 } from "@/hooks/use-donnees";
 import { ajouterEtudiant, creerClasse } from "@/lib/import/service";
 import { contenuDocument } from "@/lib/document-depart/contenu";
+import { DECOR_VIDE } from "@/lib/document-depart/decor";
 import { GARDE_VIDE } from "@/lib/document-depart/page-garde";
 import { creerDocx } from "@/lib/document-depart/word";
 import { enregistrerMemoire, enregistrerPageGarde } from "@/lib/memoire";
+import {
+  chargerPageGarde,
+  enregistrerPageGardeClasse,
+  pageGardeEffective,
+} from "@/lib/pages-de-garde";
 import { chargerPages } from "@/lib/pages/service";
 import { selectionner } from "@/lib/regles/catalogue";
 import { avecCorpsDuTexte, construireLivrables, validerProfil } from "@/lib/regles/profil";
@@ -153,6 +159,7 @@ describe("parcours complet", () => {
         "users",
         "profils",
         "classes",
+        "pages-de-garde",
         "memoires",
         "groupes",
         "emails",
@@ -452,6 +459,26 @@ describe("parcours complet", () => {
       annee: "2026-2027",
     };
     await enregistrerPageGarde(etudiant.id, pageGarde);
+    // Ce que l'encadreur fixe pour la classe remplace le choix de l'étudiant, sans l'effacer.
+    const reglage = {
+      ...DECOR_VIDE,
+      modele: "filets" as const,
+      etablissement: "Université Gaston Berger",
+      departement: "",
+      enTete: true,
+      drapeau: true,
+    };
+    await enregistrerPageGardeClasse(classe.id, reglage);
+    await enregistrerPageGardeClasse(classe.id, { ...reglage, cadre: "simple" });
+    const commune = await chargerPageGarde(classe.id);
+    expect(commune).toMatchObject({ cadre: "simple" });
+    expect(pageGardeEffective(pageGarde, commune)).toMatchObject({
+      modele: "filets",
+      etablissement: "Université Gaston Berger",
+      formateur: "Awa Diop",
+      annee: "2026-2027",
+    });
+    expect(pageGardeEffective(pageGarde, null)).toBe(pageGarde);
     const { profil: adapte, memoire } = await suivi();
     expect(memoire).toMatchObject({ theme: "Le bail", pageGarde });
     const creer = (livrableId: string | null) =>
@@ -511,6 +538,7 @@ describe("parcours complet", () => {
     await supprimerClasse(classe);
     for (const c of [
       "classes",
+      "pages-de-garde",
       "memoires",
       "emails",
       "depots",
