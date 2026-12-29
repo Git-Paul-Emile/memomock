@@ -32,7 +32,6 @@ export function ApercuGarde({
   textes: Record<ChampGarde, string>;
 }) {
   const images = rangeeImages(decor, modele);
-  const couleur = `#${decor.couleur}`;
   return (
     <div className="@container w-full">
       <div
@@ -46,8 +45,8 @@ export function ApercuGarde({
               inset: cqw(MARGE_CADRE),
               border:
                 decor.cadre === "double"
-                  ? `max(3px, ${cqw(4.5)}) double ${couleur}`
-                  : `max(1px, ${cqw(1.5)}) solid ${couleur}`,
+                  ? `max(3px, ${cqw(4.5)}) double #${decor.couleurCadre}`
+                  : `max(1px, ${cqw(1.5)}) solid #${decor.couleurCadre}`,
             }}
           />
         )}
@@ -79,7 +78,7 @@ export function ApercuGarde({
               key={l.champ}
               className={cn("break-words", l.filets && FILETS[l.filets])}
               style={{
-                borderColor: couleur,
+                borderColor: `#${decor.couleurFilets}`,
                 textAlign: l.alignement,
                 fontSize: cqw(tailleLigne(l, textes[l.champ])),
                 marginTop: cqw(l.avant),

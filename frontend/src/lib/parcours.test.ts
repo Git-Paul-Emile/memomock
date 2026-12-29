@@ -59,8 +59,11 @@ import { creerDocx } from "@/lib/document-depart/word";
 import { enregistrerMemoire, enregistrerPageGarde } from "@/lib/memoire";
 import {
   chargerPageGarde,
+  chargerReglages,
   enregistrerPageGardeClasse,
+  laisserChoisir,
   pageGardeEffective,
+  reprendreReglage,
 } from "@/lib/pages-de-garde";
 import { chargerPages } from "@/lib/pages/service";
 import { selectionner } from "@/lib/regles/catalogue";
@@ -479,6 +482,14 @@ describe("parcours complet", () => {
       annee: "2026-2027",
     });
     expect(pageGardeEffective(pageGarde, null)).toBe(pageGarde);
+    // Laisser les étudiants choisir n'efface pas ses réglages : il peut changer d'avis.
+    await laisserChoisir(classe.id);
+    expect(await chargerPageGarde(classe.id)).toBeNull();
+    const garde = (await chargerReglages([classe.id]))[0];
+    expect(garde).toMatchObject({ active: false, cadre: "simple" });
+    expect(reprendreReglage(garde)).toEqual({ ...reglage, cadre: "simple" });
+    await enregistrerPageGardeClasse(classe.id, reprendreReglage(garde));
+    expect(await chargerPageGarde(classe.id)).toMatchObject({ active: true, cadre: "simple" });
     const { profil: adapte, memoire } = await suivi();
     expect(memoire).toMatchObject({ theme: "Le bail", pageGarde });
     const creer = (livrableId: string | null) =>

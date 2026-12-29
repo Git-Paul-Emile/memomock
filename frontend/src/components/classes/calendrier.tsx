@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useModifications } from "@/context/modifications-context";
 import { apiPatch } from "@/lib/api";
 import { calendrierDepuisSaisie, lignesCalendrier } from "@/lib/calendrier";
 import type { Classe, ProfilPedagogique } from "@/types";
@@ -24,6 +25,11 @@ export function CalendrierClasse({
 }) {
   const [saisie, setSaisie] = React.useState<Record<string, string>>(classe.echeances ?? {});
   const [envoi, setEnvoi] = React.useState(false);
+  const lignes = profil ? lignesCalendrier(profil) : [];
+  const enregistre = calendrierDepuisSaisie(classe.echeances ?? {}, lignes);
+  const nouveau = calendrierDepuisSaisie(saisie, lignes);
+  const modifie = lignes.some(({ cle }) => enregistre[cle] !== nouveau[cle]);
+  useModifications(modifie);
   if (!profil) {
     return (
       <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
@@ -32,10 +38,6 @@ export function CalendrierClasse({
       </p>
     );
   }
-  const lignes = lignesCalendrier(profil);
-  const enregistre = calendrierDepuisSaisie(classe.echeances ?? {}, lignes);
-  const nouveau = calendrierDepuisSaisie(saisie, lignes);
-  const modifie = lignes.some(({ cle }) => enregistre[cle] !== nouveau[cle]);
 
   async function enregistrer(e: React.FormEvent) {
     e.preventDefault();

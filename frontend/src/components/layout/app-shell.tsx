@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { GraduationCap, LogOut, Menu } from "lucide-react";
 
 import { useAuth } from "@/context/auth-context";
+import { useQuitter } from "@/context/modifications-context";
 import { NavIcon } from "@/components/layout/nav-icon";
 import { APP_NAME, type ElementNavigation } from "@/lib/constants";
 import { cn, getInitials } from "@/lib/utils";
@@ -66,6 +67,7 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const { user, logout } = useAuth();
+  const quitter = useQuitter();
   const pathname = usePathname();
   const [menuOuvert, setMenuOuvert] = React.useState(false);
 
@@ -138,7 +140,12 @@ export function AppShell({
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onClick={logout}>
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={async () => {
+                  if (await quitter()) logout();
+                }}
+              >
                 <LogOut className="size-4" />
                 Se déconnecter
               </DropdownMenuItem>

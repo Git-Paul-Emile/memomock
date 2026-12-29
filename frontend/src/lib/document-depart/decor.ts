@@ -27,7 +27,8 @@ export const DECOR_VIDE: DecorGarde = {
   drapeau: false,
   logoDroite: null,
   cadre: "aucun",
-  couleur: COULEURS[0].valeur,
+  couleurCadre: COULEURS[0].valeur,
+  couleurFilets: COULEURS[0].valeur,
 };
 
 /** Distance du cadre au bord de la page, en points. */

@@ -38,6 +38,7 @@ import { PageGardeDeLaClasse } from "@/components/classes/page-garde-classe";
 import { ConsignesProfil } from "@/components/suivi/consignes-profil";
 import { useEncadrant } from "@/context/auth-context";
 import { useConfirmation } from "@/context/confirmation-context";
+import { useQuitter } from "@/context/modifications-context";
 import { useAvertissementFermeture } from "@/hooks/use-avertissement-fermeture";
 import { useEspaceEncadrant, useInvalidation, type EspaceEncadrant } from "@/hooks/use-donnees";
 import { apiDelete, apiPatch, apiPost } from "@/lib/api";
@@ -341,6 +342,8 @@ function DetailClasse({ id }: { id: string }) {
   const confirmer = useConfirmation();
   const router = useRouter();
   const [modifie, setModifie] = React.useState<Etudiant | null>(null);
+  const quitter = useQuitter();
+  const [onglet, setOnglet] = React.useState<string | null>(null);
   // Identifiant de l'étudiant ou de la classe en cours de suppression.
   const [suppression, setSuppression] = React.useState<string | null>(null);
   useAvertissementFermeture(suppression !== null);
@@ -351,6 +354,8 @@ function DetailClasse({ id }: { id: string }) {
   if (!classe) return <p className="text-sm text-destructive">Classe introuvable.</p>;
   const etudiants = data.etudiants.filter((e) => e.classeId === classe.id);
   const profil = data.profils.find((p) => p.id === classe.profilId);
+  // Choisi une seule fois : associer un profil ne doit pas faire changer d'onglet.
+  if (onglet === null) setOnglet(etudiants.length > 0 && !profil ? "profil" : "etudiants");
 
   async function retirerEtudiant(etudiant: Etudiant) {
     const nom = `${etudiant.prenom} ${etudiant.nom}`;
@@ -439,7 +444,12 @@ function DetailClasse({ id }: { id: string }) {
           </>
         }
       />
-      <Tabs defaultValue={etudiants.length > 0 && !profil ? "profil" : "etudiants"}>
+      <Tabs
+        value={onglet ?? "etudiants"}
+        onValueChange={async (v) => {
+          if (await quitter()) setOnglet(v);
+        }}
+      >
         <TabsList className="flex-wrap">
           <TabsTrigger value="etudiants">Étudiants</TabsTrigger>
           <TabsTrigger value="profil">Profil pédagogique</TabsTrigger>
@@ -539,7 +549,7 @@ function DetailClasse({ id }: { id: string }) {
           />
         </TabsContent>
         <TabsContent value="garde" className="mt-4">
-          <PageGardeDeLaClasse classe={classe} profil={profil} />
+          <PageGardeDeLaClasse classe={classe} classes={data.classes} profil={profil} />
         </TabsContent>
         <TabsContent value="groupes" className="mt-4">
           <OngletGroupes

@@ -29,6 +29,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { useEncadrant } from "@/context/auth-context";
 import { useConfirmation } from "@/context/confirmation-context";
+import { useModifications } from "@/context/modifications-context";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useInvalidation } from "@/hooks/use-donnees";
 import { lieuReglable } from "@/lib/analyse/cibles";
@@ -174,6 +175,9 @@ function Editeur({ id }: { id: string }) {
     return { profil, verrouille, classes, pages, catalogue };
   });
   const [brouillon, setBrouillon] = React.useState<Brouillon | null>(null);
+  // Dernière version enregistrée (ou de départ), pour savoir s'il reste des modifications.
+  const [reference, setReference] = React.useState("");
+  useModifications(brouillon !== null && JSON.stringify(brouillon) !== reference);
   const [ouvertes, setOuvertes] = React.useState<Set<string>>(new Set());
   const [erreurs, setErreurs] = React.useState<string[]>([]);
   const [enregistrement, setEnregistrement] = React.useState(false);
@@ -181,18 +185,18 @@ function Editeur({ id }: { id: string }) {
   // Initialisation du brouillon au premier chargement des données (et non à chaque rendu).
   if (data && brouillon === null) {
     const p = data.profil;
-    setBrouillon(
-      p
-        ? {
-            nom: p.nom,
-            niveau: p.niveau,
-            filiere: p.filiere,
-            regles: p.regles,
-            livrables: data.verrouille ? p.livrables : avecCorpsDuTexte(p.livrables),
-            plan: data.verrouille && !p.plan ? null : saisieDepuisPlan(p.plan),
-          }
-        : { ...VIDE, livrables: avecCorpsDuTexte(construireLivrables(data.pages)) }
-    );
+    const initial: Brouillon = p
+      ? {
+          nom: p.nom,
+          niveau: p.niveau,
+          filiere: p.filiere,
+          regles: p.regles,
+          livrables: data.verrouille ? p.livrables : avecCorpsDuTexte(p.livrables),
+          plan: data.verrouille && !p.plan ? null : saisieDepuisPlan(p.plan),
+        }
+      : { ...VIDE, livrables: avecCorpsDuTexte(construireLivrables(data.pages)) };
+    setBrouillon(initial);
+    setReference(JSON.stringify(initial));
   }
 
   if (isLoading || !brouillon)
@@ -329,11 +333,13 @@ function Editeur({ id }: { id: string }) {
           ...corps,
           encadrantId: encadrant.id,
         });
+        setReference(JSON.stringify(b));
         toast.success("Profil créé.");
         await invalider();
         router.replace(`/encadrant/profils/${cree.id}`);
       } else {
         await apiPatch<ProfilPedagogique>("profils", id, corps);
+        setReference(JSON.stringify(b));
         toast.success("Profil enregistré.");
         await invalider();
       }

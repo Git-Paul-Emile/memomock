@@ -535,7 +535,9 @@
       "drapeau": true,
       "logoDroite": null,
       "cadre": "double",
-      "couleur": "00693E",
+      "couleurCadre": "00693E",
+      "couleurFilets": "00693E",
+      "active": true,
       "updatedAt": "2026-11-10T09:00:00.000Z"
     }
   ],

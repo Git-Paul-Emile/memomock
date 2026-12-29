@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { AuthProvider } from "@/context/auth-context";
 import { ConfirmationProvider } from "@/context/confirmation-context";
+import { ModificationsProvider } from "@/context/modifications-context";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { BarreActivite } from "@/components/layout/barre-activite";
@@ -34,7 +35,9 @@ export function Providers({ children }: { children: ReactNode }) {
         <BarreActivite />
         <OfflineBanner />
         <TooltipProvider>
-          <ConfirmationProvider>{children}</ConfirmationProvider>
+          <ConfirmationProvider>
+            <ModificationsProvider>{children}</ModificationsProvider>
+          </ConfirmationProvider>
         </TooltipProvider>
         <Toaster richColors closeButton />
       </AuthProvider>

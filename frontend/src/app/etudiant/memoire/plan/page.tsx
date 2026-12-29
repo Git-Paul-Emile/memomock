@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useEtudiant } from "@/context/auth-context";
 import { useConfirmation } from "@/context/confirmation-context";
-import { useAvertissementFermeture } from "@/hooks/use-avertissement-fermeture";
+import { useModifications } from "@/context/modifications-context";
 import { useInvalidation, useSuiviEtudiant, type SuiviEtudiant } from "@/hooks/use-donnees";
 import {
   MemoireError,
@@ -47,7 +47,7 @@ function Formulaire({ suivi, profil }: { suivi: SuiviEtudiant; profil: ProfilPed
   const [modifie, setModifie] = React.useState(false);
   const [erreurs, setErreurs] = React.useState<string[]>([]);
   const [envoi, setEnvoi] = React.useState(false);
-  useAvertissementFermeture(modifie);
+  useModifications(modifie);
   const { plan } = profil;
 
   function modifier(changement: Partial<SaisieMemoire>) {

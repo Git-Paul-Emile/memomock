@@ -242,7 +242,8 @@ describe("images et décorations", () => {
       logoGauche: logo,
       drapeau: true,
       cadre: "double" as const,
-      couleur: "00693E",
+      couleurCadre: "00693E",
+      couleurFilets: "C2185B",
     };
     const plan = contenuDocument(profilDefaut);
     const demande = { profil: profilDefaut, plan, garde, decor, identite };
@@ -260,6 +261,7 @@ describe("images et décorations", () => {
     // Seule la première section, celle de la page de garde, a un cadre ; la suivante est numérotée.
     const [premiere, suite] = xml.split("</w:sectPr>");
     expect(premiere).toContain("w:pgBorders");
+    expect(premiere).toMatch(/<w:pBdr><w:top [^>]*C2185B/);
     expect(premiere).not.toContain("footerReference");
     expect(suite).not.toContain("w:pgBorders");
     expect(suite).toContain("footerReference");

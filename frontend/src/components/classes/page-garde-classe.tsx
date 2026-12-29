@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { FileDown, ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { Copy, FileDown, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ChoixCouleur } from "@/components/classes/choix-couleur";
 import { ApercuGarde } from "@/components/document/apercu-garde";
 import { ChoixModele } from "@/components/document/choix-modele";
 import { EnTeteOfficiel } from "@/components/document/en-tete-officiel";
@@ -11,14 +12,21 @@ import { Chargement } from "@/components/shared/chargement";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useEncadrant } from "@/context/auth-context";
 import { useConfirmation } from "@/context/confirmation-context";
+import { useModifications } from "@/context/modifications-context";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useInvalidation } from "@/hooks/use-donnees";
 import { aUnePageDeGarde, contenuDocument, profilExemple } from "@/lib/document-depart/contenu";
-import { COULEURS, DECOR_VIDE, LIBELLES_CADRE } from "@/lib/document-depart/decor";
+import { DECOR_VIDE, LIBELLES_CADRE } from "@/lib/document-depart/decor";
 import { LogoError, lireLogo } from "@/lib/document-depart/logo";
 import {
   CHAMP_MAX,
@@ -28,9 +36,11 @@ import {
 } from "@/lib/document-depart/page-garde";
 import { creerDocx } from "@/lib/document-depart/word";
 import {
-  chargerPageGarde,
+  chargerReglages,
   enregistrerPageGardeClasse,
-  supprimerPageGarde,
+  laisserChoisir,
+  memeReglage,
+  reprendreReglage,
   type SaisiePageGarde,
 } from "@/lib/pages-de-garde";
 import { telecharger } from "@/lib/stockage-fichiers";
@@ -132,17 +142,25 @@ function Formulaire({
   classe,
   profil,
   enregistree,
+  autres,
 }: {
   classe: Classe;
   profil: ProfilPedagogique | undefined;
   enregistree: PageGardeClasse | null;
+  // Réglages des autres classes de l'encadreur.
+  autres: { nom: string; reglage: PageGardeClasse }[];
 }) {
   const encadrant = useEncadrant();
-  const confirmer = useConfirmation();
   const invalider = useInvalidation();
-  const [saisie, setSaisie] = React.useState<SaisiePageGarde>(enregistree ?? VIDE);
+  const confirmer = useConfirmation();
+  const [saisie, setSaisie] = React.useState<SaisiePageGarde>(() =>
+    enregistree ? reprendreReglage(enregistree) : VIDE
+  );
   const [erreur, setErreur] = React.useState(false);
-  const [envoi, setEnvoi] = React.useState<"enregistrer" | "exemple" | null>(null);
+  const [envoi, setEnvoi] = React.useState<"enregistrer" | "exemple" | "laisser" | null>(null);
+  const enregistre = enregistree ? reprendreReglage(enregistree) : VIDE;
+  const modifie = !memeReglage(saisie, enregistre);
+  useModifications(modifie);
   const changer = (valeurs: Partial<SaisiePageGarde>) => setSaisie((s) => ({ ...s, ...valeurs }));
 
   const garde = {
@@ -192,23 +210,33 @@ function Formulaire({
     setEnvoi(null);
   }
 
-  async function retirer() {
-    const ok = await confirmer({
-      titre: "Laisser les étudiants choisir ?",
-      description:
-        "Vos réglages et vos logos seront supprimés. Chaque étudiant choisira son modèle et remplira son établissement.",
-      action: "Supprimer mes réglages",
-      destructive: true,
-    });
-    if (!ok) return;
+  async function laisser() {
+    setEnvoi("laisser");
     try {
-      await supprimerPageGarde(classe.id);
-      setSaisie(VIDE);
-      toast.success("Les étudiants choisissent de nouveau leur page de garde.");
+      await laisserChoisir(classe.id);
+      toast.success("Les étudiants choisissent leur page de garde. Vos réglages sont gardés.");
       await invalider();
     } catch {
-      toast.error("La suppression a échoué. Réessayez.");
+      toast.error("Le changement n'a pas été enregistré. Réessayez.");
     }
+    setEnvoi(null);
+  }
+
+  async function reprendre(classeId: string) {
+    const source = autres.find((a) => a.reglage.id === classeId);
+    if (!source) return;
+    const ok =
+      !modifie ||
+      (await confirmer({
+        titre: "Remplacer vos modifications ?",
+        description: `La page de « ${source.nom} » remplacera ce que vous venez de saisir et qui n'est pas enregistré.`,
+        action: "Remplacer",
+        destructive: true,
+      }));
+    if (!ok) return;
+    setSaisie(reprendreReglage(source.reglage));
+    setErreur(false);
+    toast.info(`Page de « ${source.nom} » recopiée. Vérifiez-la, puis enregistrez.`);
   }
 
   return (
@@ -221,9 +249,11 @@ function Formulaire({
         <CardHeader>
           <CardTitle className="text-base">Page de garde de la classe</CardTitle>
           <CardDescription>
-            {enregistree
+            {enregistree?.active
               ? "Vos étudiants la reçoivent dans leur document de départ. Vous pouvez la modifier à tout moment."
-              : "Facultatif. Tant que vous n'enregistrez rien, chaque étudiant choisit son modèle."}
+              : enregistree
+                ? "En ce moment, chaque étudiant choisit son modèle. Vos réglages sont gardés : enregistrez-les pour les utiliser de nouveau."
+                : "Facultatif. Tant que vous n'enregistrez rien, chaque étudiant choisit son modèle."}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -232,6 +262,23 @@ function Formulaire({
               Le profil de cette classe ne demande pas de page de garde : elle ne sera pas ajoutée
               au document des étudiants.
             </p>
+          )}
+          {autres.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button type="button" variant="outline">
+                  <Copy className="size-4" />
+                  Reprendre la page d&apos;une autre classe
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                {autres.map(({ nom, reglage }) => (
+                  <DropdownMenuItem key={reglage.id} onSelect={() => reprendre(reglage.id)}>
+                    {nom}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
@@ -293,7 +340,7 @@ function Formulaire({
               <Label htmlFor="garde-drapeau">Ajouter le drapeau du Sénégal</Label>
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-4">
             <fieldset>
               <legend className="mb-2 text-sm font-medium">Cadre autour de la page</legend>
               <div className="flex flex-wrap gap-4 text-sm">
@@ -312,29 +359,20 @@ function Formulaire({
                 ))}
               </div>
             </fieldset>
-            <fieldset>
-              <legend className="mb-2 text-sm font-medium">Couleur du cadre et des filets</legend>
-              <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
-                {COULEURS.map(({ valeur, nom }) => (
-                  <label key={valeur} className="flex cursor-pointer items-center gap-2">
-                    <input
-                      type="radio"
-                      name="couleur"
-                      value={valeur}
-                      checked={saisie.couleur === valeur}
-                      onChange={() => changer({ couleur: valeur })}
-                      style={{ accentColor: `#${valeur}` }}
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="size-3 rounded-sm"
-                      style={{ background: `#${valeur}` }}
-                    />
-                    {nom}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            {saisie.cadre !== "aucun" && (
+              <ChoixCouleur
+                id="couleur-cadre"
+                libelle="Couleur du cadre"
+                valeur={saisie.couleurCadre}
+                onChange={(couleurCadre) => changer({ couleurCadre })}
+              />
+            )}
+            <ChoixCouleur
+              id="couleur-filets"
+              libelle="Couleur des traits autour du thème"
+              valeur={saisie.couleurFilets}
+              onChange={(couleurFilets) => changer({ couleurFilets })}
+            />
           </div>
           <ChoixModele
             valeur={saisie.modele}
@@ -343,10 +381,15 @@ function Formulaire({
             textes={textes}
             onChange={(m) => changer({ modele: m })}
           />
+          {modifie && (
+            <p className="text-sm text-muted-foreground">Modifications non enregistrées.</p>
+          )}
           <div className="flex flex-wrap gap-3">
             <Button type="submit" disabled={envoi !== null}>
               {envoi === "enregistrer" && <Loader2 className="size-4 animate-spin" />}
-              Enregistrer la page de garde
+              {enregistree && !enregistree.active
+                ? "Enregistrer et utiliser cette page"
+                : "Enregistrer la page de garde"}
             </Button>
             {profil && (
               <Button
@@ -360,11 +403,12 @@ function Formulaire({
                 ) : (
                   <FileDown className="size-4" />
                 )}
-                Télécharger un exemple
+                Télécharger le modèle
               </Button>
             )}
-            {enregistree && (
-              <Button type="button" variant="ghost" disabled={envoi !== null} onClick={retirer}>
+            {enregistree?.active && (
+              <Button type="button" variant="ghost" disabled={envoi !== null} onClick={laisser}>
+                {envoi === "laisser" && <Loader2 className="size-4 animate-spin" />}
                 Laisser les étudiants choisir
               </Button>
             )}
@@ -382,16 +426,30 @@ function Formulaire({
 /** Page de garde commune à la classe : modifiable à tout moment, même après des dépôts. */
 export function PageGardeDeLaClasse({
   classe,
+  classes,
   profil,
 }: {
   classe: Classe;
+  // Toutes les classes de l'encadreur, celle-ci comprise.
+  classes: Classe[];
   profil: ProfilPedagogique | undefined;
 }) {
-  const { data, isLoading, error } = useApiResource(["page-garde", classe.id], () =>
-    chargerPageGarde(classe.id)
+  const { data, isLoading, error } = useApiResource(
+    ["reglages-garde", classes.map((c) => c.id)],
+    () => chargerReglages(classes.map((c) => c.id))
   );
   if (isLoading) return <Chargement />;
   if (error || data === undefined)
     return <p className="text-sm text-destructive">{error ?? "Chargement impossible."}</p>;
-  return <Formulaire classe={classe} profil={profil} enregistree={data} />;
+  return (
+    <Formulaire
+      classe={classe}
+      profil={profil}
+      enregistree={data.find((r) => r.id === classe.id) ?? null}
+      autres={classes.flatMap(({ id, nom }) => {
+        const reglage = id !== classe.id && data.find((r) => r.id === id);
+        return reglage ? [{ nom, reglage }] : [];
+      })}
+    />
+  );
 }

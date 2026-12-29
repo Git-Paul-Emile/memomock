@@ -17,6 +17,8 @@ export interface DemandeConfirmation {
   description: string;
   // Verbe de l'action (« Supprimer », « Remplacer »...).
   action: string;
+  // Texte du bouton de refus (« Annuler » par défaut).
+  refus?: string;
   // Vrai pour une action qui supprime ou remplace des données.
   destructive?: boolean;
 }
@@ -70,7 +72,7 @@ export function ConfirmationProvider({ children }: { children: React.ReactNode }
           </DialogHeader>
           <DialogFooter>
             <Button ref={annuler} variant="outline" onClick={() => repondre(false)}>
-              Annuler
+              {demande?.refus ?? "Annuler"}
             </Button>
             <Button
               variant={demande?.destructive ? "destructive" : "default"}

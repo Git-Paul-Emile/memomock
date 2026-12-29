@@ -230,7 +230,7 @@ function pageDeGardeXml(
       paragraphe(
         passage(textes[l.champ], taille(tailleLigne(l, textes[l.champ]) * echelle)),
         style("Pagedegarde") +
-          filetsXml(l.filets, couleurSure(decor.couleur)) +
+          filetsXml(l.filets, couleurSure(decor.couleurFilets)) +
           `<w:spacing w:before="${Math.round(l.avant * 20 * echelle)}"/>` +
           // Un cadre dépasse du texte : il est ramené dans les marges.
           (l.filets === "cadre" ? '<w:ind w:left="240" w:right="240" w:firstLine="0"/>' : "") +
@@ -244,10 +244,10 @@ function pageDeGardeXml(
 const modeleDe = (garde: PageGarde) =>
   MODELES_GARDE.find((m) => m.id === garde.modele) ?? MODELES_GARDE[0];
 
-function cadreXml({ cadre, couleur }: DecorGarde): string {
+function cadreXml({ cadre, couleurCadre }: DecorGarde): string {
   if (cadre === "aucun") return "";
   const trait = (cote: string) =>
-    `<w:${cote} w:val="${cadre === "double" ? "double" : "single"}" w:sz="12" w:space="${MARGE_CADRE}" w:color="${couleurSure(couleur)}"/>`;
+    `<w:${cote} w:val="${cadre === "double" ? "double" : "single"}" w:sz="12" w:space="${MARGE_CADRE}" w:color="${couleurSure(couleurCadre)}"/>`;
   return `<w:pgBorders w:offsetFrom="page">${["top", "left", "bottom", "right"].map(trait).join("")}</w:pgBorders>`;
 }
 

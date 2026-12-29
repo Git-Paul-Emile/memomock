@@ -329,16 +329,21 @@ export interface DecorGarde {
   drapeau: boolean;
   logoDroite: ImageGarde | null;
   cadre: CadrePage;
-  // Couleur des filets et du cadre, « RRGGBB ».
-  couleur: string;
+  // « RRGGBB ».
+  couleurCadre: string;
+  // Traits autour du thème et sous l'établissement, selon le modèle.
+  couleurFilets: string;
 }
 
 /**
  * Page de garde fixée par l'encadreur pour une classe. Rangée à part de la classe, car ses images
- * sont lourdes et les classes sont chargées partout. Absente : chaque étudiant choisit la sienne.
+ * sont lourdes et les classes sont chargées partout. Absente ou inactive : chaque étudiant choisit la
+ * sienne.
  */
 export interface PageGardeClasse extends Omit<PageGarde, "formateur" | "annee">, DecorGarde {
   id: string; // = classeId
+  // Faux : l'encadreur laisse les étudiants choisir, mais garde ses réglages.
+  active: boolean;
   updatedAt: string;
 }
 
