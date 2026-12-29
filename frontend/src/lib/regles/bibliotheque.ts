@@ -29,29 +29,29 @@ export const NORMES_BIBLIOGRAPHIQUES: readonly ChoixParametre[] = [
     valeur: "APA 7",
     libelle: "APA 7",
     description:
-      "7e édition de l'American Psychological Association. Citation auteur-date dans le texte, (Dupont, 2019), et bibliographie par ordre alphabétique. Courante en psychologie, éducation, gestion et sciences sociales.",
-    exemple: "Dupont, J. (2019). Gérer un projet numérique. Éditions du Savoir.",
+      "7e édition de l'American Psychological Association. Citation auteur-date dans le texte, (Diallo, 2019), et bibliographie par ordre alphabétique. Courante en psychologie, éducation, gestion et sciences sociales.",
+    exemple: "Diallo, A. (2019). Gérer un projet numérique. Éditions du Savoir.",
   },
   {
     valeur: "ISO 690",
     libelle: "ISO 690",
     description:
       "Norme internationale, courante dans les universités francophones. Elle fixe les éléments d'une référence et leur ordre, mais laisse le choix de la ponctuation et du mode de citation (auteur-date, numéros ou notes) : gardez la même présentation partout.",
-    exemple: "DUPONT, Jean. Gérer un projet numérique. Paris : Éditions du Savoir, 2019.",
+    exemple: "DIALLO, Aïda. Gérer un projet numérique. Dakar : Éditions du Savoir, 2019.",
   },
   {
     valeur: "Vancouver",
     libelle: "Vancouver",
     description:
       "Norme des revues médicales. Les sources sont numérotées dans leur ordre d'apparition, (1), et la bibliographie suit cet ordre, pas l'ordre alphabétique. Courante en médecine et en santé.",
-    exemple: "1. Dupont J. Gérer un projet numérique. Paris: Éditions du Savoir; 2019.",
+    exemple: "1. Diallo A. Gérer un projet numérique. Dakar: Éditions du Savoir; 2019.",
   },
   {
     valeur: "IEEE",
     libelle: "IEEE",
     description:
       "Norme de l'Institute of Electrical and Electronics Engineers. Numéros entre crochets, [1], dans l'ordre d'apparition ; la bibliographie suit cet ordre. Courante en informatique, électronique et ingénierie.",
-    exemple: "[1] J. Dupont, Gérer un projet numérique. Paris: Éditions du Savoir, 2019.",
+    exemple: "[1] A. Diallo, Gérer un projet numérique. Dakar: Éditions du Savoir, 2019.",
   },
 ];
 

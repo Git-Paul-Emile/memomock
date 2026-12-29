@@ -15,7 +15,7 @@ describe("segmentation", () => {
   it("détecte la page de garde avant le premier titre", () => {
     const garde = section("STR-PAGE-GARDE");
     expect(garde.trouvee).toBe(true);
-    expect(garde.texte).toContain("Année académique 2025-2026");
+    expect(garde.texte).toContain("Année académique 2026-2027");
     expect(garde.texte).not.toContain("Dédicace");
   });
 
@@ -37,7 +37,7 @@ describe("segmentation", () => {
   });
 
   it("repère bibliographie, annexes et listes ; signale une partie absente", () => {
-    expect(section("STR-BIBLIO").texte).toContain("Dupont, J. (2019)");
+    expect(section("STR-BIBLIO").texte).toContain("Diallo, A. (2019)");
     expect(section("STR-ANNEXES").trouvee).toBe(true);
     expect(section("STR-LISTES").texte).toContain("IA : Intelligence artificielle");
     expect(segmenter("## Introduction\nTexte.", ["STR-CONCLUSION"])[0].trouvee).toBe(false);

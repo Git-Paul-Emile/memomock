@@ -299,6 +299,18 @@ export interface PartiePlan {
 export type PlanCorps =
   { type: "libre"; min: number; max: number } | { type: "impose"; parties: PartiePlan[] };
 
+export type ModelePageGarde = "classique" | "sobre" | "filets";
+
+/** Informations de la page de garde, pour le document de départ (lib/document-depart). */
+export interface PageGarde {
+  modele: ModelePageGarde;
+  etablissement: string;
+  // Faculté, département ou école ; facultatif.
+  departement: string;
+  formateur: string;
+  annee: string;
+}
+
 /** Mémoire d'un étudiant (un seul par étudiant). */
 export interface Memoire {
   id: string; // = etudiantId
@@ -306,6 +318,8 @@ export interface Memoire {
   theme: string;
   // Chapitres choisis en plan libre ; vide en plan imposé (ils viennent du profil).
   parties: PartiePlan[];
+  // Absent tant que l'étudiant n'a pas créé son document de départ.
+  pageGarde?: PageGarde;
   createdAt: string;
   updatedAt: string;
 }

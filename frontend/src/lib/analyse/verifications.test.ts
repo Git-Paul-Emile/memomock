@@ -305,18 +305,18 @@ describe("vérifications des citations", () => {
     expect(
       verifier(
         "CIT-DIRECTES",
-        "Il affirme « la recherche avance lentement mais sûrement » (Dupont, 2019, p. 4)."
+        "Il affirme « la recherche avance lentement mais sûrement » (Diallo, 2019, p. 4)."
       ).statut
     ).toBe("respectee");
   });
 
   it("vérifie la correspondance texte / bibliographie", () => {
     expect(verifier("CIT-CORRESPONDANCE", MEMOIRE).statut).toBe("respectee");
-    const absent = MEMOIRE.replace("Selon Dupont (2019)", "Selon Durand (2020)");
+    const absent = MEMOIRE.replace("Selon Diallo (2019)", "Selon Sarr (2020)");
     const s2 = segmenter(absent, ["STR-BIBLIO"]);
     expect(
       erreurs(verifier("CIT-CORRESPONDANCE", absent, { texteComplet: absent, sections: s2 }))[0]
-    ).toContain("Durand");
+    ).toContain("Sarr");
   });
 
   it("vérifie la norme choisie et les années", () => {
@@ -327,24 +327,24 @@ describe("vérifications des citations", () => {
     expect(
       verifier(
         "CIT-NORME",
-        "## Bibliographie\nDUPONT, Jean. Titre du livre. Paris : Éditeur, 2019.",
+        "## Bibliographie\nDIALLO, Aïda. Titre du livre. Dakar : Éditeur, 2019.",
         { parametres: { norme: "APA 7" } }
       ).statut
     ).toBe("non_respectee");
     expect(
       verifier(
         "CIT-NORME",
-        "## Bibliographie\nDUPONT, Jean. Titre du livre. Paris : Éditeur, 2019.",
+        "## Bibliographie\nDIALLO, Aïda. Titre du livre. Dakar : Éditeur, 2019.",
         { parametres: { norme: "ISO 690" } }
       ).statut
     ).toBe("respectee");
     expect(
-      verifier("CIT-NORME", "## Bibliographie\nDupont, J. (2019). Titre du livre. Éditeur.", {
+      verifier("CIT-NORME", "## Bibliographie\nDiallo, A. (2019). Titre du livre. Éditeur.", {
         parametres: { norme: "APA 7" },
       }).statut
     ).toBe("respectee");
     expect(
-      verifier("CIT-NORME", "## Bibliographie\n[1] J. Dupont, « Titre », Revue, 2019.", {
+      verifier("CIT-NORME", "## Bibliographie\n[1] A. Diallo, « Titre », Revue, 2019.", {
         parametres: { norme: "IEEE" },
       }).statut
     ).toBe("respectee");

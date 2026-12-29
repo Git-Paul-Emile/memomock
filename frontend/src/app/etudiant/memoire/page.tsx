@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, FileUp, Pencil } from "lucide-react";
+import { BookOpen, FileDown, FileUp, Pencil } from "lucide-react";
 
 import { Chargement } from "@/components/shared/chargement";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -49,12 +49,20 @@ export default function MonMemoirePage() {
           <Avancement
             suivi={{ ...data, profil }}
             action={
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/etudiant/memoire/plan">
-                  <Pencil className="size-4" />
-                  Modifier le thème et le plan
-                </Link>
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" asChild>
+                  <Link href="/etudiant/document">
+                    <FileDown className="size-4" />
+                    Document de départ
+                  </Link>
+                </Button>
+                <Button variant="outline" size="sm" asChild>
+                  <Link href="/etudiant/memoire/plan">
+                    <Pencil className="size-4" />
+                    Modifier le thème et le plan
+                  </Link>
+                </Button>
+              </div>
             }
           />
           <ListeLivrables suivi={{ ...data, profil }} />

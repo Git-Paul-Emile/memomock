@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { ChoixLieu } from "@/components/regles/choix-lieu";
 import { DescriptionChoix, InfoVerification } from "@/components/regles/fiche-regle";
 import { PlanDuCorps } from "@/components/regles/plan-corps";
+import { BoutonDocumentExemple } from "@/components/document/bouton-document-exemple";
 import { Chargement } from "@/components/shared/chargement";
 import { InfoBulle } from "@/components/shared/info-bulle";
 import { PageHeader } from "@/components/shared/page-header";
@@ -368,20 +369,23 @@ function Editeur({ id }: { id: string }) {
           title={creation ? "Nouveau profil pédagogique" : brouillon.nom || "Profil pédagogique"}
           description="Choisissez les pages attendues (les livrables suivis dans le Kanban), le plan du corps et les règles appliquées."
           actions={
-            !verrouille && (
-              <>
-                {!creation && data.classes.length === 0 && (
-                  <Button variant="outline" onClick={supprimer}>
-                    <Trash2 className="size-4" />
-                    Supprimer
+            <>
+              {data.profil && <BoutonDocumentExemple profil={data.profil} />}
+              {!verrouille && (
+                <>
+                  {!creation && data.classes.length === 0 && (
+                    <Button variant="outline" onClick={supprimer}>
+                      <Trash2 className="size-4" />
+                      Supprimer
+                    </Button>
+                  )}
+                  <Button onClick={enregistrer} disabled={enregistrement}>
+                    <Save className="size-4" />
+                    Enregistrer
                   </Button>
-                )}
-                <Button onClick={enregistrer} disabled={enregistrement}>
-                  <Save className="size-4" />
-                  Enregistrer
-                </Button>
-              </>
-            )
+                </>
+              )}
+            </>
           }
         />
       </div>

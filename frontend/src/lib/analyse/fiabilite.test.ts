@@ -170,7 +170,8 @@ describe("page de garde déposée seule", () => {
     numerotationPages: false,
     partTitresStyles: null,
   } as MiseEnForme;
-  const texte = "Université de Dakar\nMémoire de Master\nAnnée académique 2025-2026";
+  const texte =
+    "Université Cheikh Anta Diop de Dakar\nMémoire de Master\nAnnée académique 2026-2027";
   const options = ["PRE-FORMAT", "PRE-MARGES", "PRE-POLICE", "PRE-INTERLIGNE", "PRE-ALIGNEMENT"];
   options.push("PRE-ESPACEMENT", "PRE-RETRAIT", "PRE-PAGINATION", "LAN-SIGLES");
   const profil = profilDeTest(["STR-PAGE-GARDE", "STR-CONCLUSION", ...options]);

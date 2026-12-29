@@ -16,6 +16,7 @@
  */
 
 import type { ConstatAConfirmer, ReponseAnalyse, RequeteAnalyse } from "@/lib/ia/contrats";
+import { consignesOubliees } from "@/lib/document-depart/consignes";
 import { PARTIES_RECONNUES, pageParDefaut } from "@/lib/pages/bibliotheque";
 import { consigneRegle, critereRegle } from "@/lib/regles/consignes";
 import { livrablesSuivis, nomLivrable, reglesDuProfil } from "@/lib/regles/profil";
@@ -463,6 +464,23 @@ export async function analyserDepot(
         explication: `Votre plan prévoit « ${livrable.nom} ». Ce chapitre a été reconnu par son numéro.`,
         recommandation:
           "Utilisez le même titre dans le document et dans votre plan : corrigez celui qui n'est pas à jour.",
+        source: "locale",
+      });
+      continue;
+    }
+    const oubliees = consignesOubliees(texte.slice(section.debut, section.fin));
+    if (oubliees.length > 0) {
+      const n = oubliees.length;
+      resultats.push({
+        regleId: REGLE_PAGE,
+        livrableId: livrable.id,
+        statut: "non_respectee",
+        erreur: `${n} consigne${n > 1 ? "s" : ""} du document de départ ${n > 1 ? "sont restées" : "est restée"} dans le texte.`,
+        extrait: oubliees[0],
+        explication:
+          "Le document de départ contient des consignes entre crochets, à la place du texte à écrire.",
+        recommandation:
+          "Remplacez chaque consigne par votre texte, ou supprimez-la. Pour un sommaire ou une liste : clic droit, puis « Mettre à jour les champs ».",
         source: "locale",
       });
       continue;

@@ -173,12 +173,12 @@ describe("analyse par chapitre", () => {
       const s = r.sections.find((x) => x.livrableId === id)!;
       return s.trouvee ? MEMOIRE.slice(s.debut, s.fin) : null;
     };
-    expect(texte("ch1")).toContain("Selon Dupont");
+    expect(texte("ch1")).toContain("Selon Diallo");
     expect(texte("ch1")).toContain("Ce chapitre a présenté l'existant.");
     expect(texte("ch1")).not.toContain("architecture en couches");
     expect(texte("ch2")).toContain("architecture en couches");
     expect(texte("ch2")).not.toContain("Nous avons conçu");
-    expect(texte("STR-INTRO")).not.toContain("Selon Dupont");
+    expect(texte("STR-INTRO")).not.toContain("Selon Diallo");
     // Le résumé, hors de ce profil, est rattaché à l'ensemble du document.
     expect(lieux(r, "LAN-ORTHOGRAPHE").filter((id) => id !== LIVRABLE_DOCUMENT)).toEqual([
       "STR-INTRO",

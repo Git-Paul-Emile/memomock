@@ -121,7 +121,7 @@ describe("moteur d'analyse", () => {
     const r = await analyserDepot(
       {
         depot: { type: "partiel", livrableId: "STR-BIBLIO", miseEnForme: null },
-        texte: "## Bibliographie\nDupont, J. (2019). Titre. Éditeur.",
+        texte: "## Bibliographie\nDiallo, A. (2019). Titre. Éditeur.",
         profil,
       },
       vi.fn()

@@ -48,6 +48,7 @@ export const NAV_ENCADRANT: readonly ElementNavigation[] = [
 
 export const NAV_ETUDIANT: readonly ElementNavigation[] = [
   { href: "/etudiant/memoire", label: "Mon mémoire", icon: "BookOpen" },
+  { href: "/etudiant/document", label: "Document de départ", icon: "FileDown" },
   { href: "/etudiant/suivi", label: "Mon suivi", icon: "FolderKanban" },
   { href: "/etudiant/depot", label: "Déposer un document", icon: "Upload" },
   { href: "/etudiant/commentaires", label: "Commentaires", icon: "MessageSquareText" },

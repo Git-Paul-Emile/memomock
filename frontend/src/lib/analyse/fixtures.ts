@@ -10,11 +10,11 @@ import {
 
 /** Texte d'un mémoire fictif, au format produit par l'extraction .docx (titres en « ## »). */
 export const MEMOIRE = [
-  "Université de Dakar",
+  "Université Cheikh Anta Diop de Dakar",
   "Mémoire de Master en Informatique",
   "Plateforme de suivi des mémoires",
-  "Présenté par Awa Ba, sous la direction de M. Diop",
-  "Année académique 2025-2026",
+  "Présenté par Awa Ba, sous la direction de Mme Sow",
+  "Année académique 2026-2027",
   "## Dédicace",
   "À ma famille.",
   "## Résumé",
@@ -31,7 +31,7 @@ export const MEMOIRE = [
   "## Introduction générale",
   "Le suivi des mémoires reste difficile. Notre problématique est la suivante : comment assister l'encadreur ? Nous formulons l'hypothèse qu'un outil automatisé aide. L'objectif est de concevoir cet outil.",
   "## Chapitre 1 : État de l'art",
-  "Selon Dupont (2019), les outils existants sont limités. Les systèmes d'IA progressent.",
+  "Selon Diallo (2019), les outils existants sont limités. Les systèmes d'IA progressent.",
   "Figure 1 : Architecture générale",
   "Source : auteur",
   "## Conclusion",
@@ -42,8 +42,8 @@ export const MEMOIRE = [
   "## Conclusion générale",
   "Nous avons conçu une plateforme qui répond à la problématique posée.",
   "## Bibliographie",
-  "Dupont, J. (2019). Les outils de suivi académique. Éditions Savoirs.",
-  "Martin, P. Titre sans date de publication. Éditeur inconnu.",
+  "Diallo, A. (2019). Les outils de suivi académique. Éditions Savoirs.",
+  "Ndour, P. Titre sans date de publication. Éditeur inconnu.",
   "## Annexes",
   "Annexe 1 : questionnaire",
 ].join("\n");

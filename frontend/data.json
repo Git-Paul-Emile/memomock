@@ -539,7 +539,14 @@
         }
       ],
       "createdAt": "2026-11-06T09:00:00.000Z",
-      "updatedAt": "2026-11-06T09:00:00.000Z"
+      "updatedAt": "2026-11-06T09:00:00.000Z",
+      "pageGarde": {
+        "modele": "classique",
+        "etablissement": "Université Cheikh Anta Diop de Dakar",
+        "departement": "Faculté des Sciences et Techniques",
+        "formateur": "Mariama Sow",
+        "annee": "2026-2027"
+      }
     },
     {
       "id": "etu-moussa-diop",
@@ -834,11 +841,11 @@
   "contenus-depots": [
     {
       "id": "depot-awa-1",
-      "texte": "Université de Dakar\nMémoire de Master en Informatique\nPlateforme de suivi des mémoires\nPrésenté par Awa Ba, sous la direction de M. Diop\nAnnée académique 2025-2026\n## Dédicace\nÀ ma famille.\n## Résumé\nCe travail propose une plateforme de suivi des travaux académiques.\nMots-clés : suivi, mémoire, analyse, intelligence artificielle\n## Abstract\nThis work proposes a platform for academic follow-up.\n## Sommaire\nIntroduction générale\t1\nChapitre 1 : État de l'art\t3\nConclusion générale\t30\n## Liste des sigles et abréviations\nIA : Intelligence artificielle\n## Introduction générale\nLe suivi des mémoires reste difficile. Notre problématique est la suivante : comment assister l'encadreur ? Nous formulons l'hypothèse qu'un outil automatisé aide. L'objectif est de concevoir cet outil.\n## Chapitre 1 : État de l'art\nSelon Dupont (2019), les outils existants sont limités. Les systèmes d'IA progressent.\nFigure 1 : Architecture générale\nSource : auteur\n## Conclusion\nCe chapitre a présenté l'existant.\n## Chapitre 2 : Conception\nJe propose une architecture en couches pour le LMS de l'université. Nous la décrivons ici en détail avec ses composants principaux et leurs interactions.\nFigure 3 : Modèle de données\n## Conclusion générale\nNous avons conçu une plateforme qui répond à la problématique posée.\n## Bibliographie\nDupont, J. (2019). Les outils de suivi académique. Éditions Savoirs.\nMartin, P. Titre sans date de publication. Éditeur inconnu.\n## Annexes\nAnnexe 1 : questionnaire"
+      "texte": "Université Cheikh Anta Diop de Dakar\nMémoire de Master en Informatique\nPlateforme de suivi des mémoires\nPrésenté par Awa Ba, sous la direction de Mme Sow\nAnnée académique 2026-2027\n## Dédicace\nÀ ma famille.\n## Résumé\nCe travail propose une plateforme de suivi des travaux académiques.\nMots-clés : suivi, mémoire, analyse, intelligence artificielle\n## Abstract\nThis work proposes a platform for academic follow-up.\n## Sommaire\nIntroduction générale\t1\nChapitre 1 : État de l'art\t3\nConclusion générale\t30\n## Liste des sigles et abréviations\nIA : Intelligence artificielle\n## Introduction générale\nLe suivi des mémoires reste difficile. Notre problématique est la suivante : comment assister l'encadreur ? Nous formulons l'hypothèse qu'un outil automatisé aide. L'objectif est de concevoir cet outil.\n## Chapitre 1 : État de l'art\nSelon Diallo (2019), les outils existants sont limités. Les systèmes d'IA progressent.\nFigure 1 : Architecture générale\nSource : auteur\n## Conclusion\nCe chapitre a présenté l'existant.\n## Chapitre 2 : Conception\nJe propose une architecture en couches pour le LMS de l'université. Nous la décrivons ici en détail avec ses composants principaux et leurs interactions.\nFigure 3 : Modèle de données\n## Conclusion générale\nNous avons conçu une plateforme qui répond à la problématique posée.\n## Bibliographie\nDiallo, A. (2019). Les outils de suivi académique. Éditions Savoirs.\nNdour, P. Titre sans date de publication. Éditeur inconnu.\n## Annexes\nAnnexe 1 : questionnaire"
     },
     {
       "id": "depot-awa-2",
-      "texte": "Université de Dakar\nMémoire de Master en Informatique\nPlateforme de suivi des mémoires\nPrésenté par Awa Ba, sous la direction de M. Diop\nAnnée académique 2025-2026\n## Dédicace\nÀ ma famille.\n## Résumé\nCe travail propose une plateforme de suivi des travaux académiques.\nMots-clés : suivi, mémoire, analyse, intelligence artificielle\n## Abstract\nThis work proposes a platform for academic follow-up.\n## Sommaire\nIntroduction générale\t1\nChapitre 1 : État de l'art\t3\nConclusion générale\t30\n## Liste des sigles et abréviations\nIA : Intelligence artificielle\n## Introduction générale\nLe suivi des mémoires reste difficile. Notre problématique est la suivante : comment assister l'encadreur ? Nous formulons l'hypothèse qu'un outil automatisé aide. L'objectif est de concevoir cet outil.\n## Chapitre 1 : État de l'art\nSelon Dupont (2019), les outils existants sont limités. Les systèmes d'IA progressent.\nFigure 1 : Architecture générale\nSource : auteur\n## Conclusion\nCe chapitre a présenté l'existant.\n## Chapitre 2 : Conception\nNous proposons une architecture en couches pour le LMS de l'université. Nous la décrivons ici en détail avec ses composants principaux et leurs interactions.\nFigure 2 : Modèle de données\nSource : auteur\n## Conclusion générale\nNous avons conçu une plateforme qui répond à la problématique posée.\n## Bibliographie\nDupont, J. (2019). Les outils de suivi académique. Éditions Savoirs.\nMartin, P. Titre sans date de publication. Éditeur inconnu.\n## Annexes\nAnnexe 1 : questionnaire"
+      "texte": "Université Cheikh Anta Diop de Dakar\nMémoire de Master en Informatique\nPlateforme de suivi des mémoires\nPrésenté par Awa Ba, sous la direction de Mme Sow\nAnnée académique 2026-2027\n## Dédicace\nÀ ma famille.\n## Résumé\nCe travail propose une plateforme de suivi des travaux académiques.\nMots-clés : suivi, mémoire, analyse, intelligence artificielle\n## Abstract\nThis work proposes a platform for academic follow-up.\n## Sommaire\nIntroduction générale\t1\nChapitre 1 : État de l'art\t3\nConclusion générale\t30\n## Liste des sigles et abréviations\nIA : Intelligence artificielle\n## Introduction générale\nLe suivi des mémoires reste difficile. Notre problématique est la suivante : comment assister l'encadreur ? Nous formulons l'hypothèse qu'un outil automatisé aide. L'objectif est de concevoir cet outil.\n## Chapitre 1 : État de l'art\nSelon Diallo (2019), les outils existants sont limités. Les systèmes d'IA progressent.\nFigure 1 : Architecture générale\nSource : auteur\n## Conclusion\nCe chapitre a présenté l'existant.\n## Chapitre 2 : Conception\nNous proposons une architecture en couches pour le LMS de l'université. Nous la décrivons ici en détail avec ses composants principaux et leurs interactions.\nFigure 2 : Modèle de données\nSource : auteur\n## Conclusion générale\nNous avons conçu une plateforme qui répond à la problématique posée.\n## Bibliographie\nDiallo, A. (2019). Les outils de suivi académique. Éditions Savoirs.\nNdour, P. Titre sans date de publication. Éditeur inconnu.\n## Annexes\nAnnexe 1 : questionnaire"
     },
     {
       "id": "depot-moussa-1",
@@ -855,35 +862,35 @@
           "livrableId": "STR-PAGE-GARDE",
           "trouvee": true,
           "debut": 0,
-          "fin": 164,
+          "fin": 181,
           "titre": null
         },
         {
           "livrableId": "STR-DEDICACES",
           "trouvee": true,
-          "debut": 164,
-          "fin": 190,
+          "debut": 181,
+          "fin": 207,
           "titre": "Dédicace"
         },
         {
           "livrableId": "STR-RESUME",
           "trouvee": true,
-          "debut": 190,
-          "fin": 397,
+          "debut": 207,
+          "fin": 414,
           "titre": "Résumé"
         },
         {
           "livrableId": "STR-MOTS-CLES",
           "trouvee": true,
-          "debut": 268,
-          "fin": 330,
+          "debut": 285,
+          "fin": 347,
           "titre": "Mots-clés : suivi, mémoire, analyse, intelligence artificielle"
         },
         {
           "livrableId": "STR-SOMMAIRE",
           "trouvee": true,
-          "debut": 397,
-          "fin": 485,
+          "debut": 414,
+          "fin": 502,
           "titre": "Sommaire"
         },
         {
@@ -896,57 +903,57 @@
         {
           "livrableId": "STR-LISTES",
           "trouvee": true,
-          "debut": 485,
-          "fin": 552,
+          "debut": 502,
+          "fin": 569,
           "titre": "Liste des sigles et abréviations"
         },
         {
           "livrableId": "STR-INTRO",
           "trouvee": true,
-          "debut": 552,
-          "fin": 780,
+          "debut": 569,
+          "fin": 797,
           "titre": "Introduction générale"
         },
         {
           "livrableId": "STR-CONCLUSION",
           "trouvee": true,
-          "debut": 1205,
-          "fin": 1297,
+          "debut": 1222,
+          "fin": 1314,
           "titre": "Conclusion générale"
         },
         {
           "livrableId": "STR-BIBLIO",
           "trouvee": true,
-          "debut": 1297,
-          "fin": 1443,
+          "debut": 1314,
+          "fin": 1459,
           "titre": "Bibliographie"
         },
         {
           "livrableId": "STR-ANNEXES",
           "trouvee": true,
-          "debut": 1443,
-          "fin": 1478,
+          "debut": 1459,
+          "fin": 1494,
           "titre": "Annexes"
         },
         {
           "livrableId": "STR-DEVELOPPEMENT",
           "trouvee": true,
-          "debut": 780,
-          "fin": 1205,
+          "debut": 797,
+          "fin": 1222,
           "titre": "Chapitre 1 : État de l'art"
         },
         {
           "livrableId": "partie-awa-ba-1",
           "trouvee": true,
-          "debut": 780,
-          "fin": 995,
+          "debut": 797,
+          "fin": 1012,
           "titre": "Chapitre 1 : État de l'art"
         },
         {
           "livrableId": "partie-awa-ba-2",
           "trouvee": true,
-          "debut": 995,
-          "fin": 1205,
+          "debut": 1012,
+          "fin": 1222,
           "titre": "Chapitre 2 : Conception"
         }
       ],
@@ -1333,7 +1340,7 @@
           "livrableId": "STR-BIBLIO",
           "statut": "non_respectee",
           "erreur": "Référence sans année de publication.",
-          "extrait": "Martin, P. Titre sans date de publication. Éditeur inconnu.",
+          "extrait": "Ndour, P. Titre sans date de publication. Éditeur inconnu.",
           "emplacement": null,
           "explication": "Chaque référence doit comporter au minimum un auteur, un titre et une année.",
           "recommandation": "Complétez la référence avec son année de publication (ou « s. d. » si elle est inconnue).",
@@ -2290,35 +2297,35 @@
           "livrableId": "STR-PAGE-GARDE",
           "trouvee": true,
           "debut": 0,
-          "fin": 164,
+          "fin": 181,
           "titre": null
         },
         {
           "livrableId": "STR-DEDICACES",
           "trouvee": true,
-          "debut": 164,
-          "fin": 190,
+          "debut": 181,
+          "fin": 207,
           "titre": "Dédicace"
         },
         {
           "livrableId": "STR-RESUME",
           "trouvee": true,
-          "debut": 190,
-          "fin": 397,
+          "debut": 207,
+          "fin": 414,
           "titre": "Résumé"
         },
         {
           "livrableId": "STR-MOTS-CLES",
           "trouvee": true,
-          "debut": 268,
-          "fin": 330,
+          "debut": 285,
+          "fin": 347,
           "titre": "Mots-clés : suivi, mémoire, analyse, intelligence artificielle"
         },
         {
           "livrableId": "STR-SOMMAIRE",
           "trouvee": true,
-          "debut": 397,
-          "fin": 485,
+          "debut": 414,
+          "fin": 502,
           "titre": "Sommaire"
         },
         {
@@ -2331,57 +2338,57 @@
         {
           "livrableId": "STR-LISTES",
           "trouvee": true,
-          "debut": 485,
-          "fin": 552,
+          "debut": 502,
+          "fin": 569,
           "titre": "Liste des sigles et abréviations"
         },
         {
           "livrableId": "STR-INTRO",
           "trouvee": true,
-          "debut": 552,
-          "fin": 780,
+          "debut": 569,
+          "fin": 797,
           "titre": "Introduction générale"
         },
         {
           "livrableId": "STR-CONCLUSION",
           "trouvee": true,
-          "debut": 1225,
-          "fin": 1317,
+          "debut": 1242,
+          "fin": 1334,
           "titre": "Conclusion générale"
         },
         {
           "livrableId": "STR-BIBLIO",
           "trouvee": true,
-          "debut": 1317,
-          "fin": 1463,
+          "debut": 1334,
+          "fin": 1479,
           "titre": "Bibliographie"
         },
         {
           "livrableId": "STR-ANNEXES",
           "trouvee": true,
-          "debut": 1463,
-          "fin": 1498,
+          "debut": 1479,
+          "fin": 1514,
           "titre": "Annexes"
         },
         {
           "livrableId": "STR-DEVELOPPEMENT",
           "trouvee": true,
-          "debut": 780,
-          "fin": 1225,
+          "debut": 797,
+          "fin": 1242,
           "titre": "Chapitre 1 : État de l'art"
         },
         {
           "livrableId": "partie-awa-ba-1",
           "trouvee": true,
-          "debut": 780,
-          "fin": 995,
+          "debut": 797,
+          "fin": 1012,
           "titre": "Chapitre 1 : État de l'art"
         },
         {
           "livrableId": "partie-awa-ba-2",
           "trouvee": true,
-          "debut": 995,
-          "fin": 1225,
+          "debut": 1012,
+          "fin": 1242,
           "titre": "Chapitre 2 : Conception"
         }
       ],
@@ -2758,7 +2765,7 @@
           "livrableId": "STR-BIBLIO",
           "statut": "non_respectee",
           "erreur": "Référence sans année de publication.",
-          "extrait": "Martin, P. Titre sans date de publication. Éditeur inconnu.",
+          "extrait": "Ndour, P. Titre sans date de publication. Éditeur inconnu.",
           "emplacement": null,
           "explication": "Chaque référence doit comporter au minimum un auteur, un titre et une année.",
           "recommandation": "Complétez la référence avec son année de publication (ou « s. d. » si elle est inconnue).",

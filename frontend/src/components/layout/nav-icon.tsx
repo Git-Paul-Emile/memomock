@@ -1,6 +1,7 @@
 import {
   BookMarked,
   BookOpen,
+  FileDown,
   FileText,
   FolderKanban,
   GraduationCap,
@@ -18,6 +19,7 @@ import {
 const ICONS: Record<string, LucideIcon> = {
   BookMarked,
   BookOpen,
+  FileDown,
   FileText,
   FolderKanban,
   GraduationCap,

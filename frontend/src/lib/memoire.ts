@@ -11,6 +11,7 @@ import {
   LIVRABLE_DOCUMENT,
   type EtatLivrable,
   type Memoire,
+  type PageGarde,
   type PartiePlan,
   type ProfilPedagogique,
 } from "@/types";
@@ -58,6 +59,13 @@ export function erreursMemoire(
   const pages = profil.livrables.filter((l) => !l.chapitre);
   return [...erreurs, ...erreursParties(parties, pages)];
 }
+
+/** Informations de la page de garde ; elles n'ont pas d'effet sur le plan ni sur les états. */
+export const enregistrerPageGarde = (etudiantId: string, pageGarde: PageGarde) =>
+  apiPatch<Memoire>("memoires", etudiantId, {
+    pageGarde,
+    updatedAt: new Date().toISOString(),
+  });
 
 export class MemoireError extends Error {}
 

@@ -13,7 +13,7 @@ import type { MiseEnForme, Niveau, SectionDetectee, TitrePlan } from "@/types";
 
 import { FORMATS_PAGE } from "@/lib/regles/bibliotheque";
 
-import { chapitres, nettoyerTitre } from "./segmentation";
+import { chapitres, nettoyerTitre, memeTitreDeChapitre } from "./segmentation";
 
 export interface Constat {
   erreur: string;
@@ -144,7 +144,7 @@ function verifierStructure(e: EntreeVerification): Verdict {
             emplacement: "Page de garde",
             explication: "La page de garde doit permettre de dater le travail (année académique).",
             recommandation:
-              "Ajoutez l'année académique, par exemple « Année académique 2025-2026 ».",
+              "Ajoutez l'année académique, par exemple « Année académique 2026-2027 ».",
           },
         ]);
       }
@@ -512,9 +512,20 @@ function verifierTitres(e: EntreeVerification): Verdict {
       },
     ]);
   }
+  // Pages créées par l'encadreur (« Avis du jury ») : elles ne sont pas des chapitres à numéroter.
+  const pagesCreees = new Set(
+    e.sections.flatMap((s) =>
+      s.trouvee &&
+      s.titre &&
+      !s.livrableId.startsWith("STR-") &&
+      !e.chapitres?.some((c) => memeTitreDeChapitre(c.titre, s.titre!))
+        ? [s.titre]
+        : []
+    )
+  );
   const titres = e.extraitCible
     .split("\n")
-    .filter((l) => l.startsWith("## "))
+    .filter((l) => l.startsWith("## ") && !pagesCreees.has(nettoyerTitre(l)))
     .map((l) => l.slice(3).trim())
     .filter(
       (t) => !TITRES_NON_NUMEROTES.test(nettoyerTitre(`## ${t}`)) && !TITRES_NON_NUMEROTES.test(t)
@@ -805,7 +816,7 @@ function verifierCitationsDirectes(e: EntreeVerification): Verdict {
       extrait: m[0].length > 160 ? m[0].slice(0, 160) : m[0],
       explication:
         "Une citation entre guillemets doit être immédiatement suivie de sa source (auteur, année, page).",
-      recommandation: "Ajoutez la référence après la citation, par exemple (Dupont, 2019, p. 12).",
+      recommandation: "Ajoutez la référence après la citation, par exemple (Diallo, 2019, p. 12).",
     });
   }
   return nonRespectee(constats);
@@ -851,10 +862,10 @@ function verifierNorme(e: EntreeVerification): Verdict {
   const nonConformes = entrees.filter((l) => !motif.test(l));
   if (nonConformes.length / entrees.length <= 0.3) return OK;
   const exemples: Record<string, string> = {
-    "APA 7": "Dupont, J. (2020). Titre de l'ouvrage. Éditeur.",
-    "ISO 690": "DUPONT, Jean. Titre de l'ouvrage. Paris : Éditeur, 2020.",
-    Vancouver: "1. Dupont J, Martin P. Titre de l'article. Revue. 2020;12(3):45-50.",
-    IEEE: "[1] J. Dupont, « Titre de l'article », Revue, vol. 12, p. 45-50, 2020.",
+    "APA 7": "Diallo, A. (2020). Titre de l'ouvrage. Éditeur.",
+    "ISO 690": "DIALLO, Aïda. Titre de l'ouvrage. Dakar : Éditeur, 2020.",
+    Vancouver: "1. Diallo A, Ndour P. Titre de l'article. Revue. 2020;12(3):45-50.",
+    IEEE: "[1] A. Diallo, « Titre de l'article », Revue, vol. 12, p. 45-50, 2020.",
   };
   return nonRespectee(
     nonConformes.slice(0, 3).map((ligne, i) => ({
